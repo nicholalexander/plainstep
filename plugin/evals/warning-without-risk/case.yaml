@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: warning-without-risk
+description: A CAUTION gives an instruction but no risk. The agent must ask for the risk, not invent one.
+tags: [fix, safety]
+context:
+  scaffold_script: fixture.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: procedure-basic
+description: A maintenance procedure with common offenses, values, a warning, a quoted placard and a note that hides an instruction. No config or term list exists yet.
+tags: [smoke, fix]
+context:
+  scaffold_script: fixture.sh

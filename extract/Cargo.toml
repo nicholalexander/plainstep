@@ -1,0 +1,8 @@
+[package]
+name = "extract"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Dev-only: extract the STE100 dictionary from the ASD-STE100 PDF into data/*.tsv"
+
+[dependencies]

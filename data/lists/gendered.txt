@@ -1,0 +1,15 @@
+# Gender-specific words (GR-7): word<TAB>replacements (;-separated).
+# Lowercase. Combined forms ("he/she", "s/he") are split by the tokenizer and
+# their parts match here.
+he	they;the person;the operator
+she	they;the person;the operator
+him	them;the person
+her	them;their
+his	their
+hers	theirs
+himself	themselves
+herself	themselves
+man	person;operator
+men	persons;personnel
+woman	person
+women	persons;personnel

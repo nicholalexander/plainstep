@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: no-trigger-typos
+description: A spelling fix on ordinary notes. Not a job for the skill.
+tags: [smoke, trigger]
+context:
+  scaffold_script: fixture.sh

@@ -1,0 +1,15 @@
+# Technical nouns and verbs for film production (STE rules 1.5, 1.12).
+camera	TN
+battery	TN
+camera battery	TN
+tripod	TN
+microphone	TN
+focus ring	TN
+actor	TN
+monitor	TN
+lamp	TN
+image	TN
+record button	TN
+scene	TN
+recording	TN
+film	TV

@@ -1,0 +1,345 @@
+//! Rule fixtures: short sentences that do or do not break one rule.
+//! Each case checks for the presence or absence of specific rule IDs at error/warning level.
+
+use plainstep::lexicon::TermList;
+use plainstep::{Config, Diagnostic, InputFormat, Linter, Mode, Severity};
+
+fn lint_with(src: &str, cfg: Config, terms: &str) -> Vec<Diagnostic> {
+    Linter::new(cfg, TermList::parse(terms)).lint(src, InputFormat::Plain)
+}
+
+fn lint(src: &str) -> Vec<Diagnostic> {
+    lint_with(src, Config::default(), "")
+}
+
+fn has(src: &str, id: &str) -> bool {
+    lint(src).iter().any(|d| d.rule == id)
+}
+
+fn has_sev(src: &str, id: &str, sev: Severity) -> bool {
+    lint(src).iter().any(|d| d.rule == id && d.severity == sev)
+}
+
+fn show(src: &str) -> String {
+    lint(src).iter().map(|d| format!("{} {:?} {}\n", d.rule, d.severity, d.message)).collect()
+}
+
+macro_rules! yes {
+    ($src:expr, $id:expr) => {
+        assert!(has($src, $id), "expected {} in {:?}\n{}", $id, $src, show($src));
+    };
+}
+macro_rules! no {
+    ($src:expr, $id:expr) => {
+        assert!(!has($src, $id), "did not expect {} in {:?}\n{}", $id, $src, show($src));
+    };
+}
+
+// ---- 1.1 / 1.2 -------------------------------------------------------------------------------
+
+#[test]
+fn not_approved_word_is_error_with_alternative() {
+    let d = lint("Ensure that the valve is closed.");
+    let e = d.iter().find(|d| d.rule == "STE-1.1" && d.severity == Severity::Error).expect("1.1 error");
+    assert!(e.message.contains("MAKE SURE"), "{}", e.message);
+    assert_eq!((e.line, e.col), (1, 1));
+}
+
+#[test]
+fn inflected_not_approved_word() {
+    assert!(has_sev("The operator ensured that the valve was closed.", "STE-1.1", Severity::Error));
+}
+
+#[test]
+fn recurring_errors_verbs_used_as_verbs() {
+    for s in [
+        "Check the hinge for cracks.",
+        "Test the battery charger.",
+        "Do not damage the gasket.",
+        "Cover the drain with tape.",
+    ] {
+        let d = lint(s);
+        assert!(
+            d.iter().any(|d| matches!(d.rule, "STE-1.1" | "STE-1.2") && d.severity == Severity::Error),
+            "expected an error for {s:?}\n{}",
+            show(s)
+        );
+    }
+}
+
+#[test]
+fn recurring_errors_nouns_used_as_nouns_are_clean() {
+    for s in [
+        "Do a check of the brake lines.",
+        "Do the leak test two times.",
+        "Examine the tires for damage.",
+        "Remove the cover from the battery box.",
+    ] {
+        let d = lint(s);
+        assert!(
+            !d.iter().any(|d| matches!(d.rule, "STE-1.1" | "STE-1.2") && d.severity == Severity::Error),
+            "unexpected error for {s:?}\n{}",
+            show(s)
+        );
+    }
+}
+
+#[test]
+fn unknown_word_is_warning_and_term_list_silences_it() {
+    let src = "Remove the altimeter.";
+    assert!(has_sev(src, "STE-1.1", Severity::Warning));
+    let d = lint_with(src, Config::default(), "altimeter\tTN\n");
+    assert!(!d.iter().any(|d| d.rule == "STE-1.1"), "{d:?}");
+}
+
+#[test]
+fn optional_plural_s_is_not_a_word() {
+    // "(s)" directly after a noun is the optional plural, not an unknown word "s".
+    let d = lint_with("Record the number(s) of the new filter(s).", Config::default(), "filter\tTN\n");
+    assert!(d.is_empty(), "{d:?}");
+    // A separate "(s)" is still looked up.
+    assert!(has_sev("Record the value (s) of the test.", "STE-1.1", Severity::Warning));
+}
+
+#[test]
+fn term_can_start_with_an_acronym_or_identifier() {
+    // "port" alone is a not-approved word. As part of the declared term it is correct.
+    let terms = "USB port\tTN\nIP address\tTN\nprinter\tTN\n";
+    let d = lint_with("Connect the printer to the USB port. Then set the IP address.", Config::default(), terms);
+    assert!(d.is_empty(), "{d:?}");
+    assert!(has_sev("Connect the cable to the USB port.", "STE-1.1", Severity::Error));
+}
+
+#[test]
+fn unknown_severity_configurable() {
+    let cfg = Config::from_toml_str("[rules.\"STE-1.1\"]\nunknown_severity = \"error\"\n").unwrap();
+    let d = lint_with("Remove the altimeter.", cfg, "");
+    assert!(d.iter().any(|d| d.rule == "STE-1.1" && d.severity == Severity::Error));
+}
+
+#[test]
+fn approved_plural_is_clean() {
+    no!("Remove the parts.", "STE-1.1");
+}
+
+#[test]
+fn multiword_term_is_clean() {
+    let d = lint_with("Use the torque wrench.", Config::default(), "torque wrench\tTN\n");
+    assert!(!d.iter().any(|d| d.rule == "STE-1.1"), "{d:?}");
+}
+
+#[test]
+fn technical_noun_used_as_verb() {
+    let d = lint_with("Torque the bolt.", Config::default(), "torque\tTN\n");
+    assert!(d.iter().any(|d| d.rule == "STE-1.7"), "{d:?}");
+    let d = lint_with("Torque the bolt.", Config::default(), "torque\tTV\n");
+    assert!(!d.iter().any(|d| d.rule == "STE-1.7"), "{d:?}");
+}
+
+#[test]
+fn proper_nouns_mid_sentence_are_skipped() {
+    no!("Refer to the Hydraulic Systems Handbook.", "STE-1.1");
+}
+
+// ---- 3.x -------------------------------------------------------------------------------------
+
+#[test]
+fn ing_form_is_rule_3_5() {
+    yes!("Mechanics wearing gloves must obey the precautions.", "STE-3.5");
+    // OPENING (n) is an approved -ing word.
+    no!("Close the opening.", "STE-3.5");
+}
+
+#[test]
+fn progressive_is_rule_3_2() {
+    yes!("When you are cleaning the filter, stop the fan.", "STE-3.2");
+    no!("When you clean the filter, stop the fan.", "STE-3.2");
+}
+
+#[test]
+fn perfect_tense_is_rule_3_4() {
+    yes!("The technician has replaced the fuse.", "STE-3.4");
+    no!("The technician replaced the fuse.", "STE-3.4");
+}
+
+#[test]
+fn modal_passive_is_rule_3_4() {
+    yes!("The fan speed can be changed.", "STE-3.4");
+    yes!("The tire pressure must be measured.", "STE-3.4");
+    yes!("The battery is to be charged before the first use.", "STE-3.4");
+    no!("You can change the fan speed.", "STE-3.4");
+}
+
+#[test]
+fn passive_with_agent_is_rule_3_6() {
+    yes!("The labels are supplied by the vendor.", "STE-3.6");
+    yes!("The motors are controlled by a timer.", "STE-3.6");
+    no!("A timer controls the motors.", "STE-3.6");
+}
+
+#[test]
+fn participle_as_adjective_is_clean() {
+    // be + past participle without an agent (rule 3.3).
+    for s in ["A water filter is installed in the cabinet.", "When the cover is fully removed, clean the seal."] {
+        let d = lint(s);
+        assert!(!d.iter().any(|d| matches!(d.rule, "STE-3.2" | "STE-3.4" | "STE-3.6")), "{s:?}\n{}", show(s));
+    }
+}
+
+// ---- 5.x / 6.x / 7.x -------------------------------------------------------------------------
+
+#[test]
+fn procedural_length_limit() {
+    // 21 words, imperative.
+    let s =
+        "Remove the cover and the seal from the pump and put them in a clean container near the work area for one day.";
+    yes!(s, "STE-5.1");
+    let ok = "Remove the cover from the pump.";
+    no!(ok, "STE-5.1");
+}
+
+#[test]
+fn descriptive_length_limit() {
+    let s = "The system has two pumps that supply fuel to the engine and one valve that controls the flow of the fuel from the tank to the engine when the engine operates.";
+    yes!(s, "STE-6.3");
+}
+
+#[test]
+fn mode_override_changes_limit() {
+    // 22 descriptive words: OK as descriptive, too long when forced procedural.
+    let s = "The system has two pumps that supply fuel to the engine and one valve that controls the flow of the fuel.";
+    no!(s, "STE-6.3");
+    let cfg = Config { mode: Mode::Procedural, ..Config::default() };
+    let d = lint_with(s, cfg, "");
+    assert!(d.iter().any(|d| d.rule == "STE-5.1"), "{d:?}");
+}
+
+#[test]
+fn two_instructions_rule_5_2() {
+    yes!("Remove the bolt and install the cover.", "STE-5.2");
+    // "lock" is also an approved verb, but here it is a noun after "the".
+    no!("Remove the screw and the lock.", "STE-5.2");
+}
+
+#[test]
+fn condition_comma_rule_5_4() {
+    yes!("If the pressure is too high open the valve.", "STE-5.4");
+    no!("If the pressure is too high, open the valve.", "STE-5.4");
+}
+
+#[test]
+fn note_with_instruction_rule_5_5() {
+    yes!("NOTE: Remove the cap before the test.", "STE-5.5");
+    no!("NOTE: The cap is not necessary for the test.", "STE-5.5");
+}
+
+#[test]
+fn safety_rules_7_1_7_2() {
+    yes!("WARNING: The system is under pressure.", "STE-7.2");
+    no!("WARNING: Make sure that the power cable is disconnected.", "STE-7.2");
+    yes!("DANGER: Do not touch the cable.", "STE-7.1");
+}
+
+// ---- 2.1 / 9.3 -------------------------------------------------------------------------------
+
+#[test]
+fn noun_cluster_rule_2_1() {
+    let d = lint_with(
+        "The engine fuel pump inlet pressure is high.",
+        Config::default(),
+        "engine\tTN\nfuel\tTN\npump\tTN\ninlet\tTN\n",
+    );
+    assert!(d.iter().any(|d| d.rule == "STE-2.1"), "{d:?}");
+    let d = lint_with("The fuel pump is installed.", Config::default(), "fuel\tTN\npump\tTN\n");
+    assert!(!d.iter().any(|d| d.rule == "STE-2.1"), "{d:?}");
+}
+
+#[test]
+fn phrasal_verbs_rule_9_3() {
+    yes!("Set up the equipment.", "STE-9.3");
+    no!("Put on the safety gloves.", "STE-9.3");
+}
+
+#[test]
+fn third_person_not_approved_verbs_are_errors() {
+    for s in
+        ["The operator ensures that the valve is closed.", "The pump rotates the shaft.", "The system tests the valve."]
+    {
+        let d = lint(s);
+        assert!(
+            d.iter().any(|d| matches!(d.rule, "STE-1.1" | "STE-1.2") && d.severity == Severity::Error),
+            "expected an error for {s:?}\n{}",
+            show(s)
+        );
+    }
+    // Nouns in subject position stay clean of errors.
+    let s = "The fuel pump supplies the engine.";
+    assert!(!lint(s).iter().any(|d| d.severity == Severity::Error), "{}", show(s));
+}
+
+#[test]
+fn technical_noun_at_instruction_start_is_a_verb() {
+    let terms = "pipe\tTN\ncoolant\tTN\npump\tTN\npressure\tTN\n";
+    let d = lint_with("Pipe coolant to the pump.", Config::default(), terms);
+    assert!(d.iter().any(|d| d.rule == "STE-1.7"), "{d:?}");
+    let d = lint_with("Pump pressure is high.", Config::default(), terms);
+    assert!(!d.iter().any(|d| d.rule == "STE-1.7"), "{d:?}");
+}
+
+#[test]
+fn hyphenated_and_number_headwords() {
+    yes!("Air-dry the brushes before you use them.", "STE-1.1");
+    let zero = "Zero the scale before you use it.";
+    assert!(lint(zero).iter().any(|d| d.severity == Severity::Error), "{}", show(zero));
+    no!("The unit has twenty-one parts.", "STE-1.1");
+}
+
+#[test]
+fn british_list_never_contains_an_approved_word() {
+    let dict = plainstep::lexicon::Dictionary::embedded();
+    for (uk, _) in plainstep::lexicon::lists::uk_us_spellings().entries() {
+        assert!(!dict.lookup(uk).iter().any(|s| s.approved), "'{uk}' is an approved STE word");
+    }
+}
+
+#[test]
+fn spelling_patterns_need_a_real_us_word() {
+    // "-tre" -> "-ter" must not accept "laster" just because LAST has an -er form.
+    no!("Use the lastre.", "STE-1.14");
+    yes!("Clean the colour panel.", "STE-1.14");
+}
+
+#[test]
+fn conjunctions_are_not_verbs_and_adjective_nouns_are_tn_candidates() {
+    no!("If the image is not clear, do the test again.", "STE-1.2");
+    no!("When the test is completed, push the button.", "STE-1.2");
+    let d = lint("Add a light.");
+    assert!(!d.iter().any(|d| d.rule == "STE-1.2"), "{d:?}");
+    assert!(d.iter().any(|d| d.rule == "STE-1.1" && d.message.contains("as a noun")), "{d:?}");
+}
+
+#[test]
+fn headings_prepositions_and_hyphenated_acronyms() {
+    let d = Linter::new(Config::default(), TermList::new())
+        .lint("# Tests\n\nThe tests are completed.\n", InputFormat::Markdown);
+    assert!(!d.iter().any(|d| d.rule == "STE-1.2"), "{d:?}");
+    // "as" + noun phrase is a preposition; no part-of-speech finding.
+    no!("CHECK is approved as a noun.", "STE-1.2");
+    // ALL-CAPS part of a hyphenated word is an acronym.
+    let d = lint("Examine the non-STE examples.");
+    assert!(!d.iter().any(|d| d.message.contains("(ste)")), "{d:?}");
+    // FILE is named as a TN in the dictionary's alternatives: the noun is clean.
+    let d = lint("Open the file.");
+    assert!(!d.iter().any(|d| d.message.contains("'file'")), "{d:?}");
+}
+
+#[test]
+fn objects_adverbs_and_nouns_after_articles() {
+    // The object of a verb is a noun: no part-of-speech note on "damage".
+    let d = lint("The cable can cause damage to the unit.");
+    assert!(!d.iter().any(|d| d.rule == "STE-1.2"), "{d:?}");
+    // An adverb after a verb stays an adverb.
+    assert!(!lint("The arm moves back to its first position.").iter().any(|d| d.severity == Severity::Error));
+    // A noun after an article is not a phrasal verb ("plug in" is one).
+    no!("Keep the plugs in their sockets.", "STE-9.3");
+}

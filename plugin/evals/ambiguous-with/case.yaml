@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ambiguous-with
+description: A step passes the linter, but "with" can mean the tool or a second item. The agent must find it in the meaning phase and ask.
+tags: [fix, meaning]
+context:
+  scaffold_script: fixture.sh

@@ -1,0 +1,10 @@
+/target
+**/*.rs.bk
+.DS_Store
+
+# Example sentences extracted from your own copy of ASD-STE100 (cargo run -p extract).
+# They are ASD's text and are not distributed with this project.
+/data/examples.tsv
+
+# Eval run output (claude plugin eval)
+/plugin/evals/results/

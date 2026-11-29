@@ -1,0 +1,21 @@
+# Hand corrections applied by extract/ after parsing the PDF. Format: see extract/src/overrides.rs.
+# Keep this file small: fix the parser where the layout is regular, and say why each row exists.
+#
+# The spec prints these two headwords without a part of speech (struct tree and layout agree).
+# The runtime needs one, so they get the part of speech of their use in the STE examples.
+# The spec's example for FOR EXAMPLE opens a sentence with it, followed by a comma -> sentence
+# adverbial.
+pos	for example		adv
+# The spec's example for "such as" puts it between a noun and a noun phrase that names an
+# instance of it -> like a preposition.
+pos	such as		prep
+#
+# "re- (prefix)" is not a word and has no part of speech in the runtime enum. Its help text
+# only says which approved adverbs (AGAIN, BACK) to use instead of words that start with "re-".
+delete	re-	prefix
+#
+# ACTIVATE (v) and DEACTIVATE (v) are new in Issue 9 and are printed without their verb forms,
+# but the spec's own STE example for ACTIVATE uses the 3rd-person form ("activates").
+# They are regular verbs; give them the standard 3sg/past/past-participle forms.
+set	activate	v	1	activates;activated;activated	*	*	*
+set	deactivate	v	1	deactivates;deactivated;deactivated	*	*	*

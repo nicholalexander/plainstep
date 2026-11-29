@@ -1,0 +1,41 @@
+# Technical nouns for software and grammar (STE rules 1.5, 1.6, 1.12).
+linter	TN
+text	TN
+rule	TN
+word	TN
+dictionary	TN
+pattern	TN
+specification	TN
+artificial intelligence	TN
+meaning	TN
+file	TN
+prose block	TN
+code block	TN
+block	TN
+inline code	TN
+link	TN
+token	TN
+unit of measurement	TN
+punctuation mark	TN
+sentence	TN
+paragraph	TN
+word count	TN
+line number	TN
+column number	TN
+offense	TN
+text format	TN
+entry	TN
+flag	TN
+binary file	TN
+compiler	TN
+column	TN
+page	TN
+tool	TN
+noun	TN
+verb	TN
+part of speech	TN
+article	TN
+format	TN
+architecture	TN
+Markdown	TN
+plainstep	TN

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: term-list-discipline
+description: The project has a term list. Ordinary words must be rewritten, real technical nouns go into the existing list, and entries that other files use must stay.
+tags: [fix, terms]
+context:
+  scaffold_script: fixture.sh

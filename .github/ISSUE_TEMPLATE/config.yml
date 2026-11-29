@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: The ASD-STE100 standard
+    url: https://www.asd-ste100.org
+    about: Questions about the standard itself go to its maintainers (STEMG). plainstep is not affiliated with ASD.

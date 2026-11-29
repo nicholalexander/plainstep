@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: trigger-controlled-english
+description: Asks for controlled English for a work instruction. Names neither the standard nor the tool.
+tags: [trigger]
+context:
+  scaffold_script: fixture.sh

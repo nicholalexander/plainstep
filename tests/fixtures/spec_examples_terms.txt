@@ -1,0 +1,43 @@
+# Technical nouns and verbs that the dictionary examples use without a (TN)/(TV) marker.
+# Test-only: lets the corpus test check that STE examples have no error-level findings.
+# Technical nouns that the dictionary's own STE examples use without a (TN) marker.
+# A real project declares terms like these in its term list (rules 1.5, 1.12).
+fault isolation	TN
+outlet port	TN
+inlet port	TN
+overflow port	TN
+port	TN
+alignment arrow	TN
+attachment bar	TN
+filter case	TN
+coating	TN
+comply	TV
+danger area	TN
+detail	TN
+diluted solution	TN
+distribution circuit	TN
+ejection seat	TN
+examination table	TN
+failure	TN
+form	TN
+main landing gear	TN
+operational check	TN
+operational test	TN
+operational conditions	TN
+corrosion preventive oil	TN
+curing process	TN
+electrolytic process	TN
+quick recoil	TN
+regulation	TN
+environmental regulations	TN
+reverse position	TN
+rotary actuator	TN
+sight gauge	TN
+specific gravity	TN
+split pin	TN
+caching techniques	TN
+spar tip	TN
+wing tip	TN
+upper	TN
+valid certificate	TN
+ventilation air	TN

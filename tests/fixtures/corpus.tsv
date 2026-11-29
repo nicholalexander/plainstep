@@ -1,0 +1,492 @@
+# Labelled corpus for tests/it/corpus.rs. Every sentence in this file was written for this project.
+# It is not taken from the ASD-STE100 specification.
+#
+# Fields (tab-separated; the last is optional):
+#   rule    ID of the rule that the bad text must break, for example STE-1.1
+#   tags    "-", or a comma list of:
+#             n v adj adv prep conj pron  part of speech of the target word (STE-1.1, STE-1.2)
+#             procedural descriptive      lint with that sentence mode (default: auto)
+#             md                          lint as Markdown (default: plain text)
+#             warning                     a warning is enough (the rule's default is error)
+#   target  text in the bad text that the finding must overlap ("-": anywhere)
+#   good    text that must give no errors and no warnings with tests/fixtures/corpus_terms.txt
+#   bad     the same content, written so that it breaks the rule
+#   note    free text
+# In good and bad, "\n" is a line break and "\n\n" starts a new paragraph.
+
+# ---- STE-1.1: not-approved verbs -----------------------------------------------------------
+STE-1.1	v	Perform	Do a leak test on the fuel line.	Perform a leak test on the fuel line.
+STE-1.1	v	Ensure	Make sure that circuit breaker CB3 is open.	Ensure that circuit breaker CB3 is open.
+STE-1.1	v	Utilize	Use a torque wrench to tighten the nut.	Utilize a torque wrench to tighten the nut.
+STE-1.1	v	Commence	Start the database export at 02:00.	Commence the database export at 02:00.
+STE-1.1	v	Initiate	Start the self-test from the control panel.	Initiate the self-test from the control panel.
+STE-1.1	v	Obtain	Get a new gasket from the spares kit.	Obtain a new gasket from the spares kit.
+STE-1.1	v	Inspect	Examine the brake pads for damage.	Inspect the brake pads for damage.
+STE-1.1	v	Insert	Put the fuse into the fuse holder.	Insert the fuse into the fuse holder.
+STE-1.1	v	Locate	Find the drain plug below the oil sump.	Locate the drain plug below the oil sump.
+STE-1.1	v	Allow	Let the oven become cool for 30 minutes.	Allow the oven to become cool for 30 minutes.
+STE-1.1	v	indicates	The green lamp shows that the heater is on.	The green lamp indicates that the heater is on.
+STE-1.1	v	Determine	Find the cause of the leak.	Determine the cause of the leak.
+STE-1.1	v	Eliminate	Remove all air from the hydraulic lines.	Eliminate all air from the hydraulic lines.
+STE-1.1	v	Reduce	Decrease the fan speed to 50%.	Reduce the fan speed to 50%.
+STE-1.1	v	Maintain	Keep the pressure at 200 kPa.	Maintain the pressure at 200 kPa.
+STE-1.1	v	Verify	Make sure that the archive file is on the external disk.	Verify that the archive file is on the external disk.
+STE-1.1	v	Fasten	Attach the strap to the frame.	Fasten the strap to the frame.
+STE-1.1	v	Modify	Change the timeout value in the configuration file.	Modify the timeout value in the configuration file.
+STE-1.1	v	alter	Do not change the calibration data.	Do not alter the calibration data.
+STE-1.1	v	Discontinue	Stop the test if the motor temperature is more than 90 °C.	Discontinue the test if the motor temperature is more than 90 °C.
+STE-1.1	v	Cease	Stop all work in the area when the alarm starts.	Cease all work in the area when the alarm starts.
+STE-1.1	v	Halt	Stop the conveyor before you remove a blockage.	Halt the conveyor before you remove a blockage.
+STE-1.1	v	Begin	Start the procedure at step 4.	Begin the procedure at step 4.
+STE-1.1	v	Assist	Help the operator to lift the drum.	Assist the operator to lift the drum.
+STE-1.1	v	Dismantle	Disassemble the gearbox on a clean workbench.	Dismantle the gearbox on a clean workbench.
+STE-1.1	v	Detach	Disconnect the hose from the faucet.	Detach the hose from the faucet.
+STE-1.1	v	Extract	Remove the core sample from the tube.	Extract the core sample from the tube.
+STE-1.1	v	Press	Push the reset button for 5 seconds.	Press the reset button for 5 seconds.
+STE-1.1	v	Depress	Push the clutch pedal fully.	Depress the clutch pedal fully.
+STE-1.1	v	Raise	Lift the cover to get access to the fuses.	Raise the cover to get access to the fuses.
+STE-1.1	v	Hoist	Lift the engine with the overhead crane.	Hoist the engine with the overhead crane.
+STE-1.1	v	Pour	Put the solvent into a metal container.	Pour the solvent into a metal container.
+STE-1.1	v	Mount	Install the bracket on the wall.	Mount the bracket on the wall.
+STE-1.1	v	exceed	The current must not be more than 16 A.	The current must not exceed 16 A.
+STE-1.1	v	Observe	Monitor the gauge during the pressure test.	Observe the gauge during the pressure test.
+STE-1.1	v	Inform	Tell the supervisor about the damage.	Inform the supervisor about the damage.
+STE-1.1	v	Notify	Tell the network team before you stop the switch.	Notify the network team before you stop the switch.
+STE-1.1	v	Create	Make a copy of the configuration file.	Create a copy of the configuration file.
+STE-1.1	v	Delete	Erase the log files from the last month.	Delete the log files from the last month.
+STE-1.1	v	generates	The script makes a report each hour.	The script generates a report each hour.
+STE-1.1	v	Execute	Start the script as the root user.	Execute the script as the root user.
+STE-1.1	v	need	Replace the seals at each overhaul.	You need to replace the seals at each overhaul.
+STE-1.1	v	Refill	Fill the reservoir again with clean fluid.	Refill the reservoir with clean fluid.
+STE-1.1	v	Log	Record the value on the meter in the logbook.	Log the value on the meter in the logbook.
+STE-1.1	v	Choose	Select the correct language.	Choose the correct language.
+STE-1.1	v	Confirm	Make sure that the green LED is on.	Confirm that the green LED is on.
+STE-1.1	v	Evaluate	Examine the results of the vibration test.	Evaluate the results of the vibration test.
+STE-1.1	v	Compute	Calculate the flow rate at the outlet.	Compute the flow rate at the outlet.
+STE-1.1	v	Dilute	Mix the detergent with water.	Dilute the detergent with water.
+STE-1.1	v	Blend	Mix the two parts of the adhesive for 2 minutes.	Blend the two parts of the adhesive for 2 minutes.
+STE-1.1	v	Rinse	Flush the beaker with distilled water.	Rinse the beaker with distilled water.
+STE-1.1	v	Wipe	Clean the lens with a dry cloth.	Wipe the lens with a dry cloth.
+STE-1.1	v	Save	Keep the packaging for the unit.	Save the packaging for the unit.
+STE-1.1	v	Enter	Write the user name in the login field.	Enter the user name in the login field.
+STE-1.1	v	Restart	Stop the web server. Then start the web server again.	Restart the web server.
+STE-1.1	v	Inject	Put the sealant into the joint.	Inject the sealant into the joint.
+STE-1.1	v	Purge	Remove the air from the fuel filter.	Purge the air from the fuel filter.
+STE-1.1	v	Rectify	Correct the error in the wiring diagram.	Rectify the error in the wiring diagram.
+STE-1.1	v	Fabricate	Make a new shim from the sheet metal.	Fabricate a new shim from the sheet metal.
+STE-1.1	v	attain	The heater is at the set temperature after 10 minutes.	The heater attains the set temperature in 10 minutes.
+STE-1.1	v	Acquire	Get a new license key from the vendor site.	Acquire a new license key from the vendor site.
+
+# ---- STE-1.1: not-approved nouns -----------------------------------------------------------
+STE-1.1	n	failure	If the pump does not start, replace the relay.	If there is a failure of the pump, replace the relay.
+STE-1.1	n	absence	Do not start the compressor if there is no oil in the sump.	Do not start the compressor in the absence of oil in the sump.
+STE-1.1	n	accuracy	Measure the voltage accurately.	Measure the voltage with accuracy.
+STE-1.1	n	amount	Add a small quantity of grease to the bearing.	Add a small amount of grease to the bearing.
+STE-1.1	n	completion	After you complete the installation, start the laptop again.	After completion of the installation, start the laptop again.
+STE-1.1	n	vicinity	Do not smoke near the fuel tank.	Do not smoke in the vicinity of the fuel tank.
+STE-1.1	n	reason	The cause of the noise is a loose belt.	The reason for the noise is a loose belt.
+STE-1.1	n	attempt	Do not try to open the cell.	Do not make an attempt to open the cell.
+STE-1.1	n	hazard	Spilled oil on the floor is a risk to personnel.	Spilled oil on the floor is a hazard to personnel.
+STE-1.1	n	alignment	Make sure that the pulleys are aligned.	Make sure of the alignment of the pulleys.
+STE-1.1	n	evidence	Examine the cable for burned insulation.	Examine the cable for evidence of burned insulation.
+STE-1.1	n	presence	Examine the fuel for water.	Examine the fuel for the presence of water.
+STE-1.1	n	setting	Set the thermostat to 21 °C.	Change the thermostat setting to 21 °C.
+STE-1.1	n	usage	Record how much power the server uses.	Record the power usage of the server.
+STE-1.1	n	lack	The fan stops if the power is not sufficient.	A lack of power stops the fan.
+STE-1.1	n	extent	Find how much damage there is.	Find the extent of the damage.
+STE-1.1	n	delay	Replace the cartridge immediately.	Replace the cartridge without delay.
+STE-1.1	n	difficulty	If the bearing is not easy to remove, use a puller.	If you have difficulty removing the bearing, use a puller.
+STE-1.1	n	gap	Measure the distance between the door and the frame.	Measure the gap between the door and the frame.
+STE-1.1	n	way	This is the correct method to bleed the brakes.	This is the correct way to bleed the brakes.
+STE-1.1	n	option	Select the export function in the file menu.	Select the export option in the file menu.
+STE-1.1	n	size	Make sure that the drill bit has the correct diameter.	Make sure that the drill bit has the correct size.
+STE-1.1	n	examination	Do an inspection of the welds after the pressure test.	Do an examination of the welds after the pressure test.
+STE-1.1	n	priority	Repair the valve with the leak first.	Give priority to the leaking valve.
+STE-1.1	n	people	Do not let persons go near the antenna.	Do not let people go near the antenna.
+STE-1.1	n	kind	Use only the specified type of oil.	Use only the specified kind of oil.
+STE-1.1	n	beginning	Write the date at the start of each log entry.	Write the date at the beginning of each log entry.
+
+# ---- STE-1.1: not-approved adjectives ------------------------------------------------------
+STE-1.1	adj	appropriate	Use the applicable adapter for the socket.	Use the appropriate adapter for the socket.
+STE-1.1	adj	additional	Install two more brackets on the shelf.	Install two additional brackets on the shelf.
+STE-1.1	adj	adequate	Make sure that the airflow in the room is sufficient.	Make sure that the airflow in the room is adequate.
+STE-1.1	adj	big	Use a large tray to collect the coolant.	Use a big tray to collect the coolant.
+STE-1.1	adj	faulty	Replace the defective thermostat.	Replace the faulty thermostat.
+STE-1.1	adj	hazardous	The vapor from the solvent is dangerous.	The vapor from the solvent is hazardous.
+STE-1.1	adj	excessive	Close the latch carefully. Too much force can break it.	Close the latch carefully. Excessive force can break it.
+STE-1.1	adj	inoperative	If the display is unserviceable, replace the controller.	If the display is inoperative, replace the controller.
+STE-1.1	adj	visible	Make sure that the label is easy to see.	Make sure that the label is visible.
+STE-1.1	adj	entire	Clean all of the filter housing.	Clean the entire filter housing.
+STE-1.1	adj	similar	Use a cable of the same type.	Use a similar cable.
+STE-1.1	adj	quick	Do a short functional test of the alarm.	Do a quick functional test of the alarm.
+STE-1.1	adj	enough	Make sure that the battery has sufficient voltage.	Make sure that the battery has enough voltage.
+STE-1.1	adj	toxic	The fumes from the burned insulation are poisonous.	The fumes from the burned insulation are toxic.
+STE-1.1	adj	main	Open the primary valve.	Open the main valve.
+STE-1.1	adj	certain	Some solvents can cause damage to the rubber seal.	Certain solvents can cause damage to the rubber seal.
+STE-1.1	adj	several	Do the test three times.	Do the test several times.
+STE-1.1	adj	wrong	An incorrect password locks the account.	A wrong password locks the account.
+STE-1.1	adj	early	Do not open the autoclave before the cycle is completed.	Do not open the autoclave too early.
+STE-1.1	adj	minor	Small scratches on the panel are permitted.	Minor scratches on the panel are permitted.
+STE-1.1	adj	suitable	Use a ladder that is applicable for this height.	Use a suitable ladder for this height.
+STE-1.1	adj	potential	A loose cable is a possible cause of the noise.	A loose cable is a potential cause of the noise.
+STE-1.1	adj	acceptable	A temperature of 40 °C is satisfactory.	A temperature of 40 °C is acceptable.
+STE-1.1	adj	every	Lubricate the hinges each month.	Lubricate the hinges every month.
+STE-1.1	adj	fragile	The sensor is easy to break. Hold it carefully.	The sensor is fragile. Hold it carefully.
+STE-1.1	adj	whole	Replace the hose assembly as one unit.	Replace the whole hose assembly.
+
+# ---- STE-1.1: not-approved adverbs ---------------------------------------------------------
+STE-1.1	adv	properly	Make sure that the lid is closed correctly.	Make sure that the lid is closed properly.
+STE-1.1	adv	completely	Drain the tank fully.	Drain the tank completely.
+STE-1.1	adv	firmly	Hold the drill tightly.	Hold the drill firmly.
+STE-1.1	adv	gently	Pull the connector carefully.	Pull the connector gently.
+STE-1.1	adv	often	Clean the grease trap frequently.	Clean the grease trap often.
+STE-1.1	adv	nearly	The tank is almost empty.	The tank is nearly empty.
+STE-1.1	adv	slightly	Turn the knob a small distance clockwise.	Turn the knob slightly clockwise.
+STE-1.1	adv	partly	The tank is not fully empty.	The tank is partly empty.
+STE-1.1	adv	never	Do not go away from the burner when it is on.	Never go away from the burner when it is on.
+STE-1.1	adv	however	You can use the unit outdoors. But do not put it in water.	You can use the unit outdoors. However, do not put it in water.
+STE-1.1	adv	therefore	The battery is hot. Thus, do not touch it.	The battery is hot. Therefore, do not touch it.
+STE-1.1	adv	now	The valve is open at this time.	The valve is now open.
+STE-1.1	adv	evenly	Apply the paste equally to the two surfaces.	Apply the paste evenly to the two surfaces.
+STE-1.1	adv	thoroughly	Dry the parts fully before you assemble them.	Dry the parts thoroughly before you assemble them.
+STE-1.1	adv	rapidly	The pressure decreases quickly if the seal is damaged.	The pressure decreases rapidly if the seal is damaged.
+STE-1.1	adv	generally	The fan usually operates at low speed.	The fan generally operates at low speed.
+STE-1.1	adv	securely	Attach the cable tie tightly.	Attach the cable tie securely.
+STE-1.1	adv	simultaneously	Push the two buttons at the same time.	Push the two buttons simultaneously.
+
+# ---- STE-1.1: not-approved prepositions ----------------------------------------------------
+STE-1.1	prep	prior to	Disconnect the power supply before you open the cabinet.	Disconnect the power supply prior to opening the cabinet.
+STE-1.1	prep	via	Connect the printer through the network socket.	Connect the printer via the network socket.
+STE-1.1	prep	beneath	Put a drip tray below the drain valve.	Put a drip tray beneath the drain valve.
+STE-1.1	prep	within	Replace the filter in 30 days or less.	Replace the filter within 30 days.
+STE-1.1	prep	under	Put the trolley jack below the rear axle.	Put the trolley jack under the rear axle.
+STE-1.1	prep	due to	The alarm came on because of a blocked sensor.	The alarm came on due to a blocked sensor.
+STE-1.1	prep	toward	Point the nozzle to the floor drain.	Point the nozzle toward the floor drain.
+STE-1.1	prep	among	The cause is in this group of cables.	The cause is among these cables.
+STE-1.1	prep	upon	Put the lid on the container.	Put the lid upon the container.
+STE-1.1	prep	throughout	Wear goggles during the procedure.	Wear goggles throughout the procedure.
+
+# ---- STE-1.1: not-approved conjunctions ----------------------------------------------------
+STE-1.1	conj	whether	Find if the fuse is damaged.	Find whether the fuse is damaged.
+STE-1.1	conj	whilst	Do not move the cart while the pump operates.	Do not move the cart whilst the pump operates.
+STE-1.1	conj	whenever	Clean the nozzle when you change the cartridge.	Clean the nozzle whenever you change the cartridge.
+STE-1.1	conj	once	When the lamp goes off, remove the plug.	Once the lamp goes off, remove the plug.
+STE-1.1	conj	till	Turn the screw until it stops.	Turn the screw till it stops.
+STE-1.1	conj	provided that	You can use the vehicle lift if the load is less than 500 kg.	You can use the vehicle lift provided that the load is less than 500 kg.
+STE-1.1	conj	nor	Do not bend the hose. Do not twist it.	Do not bend nor twist the hose.
+
+# ---- STE-1.2: approved word, wrong part of speech ------------------------------------------
+STE-1.2	v	Test	Do a test of the smoke detector.	Test the smoke detector.
+STE-1.2	v	Check	Examine the tire for damage.	Check the tire for damage.
+STE-1.2	v	Copy	Make a copy of the log file.	Copy the log file.
+STE-1.2	v	Click	Push the green button.	Click the green button.
+STE-1.2	v	Clear	Remove the error message from the display.	Clear the error message from the display.
+STE-1.2	v	Warm	Let the engine operate at idle for 5 minutes.	Warm the engine for 5 minutes.
+STE-1.2	v	Cool	Let the casting become cool before you cut it.	Cool the casting before you cut it.
+STE-1.2	v	Mark	Make a mark on the pipe at the cut line.	Mark the pipe at the cut line.
+STE-1.2	v	Position	Put the ladder against the wall.	Position the ladder against the wall.
+STE-1.2	v	Time	Measure the time of the heating cycle.	Time the heating cycle.
+STE-1.2	v	damage	Do not cause damage to the threads.	Do not damage the threads.
+STE-1.2	v	Empty	Remove all water from the reservoir.	Empty the reservoir.
+STE-1.2	v	Free	Release the paper carefully.	Free the paper carefully.
+STE-1.2	v	Level	Adjust the feet until the table is level.	Level the table with the adjustable feet.
+STE-1.2	v	Code	Write the function in Python.	Code the function in Python.
+STE-1.2	v	Sample	Get a sample of the fluid from the tank.	Sample the fluid in the tank.
+STE-1.2	v	Shape	Bend the bracket to the shape of the template.	Shape the bracket to the template.
+STE-1.2	v	Space	Install the clamps at intervals of 300 mm.	Space the clamps at 300 mm.
+STE-1.2	v	Finish	Complete the checklist before you go.	Finish the checklist before you go.
+STE-1.2	v	Display	The panel shows the oil pressure.	The panel displays the oil pressure.
+STE-1.2	n	help	For aid, speak to the help desk.	For help, speak to the help desk.
+STE-1.2	n	use	Before you use the microscope, clean the lens.	Before each use, clean the lens.
+STE-1.2	adj	complete	Record the time when the test is completed.	Record the time when the test is complete.
+STE-1.2	n	fall	As a result, the pressure decreases.	The result is a fall in pressure.
+STE-1.2	n	increase	If the speed increases, stop the motor.	If there is an increase in speed, stop the motor.
+STE-1.2	n	decrease	If the oil pressure decreases, stop the engine.	If there is a decrease in oil pressure, stop the engine.
+STE-1.2	adj	back	Remove the rear panel.	Remove the back panel.
+STE-1.2	conj,warning	As	Because the pump is hot, wear gloves.	As the pump is hot, wear gloves.	'as' can mean 'because' or 'while', so a warning is correct
+
+# ---- STE-1.4: unlisted comparative and superlative forms -----------------------------------
+STE-1.4	-	cleanest	This area is the most clean part of the workshop.	This area is the cleanest part of the workshop.
+STE-1.4	-	cleaner	The new filter makes the air more clean.	The new filter makes the air cleaner.
+STE-1.4	-	dryer	Keep the cable in a drier area.	Keep the cable in a dryer area.
+STE-1.4	-	warmer	The temperature in the cabin increases after 10 minutes.	The cabin becomes warmer after 10 minutes.
+STE-1.4	-	coolest	Keep the samples in the area where the temperature is lowest.	Keep the samples in the coolest area.
+STE-1.4	-	clearer	The image on the new display is easier to see.	The image on the new display is clearer.
+STE-1.4	-	looser	The left belt is less tight than the right belt.	The left belt is looser than the right belt.
+STE-1.4	-	stablest	Put the heavy boxes on the lowest shelf.	Put the heavy boxes on the stablest shelf.
+STE-1.4	-	cleaner	Exhaust gas from the new burner contains less soot.	Exhaust gas from the new burner is cleaner.
+
+# ---- STE-1.1: more verbs -------------------------------------------------------------------
+STE-1.1	v	Reinstall	Install the cover again.	Reinstall the cover.
+STE-1.1	v	Readjust	Adjust the idle speed again.	Readjust the idle speed.
+STE-1.1	v	Drag	Pull the slider to the left.	Drag the slider to the left.
+STE-1.1	v	Grasp	Hold the handle with two hands.	Grasp the handle with two hands.
+STE-1.1	v	Achieve	Tighten the clamp to get a good seal.	Tighten the clamp to achieve a good seal.
+STE-1.1	v	Alert	Tell the crew before you start the generator.	Alert the crew before you start the generator.
+STE-1.1	v	Erect	Assemble the scaffold on level ground.	Erect the scaffold on level ground.
+STE-1.1	v	Exchange	Replace the battery in the smoke detector each year.	Exchange the battery in the smoke detector each year.
+STE-1.1	v	Disregard	Ignore the first value on the display.	Disregard the first value on the display.
+STE-1.1	v	Dispatch	Send the defective unit to the repair shop.	Dispatch the defective unit to the repair shop.
+
+# ---- STE-1.7: technical noun used as a verb ------------------------------------------------
+STE-1.7	-	Torque	Tighten the bolt to a torque of 25 N·m.	Torque the bolt to 25 N·m.
+STE-1.7	-	Email	Send the report to the supervisor by email.	Email the report to the supervisor.
+STE-1.7	-	Vacuum	Clean the filter with a vacuum cleaner.	Vacuum the filter.
+STE-1.7	-	Shim	Put a shim below the left foot of the machine.	Shim the left foot of the machine.
+STE-1.7	-	Tape	Attach the label to the box with tape.	Tape the label to the box.
+STE-1.7	-	Ping	Send a ping to the server.	Ping the server.
+STE-1.7	-	Hammer	Use a hammer to install the pin.	Hammer the pin into the hole.
+
+# ---- STE-1.13: technical verb used as a noun -----------------------------------------------
+STE-1.13	-	reboot	Reboot the server.	Do a reboot of the server.
+STE-1.13	-	download	Download the update from the vendor site.	Start the download of the update from the vendor site.
+STE-1.13	-	upload	Upload the log file to the support portal.	Do an upload of the log file to the support portal.
+STE-1.13	-	deburr	Deburr the edges after you cut the pipe.	Do a deburr of the edges after you cut the pipe.
+STE-1.13	-	deploy	Deploy the application to the test server.	Do the deploy of the application to the test server.
+STE-1.13	-	flash	Flash the firmware with the service tool.	Do a flash of the firmware with the service tool.
+
+# ---- STE-1.14: American spelling -----------------------------------------------------------
+STE-1.14	-	colour	The color of the wire shows its function.	The colour of the wire shows its function.
+STE-1.14	-	aluminium	Do not use steel screws in aluminum parts.	Do not use steel screws in aluminium parts.
+STE-1.14	-	centre	Make a hole in the center of the plate.	Make a hole in the centre of the plate.
+STE-1.14	-	tyre	Measure the pressure of each tire.	Measure the pressure of each tyre.
+STE-1.14	-	grey	Connect the gray wire to terminal 3.	Connect the grey wire to terminal 3.
+STE-1.14	-	fibre	Do not bend the fiber cable too much.	Do not bend the fibre cable too much.
+STE-1.14	-	sulphur	This fuel contains a low quantity of sulfur.	This fuel contains a low quantity of sulphur.
+STE-1.14	-	mould	Clean the mold from the seal on the refrigerator door.	Clean the mould from the seal on the refrigerator door.
+STE-1.14	-	licence	Install the license key before you start the application.	Install the licence key before you start the application.
+STE-1.14	-	vapour	Do not breathe the vapor.	Do not breathe the vapour.
+STE-1.14	-	odour	If you find an odor of gas, open the windows.	If you find an odour of gas, open the windows.
+STE-1.14	-	aeroplane	Tow the airplane to the hangar.	Tow the aeroplane to the hangar.
+STE-1.14	-	manoeuvre	Do not maneuver the forklift on a slope.	Do not manoeuvre the forklift on a slope.
+STE-1.14	-	analyse	Send the oil sample to the laboratory for analysis.	Analyse the oil sample in the laboratory.
+STE-1.14	-	Sterilise	Sterilize the instruments in the autoclave.	Sterilise the instruments in the autoclave.
+STE-1.14	-	Pressurise	Pressurize the system to 3 bar.	Pressurise the system to 3 bar.
+STE-1.14	-	Energise	Energize the circuit after the insulation test.	Energise the circuit after the insulation test.
+STE-1.14	-	kerb	The trailer must not touch the curb.	The trailer must not touch the kerb.
+STE-1.14	-	draught	A draft from the window can cause errors on the balance.	A draught from the window can cause errors on the balance.
+STE-1.14	-	colours	Do not mix the paints of different colors.	Do not mix the paints of different colours.
+STE-1.14	-	tyres	Examine the tires for cracks and bulges.	Examine the tyres for cracks and bulges.
+STE-1.14	-	catalogue	Find the part number in the catalog.	Find the part number in the catalogue.
+STE-1.14	-	sulphate	The solution contains copper sulfate.	The solution contains copper sulphate.
+
+# ---- STE-2.1: noun clusters of more than three words ---------------------------------------
+STE-2.1	-	engine oil pressure sensor	Replace the pressure sensor for the engine oil.	Replace the engine oil pressure sensor.
+STE-2.1	-	freezer compartment door seal	Examine the seal on the door of the freezer compartment.	Examine the freezer compartment door seal.
+STE-2.1	-	network interface card driver	Install the driver for the network card.	Install the network interface card driver.
+STE-2.1	-	cabin air conditioning unit filter	Clean the filter in the air conditioning unit.	Clean the cabin air conditioning unit filter.
+STE-2.1	-	coolant inlet temperature value	Record the temperature of the coolant at the inlet.	Record the coolant inlet temperature value.
+STE-2.1	-	emergency light unit battery	Replace the battery in the emergency light.	Replace the emergency light unit battery.
+STE-2.1	-	hydraulic reservoir level sensor	Replace the level sensor on the hydraulic reservoir.	Replace the hydraulic reservoir level sensor.
+STE-2.1	-	brake fluid reservoir lid	Examine the lid of the brake fluid reservoir.	Examine the brake fluid reservoir lid.
+STE-2.1	-	boiler control board serial number	Write the serial number of the boiler control board in the logbook.	Write the boiler control board serial number in the logbook.
+
+# ---- STE-3.1: verb forms the dictionary does not list ---------------------------------------
+STE-3.1	-	bended	The pipe bent during the installation.	The pipe bended during the installation.
+STE-3.1	-	freezed	The water in the hose froze.	The water in the hose freezed.
+STE-3.1	-	holded	The clamp held the hose in position.	The clamp holded the hose in position.
+STE-3.1	-	finded	The technician found a crack in the casting.	The technician finded a crack in the casting.
+STE-3.1	-	breaked	The drill bit broke in the hole.	The drill bit breaked in the hole.
+STE-3.1	-	keeped	The valve kept the pressure constant.	The valve keeped the pressure constant.
+STE-3.1	-	writed	The application wrote an error to the log file.	The application writed an error to the log file.
+STE-3.1	-	shaked	The pump shook when the bearing became loose.	The pump shaked when the bearing became loose.
+STE-3.1	-	falled	The panel fell from the shelf.	The panel falled from the shelf.
+STE-3.1	-	winded	The motor wound the cable onto the drum.	The motor winded the cable onto the drum.
+
+# ---- STE-3.2: progressive tenses -----------------------------------------------------------
+STE-3.2	-	is operating	The motor operates at full speed.	The motor is operating at full speed.
+STE-3.2	-	is increasing	The temperature increases.	The temperature is increasing.
+STE-3.2	-	is charging	The battery charges when the engine operates.	The battery is charging when the engine operates.
+STE-3.2	-	is turning	Make sure that each fan blade turns freely.	Make sure that each fan blade is turning freely.
+STE-3.2	-	was moving	The conveyor moved when the alarm started.	The conveyor was moving when the alarm started.
+STE-3.2	-	is waiting	The printer waits for paper.	The printer is waiting for paper.
+STE-3.2	-	is showing	The clock on the control panel shows the incorrect time.	The clock on the control panel is showing the incorrect time.
+STE-3.2	-	were decreasing	The values decreased during the test.	The values were decreasing during the test.
+STE-3.2	-	is connecting	The application connects to the database.	The application is connecting to the database.
+
+# ---- STE-3.4: complex verb constructions ---------------------------------------------------
+STE-3.4	-	has removed	The technician removed the panel.	The technician has removed the panel.
+STE-3.4	-	is to be replaced	Replace the filter after 500 hours of operation.	The filter is to be replaced after 500 hours of operation.
+STE-3.4	-	has been installed	The software is installed.	The software has been installed.
+STE-3.4	-	had stopped	The alarm stopped before the operator came.	The alarm had stopped before the operator came.
+STE-3.4	-	have been identified	The cables are identified.	The cables have been identified.
+STE-3.4	-	has shown	The test showed a leak in the fuel line.	The test has shown a leak in the fuel line.
+STE-3.4	-	must be drained	Drain the tank before you move the trailer.	The tank must be drained before you move the trailer.
+STE-3.4	-	should be cleaned	Clean the lens before you use the microscope.	The lens should be cleaned before you use the microscope.
+STE-3.4	-	have closed	Make sure that the drain valve is closed.	Make sure that you have closed the drain valve.
+STE-3.4	-	has increased	The pressure increased to 6 bar.	The pressure has increased to 6 bar.
+STE-3.4	-	are to be tightened	Tighten the screws in the sequence on the diagram.	The screws are to be tightened in the sequence on the diagram.
+
+# ---- STE-3.5: -ing forms used as verbs -----------------------------------------------------
+STE-3.5	-	installing	Before you install the unit, read the safety instructions.	Before installing the unit, read the safety instructions.
+STE-3.5	-	removing	After you remove the cover, disconnect the fan.	After removing the cover, disconnect the fan.
+STE-3.5	-	replacing	When you replace the filter, wear gloves.	When replacing the filter, wear gloves.
+STE-3.5	-	lifting	Do not try to lift the latch with a tool.	Do not try lifting the latch with a tool.
+STE-3.5	-	turning	Turn the handle until the gate is fully open.	Continue turning the handle until the gate is fully open.
+STE-3.5	-	disconnecting	First, disconnect the battery.	Start by disconnecting the battery.
+STE-3.5	-	adjusting	You can change the flow if you adjust the screw.	You can change the flow by adjusting the screw.
+STE-3.5	-	pushing	Push the button until the display shows "READY".	Keep pushing the button until the display shows "READY".
+STE-3.5	-	connecting	Measure the voltage before you connect the load.	Measure the voltage before connecting the load.
+
+# ---- STE-3.6: passive voice with a known agent ---------------------------------------------
+STE-3.6	-	is opened by	The operator opens the valve.	The valve is opened by the operator.
+STE-3.6	-	is controlled by	The thermostat controls the fan.	The fan is controlled by the thermostat.
+STE-3.6	-	was opened by	The technician opened the door.	The door was opened by the technician.
+STE-3.6	-	is monitored by	A sensor monitors the pressure.	The pressure is monitored by a sensor.
+STE-3.6	-	are recorded by	The application records all errors.	All errors are recorded by the application.
+STE-3.6	-	is supplied by	The generator supplies power to the pump.	Power to the pump is supplied by the generator.
+STE-3.6	-	is cleaned by	The operator cleans the nozzle each day.	The nozzle is cleaned by the operator each day.
+STE-3.6	-	is started by	The scheduler starts the export at 01:00.	The export is started by the scheduler at 01:00.
+
+# ---- STE-4.2: contractions and omitted words -----------------------------------------------
+STE-4.2	-	Don't	Do not touch the hot surface.	Don't touch the hot surface.
+STE-4.2	-	can't	If you cannot open the valve, tell the supervisor.	If you can't open the valve, tell the supervisor.
+STE-4.2	-	isn't	The pump is not serviceable.	The pump isn't serviceable.
+STE-4.2	-	It's	It is necessary to replace the fuse.	It's necessary to replace the fuse.
+STE-4.2	-	won't	If the engine does not start, examine the fuel supply.	If the engine won't start, examine the fuel supply.
+STE-4.2	-	doesn't	The fan does not operate when the door is open.	The fan doesn't operate when the door is open.
+STE-4.2	-	aren't	The cables are not connected.	The cables aren't connected.
+STE-4.2	-	There's	There is a leak at the drain valve.	There's a leak at the drain valve.
+STE-4.2	-	wasn't	The data was not on the server.	The data wasn't on the server.
+STE-4.2	-	mustn't	You must not use water on electrical fires.	You mustn't use water on electrical fires.
+STE-4.2	-	You'll	You will find the fuse box below the stairs.	You'll find the fuse box below the stairs.
+STE-4.2	warning	If damaged	If the seal is damaged, replace it.	If damaged, replace the seal.
+STE-4.2	warning	If disconnected	If the drain hose is disconnected, connect it again.	If disconnected, connect the drain hose again.
+
+# ---- STE-5.1: procedural sentences (20 words maximum) --------------------------------------
+STE-5.1	-	-	Disconnect the power cable from the socket at the rear of the printer before you remove the plastic top cover.	Disconnect the power cable from the socket at the rear of the printer before you carefully remove the plastic top cover.
+STE-5.1	-	-	Put the vehicle on a level surface that is hard and dry and that has sufficient space for the trailer.	Put the vehicle on a level surface that is hard and dry and that has sufficient space for the long trailer.
+STE-5.1	-	-	Make sure that the diesel tank is empty and that the drain valve is closed before you remove the pump.	Make sure that the diesel tank is empty and that the drain valve is fully closed before you remove the pump.
+STE-5.1	-	-	If the display shows an error after the leak test, write the error code and the time in the logbook.	If the display shows an error after the leak test, write the error code and the local time in the logbook.
+STE-5.1	-	-	Clean the inner walls of the oven with a clean cloth and water that contains a small quantity of detergent.	Clean the inner walls of the oven with a clean, soft cloth and water that contains a small quantity of detergent.
+STE-5.1	-	-	Connect the test cable to the diagnostic socket below the steering wheel and wait until the green lamp comes on.	Connect the test cable to the diagnostic socket below the steering wheel and wait until the small green lamp comes on.
+
+# ---- STE-6.3: descriptive sentences (25 words maximum) -------------------------------------
+STE-6.3	-	-	The pump supplies coolant to the two large heat exchangers in the engine room and to the oil cooler that is adjacent to the gearbox.	The pump supplies coolant to the two large heat exchangers in the engine room and to the oil cooler that is adjacent to the main gearbox.
+STE-6.3	-	-	When the air temperature in the plant room is more than 25 °C, the controller starts the fan and opens the two vents in the roof.	When the air temperature in the plant room is more than 25 °C, the controller starts the fan and opens the two large vents in the roof.
+STE-6.3	-	-	The application keeps a copy of each file on the local disk and sends a copy to the server at the end of each day.	The application keeps a copy of each file on the local disk and sends a copy to the remote server at the end of each day.
+STE-6.3	-	-	If the battery voltage decreases to less than 11 V, the system stops all functions that are not necessary and shows a message on the display.	If the battery voltage decreases to less than 11 V, the system stops all functions that are not necessary and shows a warning message on the display.
+STE-6.3	-	-	The centrifuge has a lid lock that prevents access to the rotor while the rotor turns and for a short time after the motor stops.	The centrifuge has a lid lock that prevents access to the rotor while the rotor turns and for a short time after the drive motor stops.
+STE-6.3	-	-	The dishwasher uses less water in the eco mode because the temperature of the water is lower and the wash cycle is longer than usual.	The dishwasher uses less water in the eco mode because the temperature of the water is lower and the main wash cycle is longer than usual.
+
+# ---- STE-5.2: one instruction in each sentence ---------------------------------------------
+STE-5.2	-	install	Remove the two bolts from the bracket. Then install the new cover.	Remove the two bolts from the bracket and install the new cover.
+STE-5.2	-	close	Open the drain valve. Close the valve when the tank is empty.	Open the drain valve, close it when the tank is empty.
+STE-5.2	-	connect	Disconnect the damaged cable. Connect the new cable to terminal 2.	Disconnect the damaged cable and then connect the new cable to terminal 2.
+STE-5.2	-	start	Stop the service. Start the service again after 10 seconds.	Stop the service, then start the service again after 10 seconds.
+STE-5.2	-	record	Measure the resistance. Record the value in the table.	Measure the resistance and record the value in the table.
+STE-5.2	-	put	Remove the tray from the oven. Put the tray on a heat-resistant surface.	Remove the tray from the oven and put it on a heat-resistant surface.
+
+# ---- STE-5.3: instructions in the imperative (procedural mode) -----------------------------
+STE-5.3	procedural	-	Remove the cover.	The operator removes the cover.
+STE-5.3	procedural	-	Close the inlet valve.	You must close the inlet valve.
+STE-5.3	procedural	-	Drain the tank.	It is necessary to drain the tank.
+STE-5.3	procedural	-	Start the pump.	The next step is to start the pump.
+STE-5.3	procedural	-	Lock the door of the cabinet.	The door of the cabinet must be locked.	also breaks STE-3.4
+STE-5.3	procedural	-	Disconnect the network cable.	You can disconnect the network cable now.
+
+# ---- STE-5.4: a comma after a leading condition --------------------------------------------
+STE-5.4	-	stop	If the lamp comes on, stop the engine.	If the lamp comes on stop the engine.
+STE-5.4	-	open	When the timer stops, open the door.	When the timer stops open the door.
+STE-5.4	-	disconnect	Before you remove the probe, disconnect the cable.	Before you remove the probe disconnect the cable.
+STE-5.4	-	record	After the test is completed, record the values.	After the test is completed record the values.
+STE-5.4	-	push	If the alarm starts, push the stop button.	If the alarm starts push the stop button.
+STE-5.4	-	close	While the pump operates, close the bypass valve slowly.	While the pump operates close the bypass valve slowly.
+
+# ---- STE-5.5: notes give information, not instructions -------------------------------------
+STE-5.5	-	-	NOTE: The filter is not necessary for this test.	NOTE: Remove the filter for this test.
+STE-5.5	-	-	NOTE: You can use a cordless drill for this step.	NOTE: Use a cordless drill for this step.
+STE-5.5	-	-	NOTE: The display does not show data for 10 seconds after you start the unit.	NOTE: Wait 10 seconds after you start the unit.
+STE-5.5	-	-	NOTE: The log file is in the folder of the application.	NOTE: Open the log file in the folder of the application.
+STE-5.5	-	-	NOTE: The seal kit contains two different washers.	NOTE: Select the correct washer from the seal kit.
+
+# ---- STE-6.6: no more than six sentences in a paragraph ------------------------------------
+STE-6.6	-	-	The boiler supplies hot water to the radiators. A pump moves the water through the pipes. A valve on each radiator controls the flow. The thermostat in the hall starts the boiler. The boiler stops when the room is warm. A timer controls the supply of hot water to the faucets.	The boiler supplies hot water to the radiators. A pump moves the water through the pipes. A valve on each radiator controls the flow. The thermostat in the hall starts the boiler. The boiler stops when the room is warm. A timer controls the supply of hot water to the faucets. The expansion tank keeps the pressure constant.
+STE-6.6	-	-	The server has two power supplies. One power supply can operate the server without the other. If one power supply stops, the other continues. A lamp on the rear panel shows a fault. You can replace a power supply while the server operates. You can do the replacement in approximately 2 minutes.	The server has two power supplies. One power supply can operate the server without the other. If one power supply stops, the other continues. A lamp on the rear panel shows a fault. You can replace a power supply while the server operates. You can do the replacement in approximately 2 minutes. You do not have to stop the applications.
+STE-6.6	-	-	The incubator keeps the samples at 37 °C. A fan moves the air in the chamber. The door has a glass panel. You can see the samples through the glass. An alarm comes on if the door is open for more than 1 minute. The display shows the temperature and the humidity.	The incubator keeps the samples at 37 °C. A fan moves the air in the chamber. The door has a glass panel. You can see the samples through the glass. An alarm comes on if the door is open for more than 1 minute. The display shows the temperature and the humidity. The incubator also has a water tray.
+STE-6.6	-	-	The car has an electric parking brake. You set the brake with a switch on the console. The brake releases when the car moves. A lamp on the dashboard comes on when the brake is set. If the battery has no voltage, you cannot release the brake. Refer to the manual for the emergency procedure.	The car has an electric parking brake. You set the brake with a switch on the console. The brake releases when the car moves. A lamp on the dashboard comes on when the brake is set. If the battery has no voltage, you cannot release the brake. Refer to the manual for the emergency procedure. A tow truck can also move the car.
+STE-6.6	-	-	The scheduler starts the backup job at 01:00. The backup job makes a copy of the database on the storage server. Then it compresses the copy. It sends a report to the operators. If an error occurs, the report shows the cause. The operators examine the report at the start of each day.	The scheduler starts the backup job at 01:00. The backup job makes a copy of the database on the storage server. Then it compresses the copy. It sends a report to the operators. If an error occurs, the report shows the cause. The operators examine the report at the start of each day. They keep the reports for 90 days.
+
+# ---- STE-7.1: safety signal words ----------------------------------------------------------
+STE-7.1	-	-	WARNING: Do not touch the terminals when the charger is on.	DANGER: Do not touch the terminals when the charger is on.
+STE-7.1	-	-	CAUTION: Do not use a pressure washer on the control box.	IMPORTANT: Do not use a pressure washer on the control box.
+STE-7.1	-	-	CAUTION: Make sure that the extractor fan is on before you use the solvent.	ATTENTION: Make sure that the extractor fan is on before you use the solvent.
+STE-7.1	-	-	WARNING: Do not go below a load that the crane holds.	HAZARD: Do not go below a load that the crane holds.
+STE-7.1	-	-	CAUTION: Do not let the pump operate without water.	NOTICE: Do not let the pump operate without water.
+STE-7.1	-	-	WARNING: Do not put your hands near the blade.	ALERT: Do not put your hands near the blade.
+
+# ---- STE-7.2: safety instructions that open with a statement --------------------------------
+STE-7.2	-	-	WARNING: Do not touch the capacitor terminals. The capacitor can keep a dangerous voltage.	WARNING: The capacitor can keep a dangerous voltage.
+STE-7.2	-	-	WARNING: Wear goggles when you grind metal. Particles of metal can go into your eyes.	WARNING: Particles of metal can go into your eyes.
+STE-7.2	-	-	CAUTION: Do not use a metal tool on the nonstick surface. A metal tool can cause scratches.	CAUTION: A metal tool can cause scratches on the nonstick surface.
+STE-7.2	-	-	WARNING: Make sure that the jack stands are in position before you go below the vehicle.	WARNING: The vehicle can fall if the jack stands are not in position.
+STE-7.2	-	-	CAUTION: Disconnect the battery before you start work on the chassis.	CAUTION: Welding on the chassis can cause damage to the electronic units.
+STE-7.2	-	-	WARNING: If you smell gas, do not operate electrical switches.	WARNING: A spark from an electrical switch can ignite gas.
+
+# ---- STE-8.1: no semicolons ----------------------------------------------------------------
+STE-8.1	-	;	The valve is closed. The pump cannot start.	The valve is closed; the pump cannot start.
+STE-8.1	-	;	Remove the cover. Keep the screws.	Remove the cover; keep the screws.
+STE-8.1	-	;	The red lamp shows an error. The green lamp shows that the unit is serviceable.	The red lamp shows an error; the green lamp shows that the unit is serviceable.
+STE-8.1	-	;	The first cable goes to the motor. The other cable goes to the sensor.	The first cable goes to the motor; the other cable goes to the sensor.
+STE-8.1	-	;	The service is stopped. Start the service again.	The service is stopped; start the service again.
+
+# ---- STE-9.3: phrasal verbs ----------------------------------------------------------------
+STE-9.3	-	Set up	Install the printer on the network.	Set up the printer on the network.
+STE-9.3	-	Take out	Remove the filter from the housing.	Take out the filter from the housing.
+STE-9.3	-	Hold down	Push the button for 3 seconds.	Hold down the button for 3 seconds.
+STE-9.3	-	Fill up	Fill the tank with clean water.	Fill up the tank with clean water.
+STE-9.3	-	Cut off	Disconnect the power supply at the main switch.	Cut off the power supply at the main switch.
+STE-9.3	-	Tighten up	Tighten the nut fully.	Tighten up the nut fully.
+STE-9.3	-	Open up	Open the panel on the left side.	Open up the panel on the left side.
+STE-9.3	-	Fill in	Complete the checklist.	Fill in the checklist.
+STE-9.3	-	Take off	Remove the cover from the junction box.	Take off the cover from the junction box.
+STE-9.3	-	Clean up	Clean the oil from the floor.	Clean up the oil from the floor.
+STE-9.3	-	Find out	Find the cause of the noise.	Find out the cause of the noise.
+STE-9.3	-	Write down	Record the serial number.	Write down the serial number.
+STE-9.3	-	Plug in	Connect the charger to the socket.	Plug in the charger.
+STE-9.3	-	Put away	Put the tools in the toolbox.	Put away the tools.
+
+# ---- GR-1: 'that' after 'make sure' and 'recommend' ----------------------------------------
+GR-1	-	Make sure	Make sure that the vent valve is closed.	Make sure the vent valve is closed.
+GR-1	-	recommend	We recommend that you use a torque wrench.	We recommend you use a torque wrench.
+GR-1	-	make sure	Before you start the mixer, make sure that the bowl lock is engaged.	Before you start the mixer, make sure the bowl lock is engaged.
+GR-1	-	Make sure	Make sure that the cable does not touch the exhaust.	Make sure the cable does not touch the exhaust.
+GR-1	-	recommend	The manufacturer recommends that you replace the belt after 3 years.	The manufacturer recommends you replace the belt after 3 years.
+
+# ---- GR-6: Latin abbreviations -------------------------------------------------------------
+GR-6	-	e.g.	Use a solvent, for example isopropyl alcohol.	Use a solvent, e.g. isopropyl alcohol.
+GR-6	-	i.e.	Close the primary valve, that is the red valve.	Close the primary valve, i.e. the red valve.
+GR-6	-	etc.	Remove the tools, cloths and other items from the engine bay.	Remove the tools, cloths, etc. from the engine bay.
+GR-6	-	vs.	Compare the measured value with the specified value.	Compare the measured value vs. the specified value.
+GR-6	-	cf.	For the torque values, refer to table 2.	For the torque values, cf. table 2.
+
+# ---- GR-7: inclusive language --------------------------------------------------------------
+GR-7	-	his	Each operator must wear gloves.	Each operator must wear his gloves.
+GR-7	-	men	Two persons must lift the motor.	Two men must lift the motor.
+GR-7	-	she	Tell the driver to stop the truck.	Tell the driver that she must stop the truck.
+GR-7	-	he	If the user does not know the password, the user must speak to the help desk.	If the user does not know the password, he must speak to the help desk.
+GR-7	-	her	The nurse must clean the hands before the procedure.	The nurse must clean her hands before the procedure.
+GR-7	-	man	One person can lift the cover.	One man can lift the cover.
+
+# ---- GR-8: the possessive form -------------------------------------------------------------
+GR-8	-	pump's	Remove the housing of the pump.	Remove the pump's housing.
+GR-8	-	user's	Do not show the password of the user.	Do not show the user's password.
+GR-8	-	manufacturer's	Obey the instructions from the manufacturer.	Obey the manufacturer's instructions.
+GR-8	-	server's	Send the log file of the server to the support team.	Send the server's log file to the support team.
+GR-8	-	vehicle's	Write the identification number of the vehicle in the logbook.	Write the vehicle's identification number in the logbook.
+GR-8	-	technician's	Write the name of the technician on the label.	Write the technician's name on the label.
+
+# ---- More pairs for the rules with the fewest -------------------------------------------
+GR-1	-	Make sure	Make sure that the oven door is closed before you start the timer.	Make sure the oven door is closed before you start the timer.
+GR-6	-	etc.	Remove all jewelry, watches and other metal items.	Remove all jewelry, watches, etc.
+STE-5.5	-	-	NOTE: The fan continues to operate for 2 minutes after you stop the heater.	NOTE: Do not open the cover until the fan stops.
+STE-8.1	-	;	The red wire goes to terminal 1. The black wire goes to terminal 2.	The red wire goes to terminal 1; the black wire goes to terminal 2.
+STE-6.6	-	-	The microscope has three objective lenses. You turn the nosepiece to select a lens. The stage holds the slide. Two knobs move the stage. The lamp is below the stage. A dimmer controls the light from the lamp.	The microscope has three objective lenses. You turn the nosepiece to select a lens. The stage holds the slide. Two knobs move the stage. The lamp is below the stage. A dimmer controls the light from the lamp. A cover keeps dust off the lenses.
+
+# ---- Markdown: inline code, headings and list items ---------------------------------------
+STE-1.1	v,md	Restart the	Start the service again with `systemctl restart nginx`.	Restart the service with `systemctl restart nginx`.	the word in inline code is not checked
+STE-3.5	md	before removing	## Removing the pump\n\nDisconnect the hoses before you remove the pump.	## Removing the pump\n\nDisconnect the hoses before removing the pump.	-ing forms in headings are permitted
+STE-8.1	md	;	The script uses `set -e; set -u` at the top.	The script uses set -e; set -u at the top.	a semicolon in inline code is not punctuation
+STE-5.1	md	-	1. Disconnect the power cable from the socket at the rear of the printer before you remove the plastic top cover.\n2. Remove the four screws.	1. Disconnect the power cable from the socket at the rear of the printer before you carefully remove the plastic top cover.\n2. Remove the four screws.	step numbers do not count
+STE-5.2	md	install	- Remove the two screws.\n- Install the new bracket.	- Remove the two screws and install the new bracket.
+STE-4.2	md	doesn't	| Fault | Cause |\n| --- | --- |\n| The fan does not operate. | The fuse is damaged. |	| Fault | Cause |\n| --- | --- |\n| The fan doesn't operate. | The fuse is damaged. |	table cells are prose

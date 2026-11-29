@@ -1,0 +1,15 @@
+# Latin abbreviations (GR-6): abbreviation<TAB>replacements (;-separated).
+# Lowercase, with the dots, and without internal spaces ("et al." is written "etal.").
+# The matcher joins adjacent tokens, so "e.g." matches one Abbrev token or the
+# sequence e . g . from a tokenizer that splits it.
+e.g.	for example
+i.e.	that is
+etc.	and so on;or other items
+etc	and so on;or other items
+viz.	that is
+cf.	refer to
+vs.	compared with;or
+vs	compared with;or
+etal.	and others
+n.b.	NOTE:
+q.v.	refer to

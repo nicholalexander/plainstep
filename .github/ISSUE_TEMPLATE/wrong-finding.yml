@@ -1,0 +1,48 @@
+name: Wrong or missing finding
+description: plainstep flagged correct STE, or did not flag text that breaks a rule
+labels: [linter]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. A short text that reproduces the problem is the most useful thing you can give.
+        Please write your own sentence: do not paste text from the ASD-STE100 specification, because we cannot keep it in the repository.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - False positive (plainstep reported an offense on correct STE)
+        - Miss (plainstep reported nothing on text that breaks a rule)
+        - Wrong message, position or suggestion
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Input text
+      description: The smallest text that shows the problem. Include your term list if it matters.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What plainstep printed
+      description: "Run: plainstep --no-config FILE (add --terms if you use a term list)"
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and which rule
+      description: The rule ID (for example STE-3.6) and why the text is correct or incorrect.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: plainstep --version
+    validations:
+      required: true

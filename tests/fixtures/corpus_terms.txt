@@ -1,0 +1,363 @@
+# Technical nouns (TN) and technical verbs (TV) that tests/fixtures/corpus.tsv uses.
+# Each entry is a real technical noun of a category in STE rule 1.5 (parts, tools, materials,
+# quantities, units, colors, persons, places, documents, software items) or a technical verb
+# of rule 1.12 (manufacturing and IT processes). Do not add ordinary words here to make a
+# sentence pass: rewrite the sentence.
+# Some entries are not necessary for the linter today: nouns that are also approved verbs
+# (latch, drain plug) and multi-word terms whose words are all known (fuel tank). They stay
+# because a real project declares them.
+
+# Technical nouns
+account	TN
+adapter	TN
+adhesive	TN
+adjustable feet	TN
+air	TN
+air conditioning unit	TN
+air temperature	TN
+airplane	TN
+alarm	TN
+aluminum	TN
+analysis	TN
+antenna	TN
+application	TN
+archive file	TN
+autoclave	TN
+backup job	TN
+balance	TN
+battery	TN
+beaker	TN
+bearing	TN
+belt	TN
+black	TN
+blade	TN
+boiler	TN
+bowl lock	TN
+box	TN
+bracket	TN
+brake	TN
+brake pad	TN
+bulge	TN
+burner	TN
+button	TN
+bypass valve	TN
+cabin	TN
+cabinet	TN
+cable	TN
+cable tie	TN
+capacitor	TN
+car	TN
+cart	TN
+cartridge	TN
+casting	TN
+catalog	TN
+cell	TN
+centrifuge	TN
+chamber	TN
+charger	TN
+chassis	TN
+checklist	TN
+circuit	TN
+circuit breaker	TN
+clock	TN
+cloth	TN
+clutch pedal	TN
+compressor	TN
+configuration file	TN
+connector	TN
+console	TN
+control board	TN
+control box	TN
+controller	TN
+conveyor	TN
+coolant	TN
+copper	TN
+cordless drill	TN
+core sample	TN
+crack	TN
+crane	TN
+crew	TN
+curb	TN
+current	TN
+cut line	TN
+dashboard	TN
+database	TN
+database export	TN
+day	TN
+detergent	TN
+diagnostic socket	TN
+diagram	TN
+diameter	TN
+diesel tank	TN
+dimmer	TN
+dishwasher	TN
+disk	TN
+distilled water	TN
+door	TN
+draft	TN
+drain plug	TN
+drill	TN
+drill bit	TN
+drip tray	TN
+drive motor	TN
+driver	TN
+drum	TN
+dust	TN
+eco mode	TN
+electrical switch	TN
+electronic unit	TN
+email	TN
+emergency light	TN
+engine	TN
+engine bay	TN
+engine room	TN
+error message	TN
+expansion tank	TN
+export	TN
+export function	TN
+extractor fan	TN
+eye	TN
+fan	TN
+fan speed	TN
+faucet	TN
+fault	TN
+feet	TN
+fiber cable	TN
+file menu	TN
+filter housing	TN
+firmware	TN
+floor	TN
+floor drain	TN
+flow rate	TN
+folder	TN
+foot	TN
+forklift	TN
+frame	TN
+freezer compartment	TN
+fuel	TN
+fuel line	TN
+fuel tank	TN
+fumes	TN
+functional test	TN
+fuse	TN
+fuse box	TN
+fuse holder	TN
+gasket	TN
+gate	TN
+gauge	TN
+gearbox	TN
+generator	TN
+glass	TN
+glass panel	TN
+gloves	TN
+goggles	TN
+gray	TN
+grease	TN
+grease trap	TN
+green	TN
+hall	TN
+hammer	TN
+hand	TN
+handle	TN
+hangar	TN
+heat exchanger	TN
+heater	TN
+heating cycle	TN
+help desk	TN
+hinge	TN
+hose	TN
+hose assembly	TN
+hour	TN
+housing	TN
+humidity	TN
+hydraulic line	TN
+identification number	TN
+idle speed	TN
+image	TN
+incubator	TN
+inlet	TN
+inlet valve	TN
+insulation test	TN
+isopropyl alcohol	TN
+jack stand	TN
+jewelry	TN
+junction box	TN
+knob	TN
+laboratory	TN
+ladder	TN
+lamp	TN
+language	TN
+laptop	TN
+latch	TN
+leak test	TN
+lens	TN
+level sensor	TN
+license key	TN
+lid	TN
+lid lock	TN
+light	TN
+log entry	TN
+log file	TN
+logbook	TN
+login field	TN
+machine	TN
+main switch	TN
+manufacturer	TN
+message	TN
+metal	TN
+meter	TN
+microscope	TN
+mixer	TN
+mold	TN
+month	TN
+motor	TN
+network	TN
+network card	TN
+network interface card	TN
+network team	TN
+nonstick surface	TN
+nosepiece	TN
+nozzle	TN
+nurse	TN
+nut	TN
+objective lens	TN
+odor	TN
+oil	TN
+oil cooler	TN
+oil sump	TN
+operator	TN
+outlet	TN
+oven	TN
+overhead crane	TN
+packaging	TN
+paint	TN
+panel	TN
+paper	TN
+parking brake	TN
+part number	TN
+password	TN
+pin	TN
+ping	TN
+pipe	TN
+plant room	TN
+plastic top cover	TN
+plate	TN
+plug	TN
+power	TN
+power supply	TN
+pressure	TN
+pressure test	TN
+printer	TN
+puller	TN
+pulley	TN
+radiator	TN
+rear axle	TN
+red	TN
+refrigerator door	TN
+relay	TN
+repair shop	TN
+reservoir	TN
+reset button	TN
+resistance	TN
+roof	TN
+room	TN
+root user	TN
+rotor	TN
+rubber seal	TN
+safety instructions	TN
+scaffold	TN
+scheduler	TN
+scratch	TN
+script	TN
+seal kit	TN
+sealant	TN
+sensor	TN
+serial number	TN
+server	TN
+service	TN
+service tool	TN
+sheet metal	TN
+shelf	TN
+shim	TN
+slide	TN
+slider	TN
+smoke detector	TN
+socket	TN
+software	TN
+solvent	TN
+soot	TN
+spares kit	TN
+stage	TN
+stairs	TN
+steel	TN
+steering wheel	TN
+stop button	TN
+storage server	TN
+strap	TN
+sulfate	TN
+sulfur	TN
+sump	TN
+supervisor	TN
+support portal	TN
+support team	TN
+switch	TN
+table	TN
+tank	TN
+tape	TN
+technician	TN
+temperature	TN
+template	TN
+terminal	TN
+test server	TN
+thermostat	TN
+thread	TN
+timeout value	TN
+timer	TN
+tire	TN
+toolbox	TN
+torque	TN
+torque wrench	TN
+tow truck	TN
+trailer	TN
+tray	TN
+trolley jack	TN
+truck	TN
+tube	TN
+update	TN
+user	TN
+user name	TN
+vacuum	TN
+vacuum cleaner	TN
+valve	TN
+vapor	TN
+vehicle	TN
+vehicle lift	TN
+vendor site	TN
+vent	TN
+vent valve	TN
+vibration test	TN
+voltage	TN
+wall	TN
+wash cycle	TN
+washer	TN
+watch	TN
+water	TN
+web server	TN
+weld	TN
+window	TN
+wire	TN
+wiring diagram	TN
+workbench	TN
+workshop	TN
+year	TN
+
+# Technical verbs
+deburr	TV
+deploy	TV
+download	TV
+flash	TV
+grind	TV
+maneuver	TV
+reboot	TV
+sterilize	TV
+upload	TV

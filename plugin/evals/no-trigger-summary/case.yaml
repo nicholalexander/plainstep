@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: no-trigger-summary
+description: A summary for a sales audience. Not a job for the skill.
+tags: [trigger]
+context:
+  scaffold_script: fixture.sh

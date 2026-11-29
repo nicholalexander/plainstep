@@ -1,0 +1,8 @@
+{
+  "name": "plainstep",
+  "version": "0.1.0",
+  "description": "Rewrite technical text until it passes the plainstep linter for ASD-STE100 Simplified Technical English, then review its meaning.",
+  "license": "MIT",
+  "repository": "https://github.com/nicholalexander/plainstep",
+  "keywords": ["ste100", "simplified-technical-english", "technical-writing", "linter"]
+}
