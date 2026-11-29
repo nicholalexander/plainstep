@@ -63,10 +63,8 @@ fn parse_line(line: &str) -> Option<(Kind, Ids)> {
         (Kind::DisableNextLine, r)
     } else if let Some(r) = rest.strip_prefix("disable") {
         (Kind::Disable, r)
-    } else if let Some(r) = rest.strip_prefix("enable") {
-        (Kind::Enable, r)
     } else {
-        return None;
+        (Kind::Enable, rest.strip_prefix("enable")?)
     };
     // The keyword must end here ("plainstep-disabled" is not a directive).
     if !(rest.is_empty() || rest.starts_with(char::is_whitespace) || rest.starts_with("-->")) {

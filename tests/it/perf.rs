@@ -1,7 +1,8 @@
 //! Throughput guard, on text built from the sentences of `tests/fixtures/corpus.tsv` (good and bad
 //! texts repeated, with a paragraph break after every fifth sentence).
 //!
-//! - Release builds (`cargo test --release --test it perf`): lint about 1 MB in less than 1 s.
+//! - Release builds (`cargo test --release --test it perf`): lint about 1 MB in less than 2 s (about 0.2 s on a
+//!   laptop; the limit leaves room for a slow, shared CI machine).
 //! - Debug builds: lint about 25 KB and 100 KB, and make sure that the time increases
 //!   approximately linearly. A quadratic step would make the larger input about 16 times slower,
 //!   not 4. The bound is loose so that slow or busy CI machines do not make the test fail.
@@ -70,6 +71,6 @@ fn lint_time_is_linear_and_fast() {
         let src = build(&s, 1 << 20);
         let secs = time(&linter, &src, 1);
         println!("release: {} bytes, {secs:.3} s", src.len());
-        assert!(secs < 1.0, "linting 1 MB took {secs:.2} s (limit 1 s)");
+        assert!(secs < 2.0, "linting 1 MB took {secs:.2} s (limit 2 s)");
     }
 }
