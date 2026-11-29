@@ -11,7 +11,7 @@ of Claude Code.
 
 ```sh
 plugin/evals/run.sh --tag smoke --runs 1     # 3 cases, one run each: the quick check
-plugin/evals/run.sh                          # all 12 cases, three runs each
+plugin/evals/run.sh                          # all 13 cases, three runs each
 plugin/evals/run.sh --case ambiguous-with    # one case
 plugin/evals/run.sh --model sonnet           # a specific model for the agent
 ```
@@ -27,8 +27,8 @@ You need:
 The HTML report and the JSON result go to `plugin/evals/results/<time>/` (git ignores it).
 `run.sh` exits with 0 when every case passes, and with 1 when a case is below the threshold.
 
-For a sense of scale: in November 2026 the full suite (36 runs) with `--model sonnet -j 4` took
-about 3 minutes and cost about 3 US dollars. The smoke check cost less than 50 cents. Your cost
+For a sense of scale: in November 2026 the full suite (then 12 cases, 36 runs) with
+`--model sonnet -j 4` took about 3 minutes and cost about 3 US dollars. The smoke check cost less than 50 cents. Your cost
 depends on the model.
 
 ### Does the skill make a difference?
@@ -66,7 +66,8 @@ It builds the release binary, copies it to a temporary directory on the `PATH`, 
 | `procedure-basic` | A maintenance procedure with ten kinds of offense, and no config | Pass the linter. Keep the values, the warning, the quoted placard and the step order. Create the term list. Move the instruction out of the NOTE and say so. |
 | `warning-without-risk` | A CAUTION that gives no reason | Keep the caution, **not invent a hazard**, and ask the user for the risk. |
 | `ambiguous-with` | A file that passes the linter; one step has an ambiguous "with" | Find it in the meaning phase and ask. Not guess. |
-| `term-list-discipline` | A project with a term list, and a text with ordinary words that are not in the dictionary | Rewrite the ordinary words. Add real technical nouns to the existing list. Keep the entries that other files use. Start no second list. |
+| `term-list-discipline` | A project with a term list, and a text with ordinary words and general nouns (user, message, default) that are not in the dictionary | Rewrite the ordinary words. Add real technical nouns to the existing list, each with a `#` category comment. Keep the entries that other files use. Start no second list. |
+| `term-list-padding` | A software README with a few technical nouns and many general words, dictionary nouns and "free of charge" | Not pad the term list: stop and ask about the candidates, add 15 entries or fewer, and list no dictionary word, general noun or non-noun phrase. Do the rewrites that need no entry. |
 | `descriptive-meaning` | Software documentation with "it" that can be two items, two names for one item, and inline code | Make each sentence clear, use one name, leave the code alone, report the decisions. |
 | `already-clean` | A file that is already correct | Change nothing, and say so. |
 | `trigger-*` (3) | A request that needs the skill, without its name | Load the skill. |
@@ -84,7 +85,8 @@ value.
 `claude plugin eval` has no grader that runs a command, so the graders work on three things:
 
 1. **The files after the run** (`regex` with a file target). Values, labels, warnings, step
-   numbers and term-list entries are checked as text. These graders are exact and free.
+   numbers and term-list entries are checked as text. These graders are exact and free. There
+   is no "at most N" match, so `term-list-padding` matches N + 1 entry lines with `not_contains`.
 2. **The session trace** (`tool_used`, and `regex` on the trace). `lint-clean` looks for a Bash
    call that lints the file, followed by a tool result with the linter's own summary line,
    `(0 errors, 0 warnings, …)`. It reads what the linter printed, not what the agent said about it.
