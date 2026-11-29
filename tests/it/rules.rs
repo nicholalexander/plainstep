@@ -233,6 +233,52 @@ fn dictionary_note_can_make_a_not_approved_word_a_term() {
 }
 
 #[test]
+fn dictionary_notes_that_free_a_word_as_a_term() {
+    use plainstep::lexicon::{Dictionary, TermKind};
+    use plainstep::rules::{TermStatus, term_status};
+    let dict = Dictionary::embedded();
+    // Notes: "... is a technical noun", "can be a technical noun", "Refer to rule 1.12",
+    // "Refer to technical verbs".
+    for w in ["failure", "danger", "process", "interference"] {
+        assert_eq!(term_status(dict, w, TermKind::Noun), TermStatus::Free, "{w}");
+    }
+    for w in ["comply", "harden", "rework"] {
+        assert_eq!(term_status(dict, w, TermKind::Verb), TermStatus::Free, "{w}");
+    }
+    // "Use the name of the facility as a technical noun" does not make "facility" a term.
+    assert_eq!(term_status(dict, "facility", TermKind::Noun), TermStatus::NotApproved);
+    assert_eq!(term_status(dict, "option", TermKind::Noun), TermStatus::NotApproved);
+    assert!(matches!(term_status(dict, "error", TermKind::Noun), TermStatus::Approved(_)));
+    assert_eq!(term_status(dict, "valve", TermKind::Noun), TermStatus::Free);
+}
+
+#[test]
+fn term_entry_with_a_not_approved_noun_and_an_approved_verb() {
+    // "increase (n)" is not approved; INCREASE (v) is. The noun use gets the usual STE-1.2 error
+    // with the term-list note. The verb use is correct.
+    let terms = "increase\tTN\n";
+    let d = lint_with("Record the increase.", Config::default(), terms);
+    let e = d.iter().find(|d| d.severity == Severity::Error).expect("error");
+    assert_eq!(e.rule, "STE-1.2");
+    assert!(e.message.contains("'increase' is in your term list"), "{}", e.message);
+    let d = lint_with("Increase the speed.", Config::default(), terms);
+    assert!(!d.iter().any(|d| d.severity == Severity::Error), "{d:?}");
+}
+
+#[test]
+fn technical_noun_used_as_a_not_approved_verb_is_an_error() {
+    // "fuel (v)" is not approved (use REFUEL). A TN entry "fuel" is correct, but its verb use
+    // gets the dictionary error as well as STE-1.7.
+    let d = lint_with("Fuel the airplane.", Config::default(), "fuel\tTN\nairplane\tTN\n");
+    assert!(d.iter().any(|d| d.rule == "STE-1.7"), "{d:?}");
+    let e = d.iter().find(|d| d.rule == "STE-1.1" && d.severity == Severity::Error).expect("1.1 error");
+    assert!(e.message.contains("REFUEL"), "{}", e.message);
+    // With an approved verb, only STE-1.7.
+    let d = lint_with("Torque the bolt.", Config::default(), "torque\tTN\n");
+    assert!(!d.iter().any(|d| d.severity == Severity::Error), "{d:?}");
+}
+
+#[test]
 fn hyphenated_part_does_not_hide_a_not_approved_word() {
     let d = lint_with("Select an option-based value.", Config::default(), "option\tTN\n");
     assert!(d.iter().any(|d| d.rule == "STE-1.1" && d.message.contains("'option' in")), "{d:?}");

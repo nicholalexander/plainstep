@@ -174,7 +174,9 @@ the dictionary as a noun (TN) or as a verb (TV):
   STE-1.1 warning. Remove the entry, or use the word only with its approved meaning.
 - **Not in the dictionary as that part of speech** (`valve`, or `fuel`, which is only a verb): the
   entry is a correct technical noun or verb. So is a word that the dictionary itself names as a
-  technical noun (COVER (TN)).
+  technical noun (COVER (TN)), or that its note names as a technical noun or verb (`failure`,
+  `comply`). If you use a technical noun such as `fuel` as a verb ("Fuel the airplane."), you get
+  STE-1.7, and also the STE-1.1 error for the not-approved verb.
 
 A term of more than one word can contain any word (rule 1.6): `option list` and
 `fuel return line` are correct entries.

@@ -115,7 +115,19 @@ impl Lexical {
         if let Some(kind) = ctx.terms.get(w) {
             let entry = ctx.terms.entry_for(w).unwrap_or_else(|| w.to_string());
             match term_status(ctx.dict, w, kind) {
-                TermStatus::Free => return check_term_usage(s, i, kind, ctx, out),
+                TermStatus::Free => {
+                    let before = out.len();
+                    check_term_usage(s, i, kind, ctx, out);
+                    // A technical noun used as a verb ("Fuel the aircraft." with "fuel" as a TN):
+                    // if the dictionary does not approve the verb, the dictionary finding applies too.
+                    let used_as_verb = out[before..].iter().any(|d| d.rule == "STE-1.7");
+                    let senses = ctx.dict.analyze(w).senses;
+                    let verbs = senses.iter().filter(|s| s.pos == Pos::Verb);
+                    if used_as_verb && verbs.clone().next().is_some() && !verbs.clone().any(|s| s.approved) {
+                        self.check_dictionary_word(s, i, ctx, out);
+                    }
+                    return;
+                }
                 TermStatus::Approved(sense) => out.push(approved_term(ctx, t, &entry, sense)),
                 TermStatus::NotApproved => {
                     let what = if kind == TermKind::Verb { "technical verb" } else { "technical noun" };
@@ -397,9 +409,7 @@ pub fn term_status(dict: &Dictionary, lower: &str, kind: TermKind) -> TermStatus
 fn note_allows_term(e: &Entry, kind: TermKind) -> bool {
     let note = e.note.to_lowercase();
     match kind {
-        TermKind::Noun => {
-            note.contains("is a technical noun") || note.contains("be a technical noun") || note.contains("rule 1.5.")
-        }
+        TermKind::Noun => note.contains("is a technical noun") || note.contains("be a technical noun"),
         TermKind::Verb => note.contains("rule 1.12") || note.contains("technical verb"),
     }
 }
