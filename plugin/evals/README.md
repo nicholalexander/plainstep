@@ -18,18 +18,39 @@ plugin/evals/run.sh --model sonnet           # a specific model for the agent
 
 You need:
 
-- Claude Code 2.1.269 or later, signed in. **The runs use your account and cost money.** Add
-  `--max-cost-usd 5` to set a limit.
+- Claude Code 2.1.269 or later, signed in. Each run is a full Claude Code session on your own
+  sign-in (see "Usage and cost" below).
 - Rust, to build `plainstep` from the current source.
 - macOS, Linux or WSL2. The agent's shell runs in the Claude Code sandbox. On Linux, install
   `bubblewrap` and `socat` first.
 
-The HTML report and the JSON result go to `plugin/evals/results/<time>/` (git ignores it).
+The HTML report and the JSON result go to `plugin/evals/results/<time>/`. The results are part of
+the repository: commit the runs that a change is based on, so that the next person can compare
+with them (`compare.sh --results`). Give a run a name that says what it is, for example
+`--output-dir plugin/evals/results/baseline-main`. The JSON contains the absolute paths of the
+machine that ran it.
 `run.sh` exits with 0 when every case passes, and with 1 when a case is below the threshold.
 
-For a sense of scale: in November 2026 the full suite (then 12 cases, 36 runs) with
-`--model sonnet -j 4` took about 3 minutes and cost about 3 US dollars. The smoke check cost less than 50 cents. Your cost
-depends on the model.
+### The first run: trust the plugin
+
+`claude plugin eval` loads the plugin and runs its fixtures as you, so the first run in a
+directory asks you to confirm that you trust it. A run without a terminal (in the background, in
+a script, in CI) cannot ask, and stops with "is not a trusted plugin directory". Run it once in a
+terminal, or add `--trust-plugin` when you know what the plugin and its fixtures do.
+`compare.sh` makes a new temporary directory each time, so a non-interactive comparison needs
+`--trust-plugin` too.
+
+### Usage and cost
+
+The runs use whatever Claude Code is signed in with. With a Claude subscription they count
+against the usage limits of your plan; with an API key they are billed to that key. The report
+and the JSON give a `costUsd` figure: Claude Code computes it from the tokens of each run. It is
+the API price of the run, not a charge to a subscription. `--max-cost-usd 5` stops the suite
+when that figure reaches 5.
+
+For a sense of scale: in November 2026 the full suite (13 cases, 39 runs) with
+`--model sonnet -j 4` took about 2.5 minutes and came to about 3.50 US dollars by that figure.
+The smoke check is less than 50 cents. The figure depends on the model.
 
 ### Does the skill make a difference?
 
@@ -46,6 +67,41 @@ term list, and it changed the inline code in `descriptive-meaning`. It passed `a
 skill worse; they do not show that the skill helps. One run is not a measurement. Use more runs
 before you draw a conclusion.
 
+## Tune the skill: before and after
+
+A single run tells you how good the skill is now. It does not tell you if your change made it
+better. For that, run the same cases against the old skill and the new one:
+
+```sh
+plugin/evals/compare.sh main --model sonnet -j 4
+plugin/evals/compare.sh main --tag terms --runs 3      # only the cases you are working on
+plugin/evals/compare.sh --results DIR_BEFORE DIR_AFTER  # compare two runs you already have
+```
+
+`compare.sh` makes a temporary git worktree of the ref (here `main`) and copies the cases of your
+working tree into it. So the "before" run uses the old skill and the old linter, with the new
+cases and graders. Then it runs your working tree, and prints a table with the score of each
+case, and each grader whose pass rate changed. The reports go to
+`plugin/evals/results/compare-<time>/`.
+
+This is not the same as `--ablation with-without` (see "Does the skill make a difference?"
+below). Ablation compares the skill with no skill. `compare.sh` compares two versions of the
+skill, which is what you need when you tune it.
+
+The loop:
+
+1. **Get a baseline:** `compare.sh main` on your branch, or `run.sh` before you change anything.
+2. **Read every failed check** in the report: the grader, its explanation, and what the agent
+   wrote. For an `llm` grader, the report shows the votes of the judge and the text it judged.
+3. **Decide whose fault it is.** A failed check is a skill problem (the agent did the wrong
+   thing), a grader problem (the agent did a good thing that the grader does not accept), or a
+   conflict between the skill and the grader (each one asks for something different). Correct
+   the grader or the case only when you can say why the agent's work was correct.
+4. **Change one thing,** in the skill or in the grader, and compare again.
+5. **Do not trust a small change.** With 3 runs per case, one run that goes wrong changes the
+   score of a case by 0.3. The `llm` graders add noise of their own. Before you keep a change for
+   a score that moved a little, use `--runs 5` on the cases it is about.
+
 ### What `run.sh` does
 
 It builds the release binary, copies it to a temporary directory on the `PATH`, and calls
@@ -55,7 +111,7 @@ It builds the release binary, copies it to a temporary directory on the `PATH`, 
 |---|---|
 | `--scaffold` | Each case has a `fixture.sh` that writes the files of the case. The script runs as you, so read a fixture before you run a case that someone else wrote. |
 | `--allow-tools Bash Edit Write` | The skill edits files and runs the linter. The shell runs in a sandbox: it can write only in the workspace of the case, and it cannot read your home directory. |
-| `--ablation none` | One arm. The default also runs each case without the plugin, which doubles the cost. Remove this option when you want that comparison. |
+| `--ablation none` | One arm. The default also runs each case without the plugin, which doubles the usage. Add `--ablation with-without` when you want that comparison. To compare two versions of the skill, use `compare.sh`. |
 | `--no-publish` | The report stays on your machine. |
 | `--threshold 0.8` | A case passes when 80% of its grader checks pass across its runs. Agents are not deterministic; a threshold of 1.0 fails on noise. |
 
@@ -109,5 +165,14 @@ A grader is one file in `graders/`. Its name is the name of the check in the rep
 5. Run the case three times: `plugin/evals/run.sh --case my-case`. Read the report. A grader that
    fails for a good run is a bad grader; correct it before you trust it.
 
+## Read the results
+
+Each run writes two files to `plugin/evals/results/<time>/`:
+
+- `report.html`: open it in a browser. For each case it shows the prompt, each run, and each
+  grader with pass or fail, its explanation and, for `llm` graders, the votes of the judge and
+  the text it judged.
+- `aggregate-result.json`: the same data, for scripts. `compare.sh --results` reads it.
+
 To look at what an agent did, add `--keep-temp`. The command prints the directory that holds the
-workspace and the trace.
+workspace and the trace. The JSON also gives the `tracePath` of each run.

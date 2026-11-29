@@ -6,7 +6,7 @@
 #   plugin/evals/run.sh --case ambiguous-with # one case
 #
 # Extra arguments go to `claude plugin eval` (see `claude plugin eval --help`).
-# The runs use your Claude Code account and cost money. See plugin/evals/README.md.
+# The runs use your Claude Code sign-in (subscription usage or API billing). See plugin/evals/README.md.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

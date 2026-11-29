@@ -94,7 +94,12 @@ because the reader does not know that they misunderstood.
    information come gradually, one subject per sentence (6.1)? Do connecting words show how
    sentences are related (4.4, 6.2)? Are the technical nouns short and well-known (1.9, 1.10)?
    Is there a false friend (GR-5)? See `references/meaning.md`.
-4. **Lint again.** A meaning fix can add a lint offense; the file must still pass `plainstep FILE`.
+4. **Compare with the original, one sentence at a time.** Is each fact still there, with each
+   condition and time ("if necessary", "before you remove the pump", "when the work is
+   complete")? Did you add a fact the original does not give: a new NOTE, location, reason or
+   value? Put back what you dropped, and remove what you added. It is easy to lose a short
+   clause when you divide a long sentence.
+5. **Lint again.** A meaning fix can add a lint offense; the file must still pass `plainstep FILE`.
    Run `plainstep review FILE` again: the points you fixed are gone, and the ones you decided to
    keep stay. That is expected. They are questions, not failures.
 
@@ -160,7 +165,10 @@ word, one meaning, a small vocabulary). If you are unsure, prefer the rewrite.
   part of speech of your entry, approved or not (`option (n)  NOT approved`,
   `ERROR (n)  approved`), do not list it on its own. The entry does not hide a not-approved word,
   and it gives an approved word a second meaning; the linter reports both. A word that the
-  dictionary has only as a verb (`pump (v)`) can be a technical noun.
+  dictionary has only as a verb (`pump (v)`) can be a technical noun. STE permits a
+  not-approved word as a technical noun where it names a concept of the field (rule 1.6: "the
+  base of the triangle", but not "the base of the unit"). If the text uses a word like that, do
+  not decide it yourself: ask the user, and prefer the multi-word term ("backup file").
 - **A phrase that is not a noun,** such as "free of charge". Only nouns (TN) and process verbs
   (TV) go in the list.
 - **General nouns that every document uses:** user, text, word, message, option, default, setup,
@@ -228,10 +236,12 @@ Ask the user instead of guessing when:
   text, or a text whose subject is language itself. In such a text, words like "noun" and
   "sentence" look like technical nouns, but they are the general words of the text.
 
-For the term list, stop before you write any entry. Show the candidates grouped by rule 1.5
-category, each with the rewrite you would use instead, and ask which ones are real terms of the
-user's field. If the user cannot answer (for example, in a script or an automated run), do not
-write the entries. Do the rewrites that need no entry, and give the candidates in the report.
+For the term list, stop before you write any entry, but do not stop the rest of the work. First
+write into the file every rewrite that needs no entry ("utilize" to USE, "ensure" to MAKE SURE),
+and lint again. Then show the candidates grouped by rule 1.5 category, each with the rewrite you
+would use instead, and ask which ones are real terms of the user's field. If the user cannot
+answer (for example, in a script or an automated run), do not write the entries, and give the
+candidates in the report.
 
 ## The report
 

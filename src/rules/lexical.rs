@@ -109,8 +109,11 @@ impl Lexical {
             return;
         }
 
-        // A single-word term-list entry does not override the dictionary (rules 1.5, 1.6):
-        // the dictionary's verdict on the word, in the entry's part of speech, comes first.
+        // A single-word term-list entry does not override the dictionary: the dictionary's verdict
+        // on the word, in the entry's part of speech, comes first. STE itself permits a
+        // not-approved word as a technical noun or verb in some contexts (rules 1.6 and 1.12), but
+        // a term list applies to every use of the word, also its general meaning. So plainstep
+        // accepts such a word only inside a multi-word entry.
         let mut term_note: Option<String> = None;
         if let Some(kind) = ctx.terms.get(w) {
             let entry = ctx.terms.entry_for(w).unwrap_or_else(|| w.to_string());
@@ -130,9 +133,17 @@ impl Lexical {
                 }
                 TermStatus::Approved(sense) => out.push(approved_term(ctx, t, &entry, sense)),
                 TermStatus::NotApproved => {
-                    let what = if kind == TermKind::Verb { "technical verb" } else { "technical noun" };
+                    let (what, rule, example) = if kind == TermKind::Verb {
+                        (
+                            "technical verb",
+                            "1.12",
+                            "'The scanner detects metal objects', not 'If you detect broken wires'",
+                        )
+                    } else {
+                        ("technical noun", "1.6", "'the base of the triangle', not 'the base of the unit'")
+                    };
                     term_note = Some(format!(
-                        " '{entry}' is in your term list, but the STE dictionary does not approve it. A not-approved word can be part of a multi-word technical noun (rule 1.6), but not a {what} on its own."
+                        " '{entry}' is in your term list, but the STE dictionary does not approve it. STE permits a not-approved word as a {what} only where it names a concept of your field (rule {rule}: {example}). A term list cannot see that difference, so plainstep does not accept a one-word entry for a not-approved word. Rewrite the sentence, or list the multi-word term that your field uses."
                     ));
                 }
             }
@@ -372,7 +383,8 @@ pub enum TermStatus {
     /// a second meaning. The sense is the approved one.
     Approved(Sense),
     /// The dictionary has the word in that part of speech only as a not-approved word. The entry
-    /// cannot make it approved (only a multi-word technical noun can contain it, rule 1.6).
+    /// does not make it approved: STE permits it as a technical noun or verb only in some contexts
+    /// (rules 1.6, 1.12), which a term list cannot express. A multi-word entry can contain it.
     NotApproved,
 }
 

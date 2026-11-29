@@ -169,7 +169,11 @@ The dictionary wins over the term list. For an entry of one word, plainstep look
 the dictionary as a noun (TN) or as a verb (TV):
 
 - **Not approved** (`option`: use ALTERNATIVE): the entry does not change the result. The word is
-  still an STE-1.1 error, with the usual alternatives.
+  still an STE-1.1 error, with the usual alternatives. This is stricter than STE. Rules 1.6 and
+  1.12 permit a not-approved word as a technical noun or verb where it names a concept of your
+  field: "the base of the triangle" is correct STE, "the base of the unit" is not. A term list
+  applies to every use of a word, so it cannot make that difference. List the multi-word term
+  that your field uses (`backup file`), or rewrite the sentence.
 - **Approved** (`error`): the entry gives an approved word a second meaning. plainstep gives an
   STE-1.1 warning. Remove the entry, or use the word only with its approved meaning.
 - **Not in the dictionary as that part of speech** (`valve`, or `fuel`, which is only a verb): the
@@ -252,7 +256,7 @@ plainstep skill --install ~/.claude/skills # install for all projects
 The skill is built into the binary, so an installed skill agrees with the version of the tool.
 Its source is in [`plugin/skills/plainstep-fix/`](plugin/skills/plainstep-fix/).
 
-The skill has **behavior evals** in [`plugin/evals/`](plugin/evals/): twelve cases that give an
+The skill has **behavior evals** in [`plugin/evals/`](plugin/evals/): thirteen cases that give an
 agent a small project and grade the result. For example, one case has a CAUTION with no reason,
 and the agent must ask for the risk and not invent one.
 

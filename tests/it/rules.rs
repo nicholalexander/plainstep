@@ -160,6 +160,10 @@ fn term_entry_does_not_hide_a_not_approved_word() {
     assert!(e.message.contains("ALTERNATIVE"), "{}", e.message);
     assert!(e.message.contains("'option' is in your term list"), "{}", e.message);
     assert!(e.message.contains("rule 1.6"), "{}", e.message);
+    // STE permits the word as a technical noun in some contexts; the message must not say otherwise.
+    assert!(e.message.contains("only where it names a concept of your field"), "{}", e.message);
+    assert!(e.message.contains("multi-word term"), "{}", e.message);
+    assert!(!e.message.contains("on its own"), "{}", e.message);
     // A plural of the entry gets the same finding.
     let d = lint_with("Select one of the options.", Config::default(), "option\tTN\n");
     let e = d.iter().find(|d| d.rule == "STE-1.1").expect("1.1 for the plural");
@@ -174,6 +178,7 @@ fn tv_entry_does_not_hide_a_not_approved_verb() {
     let e = d.iter().find(|d| d.severity == Severity::Error).expect("error");
     assert!(e.message.contains("'test' is in your term list"), "{}", e.message);
     assert!(e.message.contains("technical verb"), "{}", e.message);
+    assert!(e.message.contains("rule 1.12"), "{}", e.message);
 }
 
 #[test]
