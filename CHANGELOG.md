@@ -17,6 +17,15 @@ First public release.
 - `plainstep rules` and `plainstep explain`: the rule catalog and how each rule is checked.
 - `plainstep word`: look up a word in the dictionary.
 - `plainstep review`: review points for the rules that need judgment.
-- `plainstep terms`: which term-list entries a file uses.
+- `plainstep terms`: which term-list entries a file uses, and the dictionary status of each
+  entry of one word (`dict:not-approved`, `dict:approved`).
+
+### Changed
+
+- The dictionary wins over the term list. A term-list entry of one word no longer hides a word
+  that the dictionary does not approve as that part of speech (`option`, `article`): the word is
+  still an STE-1.1 error, and the message says that the term list does not change this. An entry
+  for an approved word (`error`, `entry`) gives an STE-1.1 warning, because it gives the word a
+  second meaning. Entries of more than one word do not change (rule 1.6).
 - `plainstep skill`: print or install the `plainstep-fix` agent skill.
 - An original labelled test corpus and behavior evals for the skill.

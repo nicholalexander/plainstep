@@ -17,6 +17,8 @@ mod sentences;
 mod spelling;
 mod verbs;
 
+pub use lexical::{TermStatus, term_status};
+
 /// How a rule is checked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {
@@ -116,7 +118,7 @@ pub fn catalog() -> &'static [RuleMeta] {
             "Words must be approved, or declared as technical terms",
             Deterministic,
             Some(Error),
-            "Not-approved dictionary words are errors (with the approved alternatives). Words in neither the dictionary nor the term list are warnings, and so are words the dictionary lists only as not-approved verbs when they are used as nouns (possible technical nouns, e.g. 'the fuel pump'). Inside hyphenated groups, not-approved parts are warnings."
+            "Not-approved dictionary words are errors (with the approved alternatives). Words in neither the dictionary nor the term list are warnings, and so are words the dictionary lists only as not-approved verbs when they are used as nouns (possible technical nouns, e.g. 'the fuel pump'). Inside hyphenated groups, not-approved parts are warnings. A term-list entry of one word does not override the dictionary: a not-approved word stays an error, and an entry for an approved word is a warning (it gives the word a second meaning)."
         ),
         r!(
             "STE-1.2",

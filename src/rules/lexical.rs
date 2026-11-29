@@ -1,5 +1,6 @@
 //! Word-level dictionary checks. One pass, several rule IDs, because they share the analysis:
 //!   STE-1.1  not-approved words (error) and unknown words (warning by default)
+//!            a one-word term-list entry for a dictionary word does not hide it (see `term_status`)
 //!   STE-1.2  approved word used as a part of speech it is not approved for
 //!   STE-1.4  unlisted comparative / superlative of an approved adjective
 //!   STE-1.7  technical noun (term list) used as a verb
@@ -108,10 +109,36 @@ impl Lexical {
             return;
         }
 
+        // A single-word term-list entry does not override the dictionary (rules 1.5, 1.6):
+        // the dictionary's verdict on the word, in the entry's part of speech, comes first.
+        let mut term_note: Option<String> = None;
         if let Some(kind) = ctx.terms.get(w) {
-            return check_term_usage(s, i, kind, ctx, out);
+            let entry = ctx.terms.entry_for(w).unwrap_or_else(|| w.to_string());
+            match term_status(ctx.dict, w, kind) {
+                TermStatus::Free => return check_term_usage(s, i, kind, ctx, out),
+                TermStatus::Approved(sense) => out.push(approved_term(ctx, t, &entry, sense)),
+                TermStatus::NotApproved => {
+                    let what = if kind == TermKind::Verb { "technical verb" } else { "technical noun" };
+                    term_note = Some(format!(
+                        " '{entry}' is in your term list, but the STE dictionary does not approve it. A not-approved word can be part of a multi-word technical noun (rule 1.6), but not a {what} on its own."
+                    ));
+                }
+            }
         }
+        // Same analysis as without the term list. For a not-approved entry, the finding for this
+        // word also says that the term list does not change the result.
+        let before = out.len();
+        self.check_dictionary_word(s, i, ctx, out);
+        if let Some(note) = term_note {
+            for d in out[before..].iter_mut().filter(|d| d.span == t.span) {
+                d.message.push_str(&note);
+            }
+        }
+    }
 
+    fn check_dictionary_word(&self, s: &Sentence, i: usize, ctx: &Ctx, out: &mut Vec<Diagnostic>) {
+        let t = &s.tokens[i];
+        let w = t.lower.as_str();
         let a = ctx.dict.analyze(w);
         if a.is_unknown() {
             out.push(unknown(ctx, t));
@@ -285,7 +312,8 @@ impl Lexical {
                 || !part.chars().any(char::is_alphabetic)
                 || part.chars().count() == 1
                 || PREFIXES.contains(&part)
-                || ctx.terms.get(part).is_some()
+                // A not-approved part stays a finding, also when the part alone is a term-list entry.
+                || ctx.terms.get(part).is_some_and(|k| term_status(ctx.dict, part, k) != TermStatus::NotApproved)
                 || matches!(part, "and" | "or" | "to" | "by" | "in" | "off" | "on" | "out" | "up")
             {
                 continue;
@@ -319,6 +347,76 @@ impl Lexical {
             out.push(d);
         }
     }
+}
+
+/// What the dictionary says about a single-word term-list entry, in the entry's part of speech
+/// (noun for a TN, verb for a TV).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TermStatus {
+    /// The dictionary does not have the word in that part of speech, or it names the word as a
+    /// technical noun itself ("cover (v)": use COVER (TN)). The entry is a correct term.
+    Free,
+    /// The dictionary approves the word in that part of speech. The entry gives an approved word
+    /// a second meaning. The sense is the approved one.
+    Approved(Sense),
+    /// The dictionary has the word in that part of speech only as a not-approved word. The entry
+    /// cannot make it approved (only a multi-word technical noun can contain it, rule 1.6).
+    NotApproved,
+}
+
+/// The dictionary status of the word `lower` (a term-list entry or an inflected use of one)
+/// as a technical noun or technical verb.
+pub fn term_status(dict: &Dictionary, lower: &str, kind: TermKind) -> TermStatus {
+    let pos = if kind == TermKind::Verb { Pos::Verb } else { Pos::Noun };
+    let a = dict.analyze(lower);
+    // The same senses as for a word that is not in the term list, with the dictionary's own
+    // technical-noun uses ("support (v)": use SUPPORT (TN)).
+    let senses = with_self_tn(dict, &a.senses, a.derived);
+    let matching: Vec<&Sense> = senses.iter().filter(|s| s.pos == pos).collect();
+    if matching.is_empty() {
+        return TermStatus::Free;
+    }
+    if !matching.iter().any(|s| s.approved) {
+        // The dictionary's own note can make the word a term: "failure ... is a technical noun",
+        // "comply ... Refer to rule 1.12".
+        if matching.iter().all(|s| note_allows_term(dict.entry(s.entry), kind)) {
+            return TermStatus::Free;
+        }
+        return TermStatus::NotApproved;
+    }
+    // An approved sense that the dictionary lists (not only the synthetic technical noun).
+    match matching.iter().find(|s| s.approved && a.senses.contains(s)) {
+        Some(s) => TermStatus::Approved(**s),
+        None => TermStatus::Free,
+    }
+}
+
+/// Does the dictionary note of a not-approved entry say that the word itself can be a technical
+/// noun (TN) or a technical verb (TV)? "Part of a technical noun" is not enough: rule 1.6 already
+/// permits that, in multi-word entries.
+fn note_allows_term(e: &Entry, kind: TermKind) -> bool {
+    let note = e.note.to_lowercase();
+    match kind {
+        TermKind::Noun => {
+            note.contains("is a technical noun") || note.contains("be a technical noun") || note.contains("rule 1.5.")
+        }
+        TermKind::Verb => note.contains("rule 1.12") || note.contains("technical verb"),
+    }
+}
+
+/// Warning for a term-list entry that gives an approved word a second meaning (rule 1.1:
+/// one word, one meaning).
+fn approved_term(ctx: &Ctx, t: &Token, entry: &str, sense: Sense) -> Diagnostic {
+    let meaning = &ctx.dict.entry(sense.entry).meaning;
+    let with = if meaning.is_empty() { String::new() } else { format!(" with the meaning '{meaning}'") };
+    Diagnostic::new(
+        "STE-1.1",
+        ctx.severity("STE-1.1", Severity::Error).min(Severity::Warning),
+        t.span,
+        format!(
+            "'{entry}' is an approved STE word{with}. A term-list entry gives it a second meaning. Remove the entry, or use the word only with its approved meaning."
+        ),
+    )
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

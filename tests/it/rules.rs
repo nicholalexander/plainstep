@@ -141,6 +141,103 @@ fn proper_nouns_mid_sentence_are_skipped() {
     no!("Refer to the Hydraulic Systems Handbook.", "STE-1.1");
 }
 
+// ---- term list against the dictionary --------------------------------------------------------
+
+fn errors_and_warnings(d: &[Diagnostic]) -> Vec<&Diagnostic> {
+    d.iter().filter(|d| d.severity >= Severity::Warning).collect()
+}
+
+#[test]
+fn term_entry_does_not_hide_a_not_approved_word() {
+    // "option (n)" is not approved (use ALTERNATIVE). A TN entry does not change that.
+    let without = lint("Select the option.");
+    let with = lint_with("Select the option.", Config::default(), "option\tTN\n");
+    let plain = without.iter().find(|d| d.rule == "STE-1.1").expect("1.1 without the term list");
+    let e = with.iter().find(|d| d.rule == "STE-1.1").expect("1.1 with the term list");
+    assert_eq!(e.severity, Severity::Error);
+    assert_eq!(e.severity, plain.severity);
+    assert_eq!(e.suggestions, plain.suggestions);
+    assert!(e.message.contains("ALTERNATIVE"), "{}", e.message);
+    assert!(e.message.contains("'option' is in your term list"), "{}", e.message);
+    assert!(e.message.contains("rule 1.6"), "{}", e.message);
+    // A plural of the entry gets the same finding.
+    let d = lint_with("Select one of the options.", Config::default(), "option\tTN\n");
+    let e = d.iter().find(|d| d.rule == "STE-1.1").expect("1.1 for the plural");
+    assert_eq!(e.severity, Severity::Error);
+    assert!(e.message.contains("'option' is in your term list"), "{}", e.message);
+}
+
+#[test]
+fn tv_entry_does_not_hide_a_not_approved_verb() {
+    // "test (v)" is not approved; TEST (n) is. A TV entry does not make the verb approved.
+    let d = lint_with("Test the pump.", Config::default(), "test\tTV\n");
+    let e = d.iter().find(|d| d.severity == Severity::Error).expect("error");
+    assert!(e.message.contains("'test' is in your term list"), "{}", e.message);
+    assert!(e.message.contains("technical verb"), "{}", e.message);
+}
+
+#[test]
+fn term_entry_for_an_approved_word_is_a_warning() {
+    // ERROR (n) is approved with its own meaning. A TN entry gives it a second meaning.
+    let d = lint_with("Find the error in the log file.", Config::default(), "error\tTN\nlog file\tTN\n");
+    let w = d.iter().find(|d| d.rule == "STE-1.1").expect("1.1 warning");
+    assert_eq!(w.severity, Severity::Warning);
+    assert!(w.message.contains("'error' is an approved STE word with the meaning '"), "{}", w.message);
+    assert!(w.message.contains("second meaning"), "{}", w.message);
+    assert!(!d.iter().any(|d| d.severity == Severity::Error), "{d:?}");
+    // Without the entry, the text is clean.
+    let d = lint_with("Find the error in the log file.", Config::default(), "log file\tTN\n");
+    assert!(errors_and_warnings(&d).is_empty(), "{d:?}");
+}
+
+#[test]
+fn multiword_term_with_dictionary_words_is_clean() {
+    // Rule 1.6: a multi-word technical noun can contain approved and not-approved words.
+    let d = lint_with("Disconnect the fuel return line.", Config::default(), "fuel return line\tTN\n");
+    assert!(errors_and_warnings(&d).is_empty(), "{d:?}");
+    let d = lint_with("Select the option list.", Config::default(), "option list\tTN\n");
+    assert!(errors_and_warnings(&d).is_empty(), "{d:?}");
+}
+
+#[test]
+fn term_entry_not_in_the_dictionary_is_clean() {
+    let d = lint_with("Open the valve.", Config::default(), "valve\tTN\n");
+    assert!(d.is_empty(), "{d:?}");
+}
+
+#[test]
+fn term_entry_for_a_not_approved_verb_used_as_a_noun_is_clean() {
+    // The dictionary has these words only as verbs ("warn (v)", "caution (v)", "fuel (v)"), or names
+    // them as technical nouns itself ("cover (v)": use COVER (TN); "support (v)": SUPPORT (TN)).
+    // As nouns, they are correct technical nouns.
+    for (src, terms) in [
+        ("Read the warning.", "warning\tTN\n"),
+        ("Read the warnings.", "warning\tTN\n"),
+        ("Read the caution.", "caution\tTN\n"),
+        ("Fill the fuel tank with fuel.", "fuel\tTN\nfuel tank\tTN\n"),
+        ("Remove the cover.", "cover\tTN\n"),
+        ("Remove the support.", "support\tTN\n"),
+        ("Do the steps in the correct order.", "order\tTN\n"),
+    ] {
+        let d = lint_with(src, Config::default(), terms);
+        assert!(errors_and_warnings(&d).is_empty(), "{src:?} with {terms:?}: {d:?}");
+    }
+}
+
+#[test]
+fn dictionary_note_can_make_a_not_approved_word_a_term() {
+    // "failure (n)": "... when it means a performance error or loss of serviceability is a technical noun".
+    let d = lint_with("Record the failure.", Config::default(), "failure\tTN\n");
+    assert!(errors_and_warnings(&d).is_empty(), "{d:?}");
+    assert!(has_sev("Record the failure.", "STE-1.1", Severity::Error));
+}
+
+#[test]
+fn hyphenated_part_does_not_hide_a_not_approved_word() {
+    let d = lint_with("Select an option-based value.", Config::default(), "option\tTN\n");
+    assert!(d.iter().any(|d| d.rule == "STE-1.1" && d.message.contains("'option' in")), "{d:?}");
+}
+
 // ---- 3.x -------------------------------------------------------------------------------------
 
 #[test]

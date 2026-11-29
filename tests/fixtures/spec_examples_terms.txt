@@ -2,6 +2,9 @@
 # Test-only: lets the corpus test check that STE examples have no error-level findings.
 # Technical nouns that the dictionary's own STE examples use without a (TN) marker.
 # A real project declares terms like these in its term list (rules 1.5, 1.12).
+# coating, detail, form and regulation are not-approved nouns in the dictionary. The dictionary
+# wins over the term list, so these entries do not hide them: an example that uses one of them
+# as a single word gets an STE-1.1 error. They stay to show which words the examples use.
 fault isolation	TN
 outlet port	TN
 inlet port	TN

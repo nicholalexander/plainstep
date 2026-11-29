@@ -165,8 +165,23 @@ You can write rule keys in a short form: `[rules."8.1"]` and `[rules.gr6]` are c
 - Terms also feed the context checks: STE-1.7 reports a technical noun that is used as a verb, and
   STE-1.13 a technical verb that is used as a noun.
 
+The dictionary wins over the term list. For an entry of one word, plainstep looks up the word in
+the dictionary as a noun (TN) or as a verb (TV):
+
+- **Not approved** (`option`: use ALTERNATIVE): the entry does not change the result. The word is
+  still an STE-1.1 error, with the usual alternatives.
+- **Approved** (`error`): the entry gives an approved word a second meaning. plainstep gives an
+  STE-1.1 warning. Remove the entry, or use the word only with its approved meaning.
+- **Not in the dictionary as that part of speech** (`valve`, or `fuel`, which is only a verb): the
+  entry is a correct technical noun or verb. So is a word that the dictionary itself names as a
+  technical noun (COVER (TN)).
+
+A term of more than one word can contain any word (rule 1.6): `option list` and
+`fuel return line` are correct entries.
+
 `plainstep terms FILE` shows how many times a file uses each entry, and lists the entries that it
-does not use.
+does not use. It also shows the dictionary status of each entry of one word (`dict:not-approved`,
+`dict:approved`, or blank), and lists the entries that hide a dictionary word.
 
 ### Inline directives
 
