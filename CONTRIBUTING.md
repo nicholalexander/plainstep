@@ -70,15 +70,17 @@ Each one is a good first contribution. Remove the row when you correct it.
 prompt, so you cannot unit-test it. Its tests are the evals in `plugin/evals/`: each case gives an
 agent a small project and grades what the agent did.
 
-If you change the skill, run the evals and put the result in the pull request:
+If you change the skill or the linter, compare the evals before and after your change, and put
+the table that `compare.sh` prints in the pull request:
 
 ```sh
-plugin/evals/run.sh --tag smoke --runs 1    # quick check
-plugin/evals/run.sh                         # all cases, three runs each
+plugin/evals/run.sh --tag smoke --runs 1    # quick check while you work
+plugin/evals/compare.sh main                # all cases, main against your working tree
 ```
 
-The evals use your own Claude Code account, and they cost money. Read
-[`plugin/evals/README.md`](plugin/evals/README.md) first. CI does not run them.
+The evals run on your own Claude Code sign-in: with a subscription they use your plan's usage,
+with an API key they are billed. Read [`plugin/evals/README.md`](plugin/evals/README.md) first,
+including how to tune the skill with a before and after comparison. CI does not run them.
 
 ## Style
 

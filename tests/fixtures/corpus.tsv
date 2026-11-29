@@ -242,8 +242,8 @@ STE-1.13	-	reboot	Reboot the server.	Do a reboot of the server.
 STE-1.13	-	download	Download the update from the vendor site.	Start the download of the update from the vendor site.
 STE-1.13	-	upload	Upload the log file to the support portal.	Do an upload of the log file to the support portal.
 STE-1.13	-	deburr	Deburr the edges after you cut the pipe.	Do a deburr of the edges after you cut the pipe.
-STE-1.13	-	deploy	Deploy the application to the test server.	Do the deploy of the application to the test server.
-STE-1.13	-	flash	Flash the firmware with the service tool.	Do a flash of the firmware with the service tool.
+STE-1.13	-	encrypt	Encrypt the database export before you send it to the storage server.	Do an encrypt of the database export before you send it to the storage server.
+STE-1.13	-	anodize	Anodize the bracket before you install it.	Do an anodize of the bracket before you install it.
 
 # ---- STE-1.14: American spelling -----------------------------------------------------------
 STE-1.14	-	colour	The color of the wire shows its function.	The colour of the wire shows its function.
@@ -254,7 +254,7 @@ STE-1.14	-	grey	Connect the gray wire to terminal 3.	Connect the grey wire to te
 STE-1.14	-	fibre	Do not bend the fiber cable too much.	Do not bend the fibre cable too much.
 STE-1.14	-	sulphur	This fuel contains a low quantity of sulfur.	This fuel contains a low quantity of sulphur.
 STE-1.14	-	mould	Clean the mold from the seal on the refrigerator door.	Clean the mould from the seal on the refrigerator door.
-STE-1.14	-	licence	Install the license key before you start the application.	Install the licence key before you start the application.
+STE-1.14	-	licence	Install the license key before you start the software.	Install the licence key before you start the software.
 STE-1.14	-	vapour	Do not breathe the vapor.	Do not breathe the vapour.
 STE-1.14	-	odour	If you find an odor of gas, open the windows.	If you find an odour of gas, open the windows.
 STE-1.14	-	aeroplane	Tow the airplane to the hangar.	Tow the aeroplane to the hangar.
@@ -288,7 +288,7 @@ STE-3.1	-	holded	The clamp held the hose in position.	The clamp holded the hose 
 STE-3.1	-	finded	The technician found a crack in the casting.	The technician finded a crack in the casting.
 STE-3.1	-	breaked	The drill bit broke in the hole.	The drill bit breaked in the hole.
 STE-3.1	-	keeped	The valve kept the pressure constant.	The valve keeped the pressure constant.
-STE-3.1	-	writed	The application wrote an error to the log file.	The application writed an error to the log file.
+STE-3.1	-	writed	The software wrote an error to the log file.	The software writed an error to the log file.
 STE-3.1	-	shaked	The pump shook when the bearing became loose.	The pump shaked when the bearing became loose.
 STE-3.1	-	falled	The panel fell from the shelf.	The panel falled from the shelf.
 STE-3.1	-	winded	The motor wound the cable onto the drum.	The motor winded the cable onto the drum.
@@ -302,7 +302,7 @@ STE-3.2	-	was moving	The conveyor moved when the alarm started.	The conveyor was
 STE-3.2	-	is waiting	The printer waits for paper.	The printer is waiting for paper.
 STE-3.2	-	is showing	The clock on the control panel shows the incorrect time.	The clock on the control panel is showing the incorrect time.
 STE-3.2	-	were decreasing	The values decreased during the test.	The values were decreasing during the test.
-STE-3.2	-	is connecting	The application connects to the database.	The application is connecting to the database.
+STE-3.2	-	is connecting	The software connects to the database.	The software is connecting to the database.
 
 # ---- STE-3.4: complex verb constructions ---------------------------------------------------
 STE-3.4	-	has removed	The technician removed the panel.	The technician has removed the panel.
@@ -333,7 +333,7 @@ STE-3.6	-	is opened by	The operator opens the valve.	The valve is opened by the 
 STE-3.6	-	is controlled by	The thermostat controls the fan.	The fan is controlled by the thermostat.
 STE-3.6	-	was opened by	The technician opened the door.	The door was opened by the technician.
 STE-3.6	-	is monitored by	A sensor monitors the pressure.	The pressure is monitored by a sensor.
-STE-3.6	-	are recorded by	The application records all errors.	All errors are recorded by the application.
+STE-3.6	-	are recorded by	The software records all errors.	All errors are recorded by the software.
 STE-3.6	-	is supplied by	The generator supplies power to the pump.	Power to the pump is supplied by the generator.
 STE-3.6	-	is cleaned by	The operator cleans the nozzle each day.	The nozzle is cleaned by the operator each day.
 STE-3.6	-	is started by	The scheduler starts the export at 01:00.	The export is started by the scheduler at 01:00.
@@ -364,7 +364,7 @@ STE-5.1	-	-	Connect the test cable to the diagnostic socket below the steering w
 # ---- STE-6.3: descriptive sentences (25 words maximum) -------------------------------------
 STE-6.3	-	-	The pump supplies coolant to the two large heat exchangers in the engine room and to the oil cooler that is adjacent to the gearbox.	The pump supplies coolant to the two large heat exchangers in the engine room and to the oil cooler that is adjacent to the main gearbox.
 STE-6.3	-	-	When the air temperature in the plant room is more than 25 °C, the controller starts the fan and opens the two vents in the roof.	When the air temperature in the plant room is more than 25 °C, the controller starts the fan and opens the two large vents in the roof.
-STE-6.3	-	-	The application keeps a copy of each file on the local disk and sends a copy to the server at the end of each day.	The application keeps a copy of each file on the local disk and sends a copy to the remote server at the end of each day.
+STE-6.3	-	-	The software keeps a copy of each file on the local disk and sends a copy to the server at the end of each day.	The software keeps a copy of each file on the local disk and sends a copy to the remote server at the end of each day.
 STE-6.3	-	-	If the battery voltage decreases to less than 11 V, the system stops all functions that are not necessary and shows a message on the display.	If the battery voltage decreases to less than 11 V, the system stops all functions that are not necessary and shows a warning message on the display.
 STE-6.3	-	-	The centrifuge has a lid lock that prevents access to the rotor while the rotor turns and for a short time after the motor stops.	The centrifuge has a lid lock that prevents access to the rotor while the rotor turns and for a short time after the drive motor stops.
 STE-6.3	-	-	The dishwasher uses less water in the eco mode because the temperature of the water is lower and the wash cycle is longer than usual.	The dishwasher uses less water in the eco mode because the temperature of the water is lower and the main wash cycle is longer than usual.
@@ -397,12 +397,12 @@ STE-5.4	-	close	While the pump operates, close the bypass valve slowly.	While th
 STE-5.5	-	-	NOTE: The filter is not necessary for this test.	NOTE: Remove the filter for this test.
 STE-5.5	-	-	NOTE: You can use a cordless drill for this step.	NOTE: Use a cordless drill for this step.
 STE-5.5	-	-	NOTE: The display does not show data for 10 seconds after you start the unit.	NOTE: Wait 10 seconds after you start the unit.
-STE-5.5	-	-	NOTE: The log file is in the folder of the application.	NOTE: Open the log file in the folder of the application.
+STE-5.5	-	-	NOTE: The log file is in the folder of the software.	NOTE: Open the log file in the folder of the software.
 STE-5.5	-	-	NOTE: The seal kit contains two different washers.	NOTE: Select the correct washer from the seal kit.
 
 # ---- STE-6.6: no more than six sentences in a paragraph ------------------------------------
 STE-6.6	-	-	The boiler supplies hot water to the radiators. A pump moves the water through the pipes. A valve on each radiator controls the flow. The thermostat in the hall starts the boiler. The boiler stops when the room is warm. A timer controls the supply of hot water to the faucets.	The boiler supplies hot water to the radiators. A pump moves the water through the pipes. A valve on each radiator controls the flow. The thermostat in the hall starts the boiler. The boiler stops when the room is warm. A timer controls the supply of hot water to the faucets. The expansion tank keeps the pressure constant.
-STE-6.6	-	-	The server has two power supplies. One power supply can operate the server without the other. If one power supply stops, the other continues. A lamp on the rear panel shows a fault. You can replace a power supply while the server operates. You can do the replacement in approximately 2 minutes.	The server has two power supplies. One power supply can operate the server without the other. If one power supply stops, the other continues. A lamp on the rear panel shows a fault. You can replace a power supply while the server operates. You can do the replacement in approximately 2 minutes. You do not have to stop the applications.
+STE-6.6	-	-	The server has two power supplies. One power supply can operate the server without the other. If one power supply stops, the other continues. A lamp on the rear panel shows a fault. You can replace a power supply while the server operates. You can do the replacement in approximately 2 minutes.	The server has two power supplies. One power supply can operate the server without the other. If one power supply stops, the other continues. A lamp on the rear panel shows a fault. You can replace a power supply while the server operates. You can do the replacement in approximately 2 minutes. You do not have to stop the software.
 STE-6.6	-	-	The incubator keeps the samples at 37 °C. A fan moves the air in the chamber. The door has a glass panel. You can see the samples through the glass. An alarm comes on if the door is open for more than 1 minute. The display shows the temperature and the humidity.	The incubator keeps the samples at 37 °C. A fan moves the air in the chamber. The door has a glass panel. You can see the samples through the glass. An alarm comes on if the door is open for more than 1 minute. The display shows the temperature and the humidity. The incubator also has a water tray.
 STE-6.6	-	-	The car has an electric parking brake. You set the brake with a switch on the console. The brake releases when the car moves. A lamp on the dashboard comes on when the brake is set. If the battery has no voltage, you cannot release the brake. Refer to the manual for the emergency procedure.	The car has an electric parking brake. You set the brake with a switch on the console. The brake releases when the car moves. A lamp on the dashboard comes on when the brake is set. If the battery has no voltage, you cannot release the brake. Refer to the manual for the emergency procedure. A tow truck can also move the car.
 STE-6.6	-	-	The scheduler starts the backup job at 01:00. The backup job makes a copy of the database on the storage server. Then it compresses the copy. It sends a report to the operators. If an error occurs, the report shows the cause. The operators examine the report at the start of each day.	The scheduler starts the backup job at 01:00. The backup job makes a copy of the database on the storage server. Then it compresses the copy. It sends a report to the operators. If an error occurs, the report shows the cause. The operators examine the report at the start of each day. They keep the reports for 90 days.
@@ -481,7 +481,7 @@ GR-1	-	Make sure	Make sure that the oven door is closed before you start the tim
 GR-6	-	etc.	Remove all jewelry, watches and other metal items.	Remove all jewelry, watches, etc.
 STE-5.5	-	-	NOTE: The fan continues to operate for 2 minutes after you stop the heater.	NOTE: Do not open the cover until the fan stops.
 STE-8.1	-	;	The red wire goes to terminal 1. The black wire goes to terminal 2.	The red wire goes to terminal 1; the black wire goes to terminal 2.
-STE-6.6	-	-	The microscope has three objective lenses. You turn the nosepiece to select a lens. The stage holds the slide. Two knobs move the stage. The lamp is below the stage. A dimmer controls the light from the lamp.	The microscope has three objective lenses. You turn the nosepiece to select a lens. The stage holds the slide. Two knobs move the stage. The lamp is below the stage. A dimmer controls the light from the lamp. A cover keeps dust off the lenses.
+STE-6.6	-	-	The microscope has three objective lenses. You turn the nosepiece to select a lens. The specimen stage holds the slide. Two knobs move the specimen stage. The lamp is below the specimen stage. A dimmer controls the light from the lamp.	The microscope has three objective lenses. You turn the nosepiece to select a lens. The specimen stage holds the slide. Two knobs move the specimen stage. The lamp is below the specimen stage. A dimmer controls the light from the lamp. A cover keeps dust off the lenses.
 
 # ---- Markdown: inline code, headings and list items ---------------------------------------
 STE-1.1	v,md	Restart the	Start the service again with `systemctl restart nginx`.	Restart the service with `systemctl restart nginx`.	the word in inline code is not checked

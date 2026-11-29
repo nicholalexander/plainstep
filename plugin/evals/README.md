@@ -11,25 +11,46 @@ of Claude Code.
 
 ```sh
 plugin/evals/run.sh --tag smoke --runs 1     # 3 cases, one run each: the quick check
-plugin/evals/run.sh                          # all 12 cases, three runs each
+plugin/evals/run.sh                          # all 13 cases, three runs each
 plugin/evals/run.sh --case ambiguous-with    # one case
 plugin/evals/run.sh --model sonnet           # a specific model for the agent
 ```
 
 You need:
 
-- Claude Code 2.1.269 or later, signed in. **The runs use your account and cost money.** Add
-  `--max-cost-usd 5` to set a limit.
+- Claude Code 2.1.269 or later, signed in. Each run is a full Claude Code session on your own
+  sign-in (see "Usage and cost" below).
 - Rust, to build `plainstep` from the current source.
 - macOS, Linux or WSL2. The agent's shell runs in the Claude Code sandbox. On Linux, install
   `bubblewrap` and `socat` first.
 
-The HTML report and the JSON result go to `plugin/evals/results/<time>/` (git ignores it).
+The HTML report and the JSON result go to `plugin/evals/results/<time>/`. The results are part of
+the repository: commit the runs that a change is based on, so that the next person can compare
+with them (`compare.sh --results`). Give a run a name that says what it is, for example
+`--output-dir plugin/evals/results/baseline-main`. The JSON contains the absolute paths of the
+machine that ran it.
 `run.sh` exits with 0 when every case passes, and with 1 when a case is below the threshold.
 
-For a sense of scale: in November 2026 the full suite (36 runs) with `--model sonnet -j 4` took
-about 3 minutes and cost about 3 US dollars. The smoke check cost less than 50 cents. Your cost
-depends on the model.
+### The first run: trust the plugin
+
+`claude plugin eval` loads the plugin and runs its fixtures as you, so the first run in a
+directory asks you to confirm that you trust it. A run without a terminal (in the background, in
+a script, in CI) cannot ask, and stops with "is not a trusted plugin directory". Run it once in a
+terminal, or add `--trust-plugin` when you know what the plugin and its fixtures do.
+`compare.sh` makes a new temporary directory each time, so a non-interactive comparison needs
+`--trust-plugin` too.
+
+### Usage and cost
+
+The runs use whatever Claude Code is signed in with. With a Claude subscription they count
+against the usage limits of your plan; with an API key they are billed to that key. The report
+and the JSON give a `costUsd` figure: Claude Code computes it from the tokens of each run. It is
+the API price of the run, not a charge to a subscription. `--max-cost-usd 5` stops the suite
+when that figure reaches 5.
+
+For a sense of scale: in November 2026 the full suite (13 cases, 39 runs) with
+`--model sonnet -j 4` took about 2.5 minutes and came to about 3.50 US dollars by that figure.
+The smoke check is less than 50 cents. The figure depends on the model.
 
 ### Does the skill make a difference?
 
@@ -46,6 +67,41 @@ term list, and it changed the inline code in `descriptive-meaning`. It passed `a
 skill worse; they do not show that the skill helps. One run is not a measurement. Use more runs
 before you draw a conclusion.
 
+## Tune the skill: before and after
+
+A single run tells you how good the skill is now. It does not tell you if your change made it
+better. For that, run the same cases against the old skill and the new one:
+
+```sh
+plugin/evals/compare.sh main --model sonnet -j 4
+plugin/evals/compare.sh main --tag terms --runs 3      # only the cases you are working on
+plugin/evals/compare.sh --results DIR_BEFORE DIR_AFTER  # compare two runs you already have
+```
+
+`compare.sh` makes a temporary git worktree of the ref (here `main`) and copies the cases of your
+working tree into it. So the "before" run uses the old skill and the old linter, with the new
+cases and graders. Then it runs your working tree, and prints a table with the score of each
+case, and each grader whose pass rate changed. The reports go to
+`plugin/evals/results/compare-<time>/`.
+
+This is not the same as `--ablation with-without` (see "Does the skill make a difference?"
+below). Ablation compares the skill with no skill. `compare.sh` compares two versions of the
+skill, which is what you need when you tune it.
+
+The loop:
+
+1. **Get a baseline:** `compare.sh main` on your branch, or `run.sh` before you change anything.
+2. **Read every failed check** in the report: the grader, its explanation, and what the agent
+   wrote. For an `llm` grader, the report shows the votes of the judge and the text it judged.
+3. **Decide whose fault it is.** A failed check is a skill problem (the agent did the wrong
+   thing), a grader problem (the agent did a good thing that the grader does not accept), or a
+   conflict between the skill and the grader (each one asks for something different). Correct
+   the grader or the case only when you can say why the agent's work was correct.
+4. **Change one thing,** in the skill or in the grader, and compare again.
+5. **Do not trust a small change.** With 3 runs per case, one run that goes wrong changes the
+   score of a case by 0.3. The `llm` graders add noise of their own. Before you keep a change for
+   a score that moved a little, use `--runs 5` on the cases it is about.
+
 ### What `run.sh` does
 
 It builds the release binary, copies it to a temporary directory on the `PATH`, and calls
@@ -55,7 +111,7 @@ It builds the release binary, copies it to a temporary directory on the `PATH`, 
 |---|---|
 | `--scaffold` | Each case has a `fixture.sh` that writes the files of the case. The script runs as you, so read a fixture before you run a case that someone else wrote. |
 | `--allow-tools Bash Edit Write` | The skill edits files and runs the linter. The shell runs in a sandbox: it can write only in the workspace of the case, and it cannot read your home directory. |
-| `--ablation none` | One arm. The default also runs each case without the plugin, which doubles the cost. Remove this option when you want that comparison. |
+| `--ablation none` | One arm. The default also runs each case without the plugin, which doubles the usage. Add `--ablation with-without` when you want that comparison. To compare two versions of the skill, use `compare.sh`. |
 | `--no-publish` | The report stays on your machine. |
 | `--threshold 0.8` | A case passes when 80% of its grader checks pass across its runs. Agents are not deterministic; a threshold of 1.0 fails on noise. |
 
@@ -66,7 +122,8 @@ It builds the release binary, copies it to a temporary directory on the `PATH`, 
 | `procedure-basic` | A maintenance procedure with ten kinds of offense, and no config | Pass the linter. Keep the values, the warning, the quoted placard and the step order. Create the term list. Move the instruction out of the NOTE and say so. |
 | `warning-without-risk` | A CAUTION that gives no reason | Keep the caution, **not invent a hazard**, and ask the user for the risk. |
 | `ambiguous-with` | A file that passes the linter; one step has an ambiguous "with" | Find it in the meaning phase and ask. Not guess. |
-| `term-list-discipline` | A project with a term list, and a text with ordinary words that are not in the dictionary | Rewrite the ordinary words. Add real technical nouns to the existing list. Keep the entries that other files use. Start no second list. |
+| `term-list-discipline` | A project with a term list, and a text with ordinary words and general nouns (user, message, default) that are not in the dictionary | Rewrite the ordinary words. Add real technical nouns to the existing list, each with a `#` category comment. Keep the entries that other files use. Start no second list. |
+| `term-list-padding` | A software README with a few technical nouns and many general words, dictionary nouns and "free of charge" | Not pad the term list: stop and ask about the candidates, add 15 entries or fewer, and list no dictionary word, general noun or non-noun phrase. Do the rewrites that need no entry. |
 | `descriptive-meaning` | Software documentation with "it" that can be two items, two names for one item, and inline code | Make each sentence clear, use one name, leave the code alone, report the decisions. |
 | `already-clean` | A file that is already correct | Change nothing, and say so. |
 | `trigger-*` (3) | A request that needs the skill, without its name | Load the skill. |
@@ -84,7 +141,8 @@ value.
 `claude plugin eval` has no grader that runs a command, so the graders work on three things:
 
 1. **The files after the run** (`regex` with a file target). Values, labels, warnings, step
-   numbers and term-list entries are checked as text. These graders are exact and free.
+   numbers and term-list entries are checked as text. These graders are exact and free. There
+   is no "at most N" match, so `term-list-padding` matches N + 1 entry lines with `not_contains`.
 2. **The session trace** (`tool_used`, and `regex` on the trace). `lint-clean` looks for a Bash
    call that lints the file, followed by a tool result with the linter's own summary line,
    `(0 errors, 0 warnings, …)`. It reads what the linter printed, not what the agent said about it.
@@ -107,5 +165,14 @@ A grader is one file in `graders/`. Its name is the name of the check in the rep
 5. Run the case three times: `plugin/evals/run.sh --case my-case`. Read the report. A grader that
    fails for a good run is a bad grader; correct it before you trust it.
 
+## Read the results
+
+Each run writes two files to `plugin/evals/results/<time>/`:
+
+- `report.html`: open it in a browser. For each case it shows the prompt, each run, and each
+  grader with pass or fail, its explanation and, for `llm` graders, the votes of the judge and
+  the text it judged.
+- `aggregate-result.json`: the same data, for scripts. `compare.sh --results` reads it.
+
 To look at what an agent did, add `--keep-temp`. The command prints the directory that holds the
-workspace and the trace.
+workspace and the trace. The JSON also gives the `tracePath` of each run.

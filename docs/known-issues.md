@@ -41,8 +41,11 @@ If you find an issue that is not in this list, please
 
 Two more limits are general:
 
-- **A term list can hide a word that is not approved.** If "port" is in the term list, plainstep
-  does not report "port" anywhere. Put the full name ("USB port") in the list, not the single word.
+- **A term list can hide a word that is not approved as a different part of speech.** A
+  one-word entry cannot hide a not-approved noun (TN) or verb (TV): the dictionary wins. But the
+  dictionary has "port" only as an adjective (use LEFT). If "port" is in the term list as a
+  technical noun, plainstep does not report "port" anywhere. Put the full name ("USB port") in the
+  list, not the single word.
 - **An approved verb that is used as a noun** ("Give the valve a turn.") is not found when the
   dictionary has no noun entry for the word.
 

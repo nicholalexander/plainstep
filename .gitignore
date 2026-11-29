@@ -6,5 +6,3 @@
 # They are ASD's text and are not distributed with this project.
 /data/examples.tsv
 
-# Eval run output (claude plugin eval)
-/plugin/evals/results/

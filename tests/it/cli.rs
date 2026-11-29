@@ -501,3 +501,23 @@ fn terms_command_reports_unused() {
         .success()
         .stdout(predicate::str::contains("2 terms, 2 used, 0 unused"));
 }
+
+#[test]
+fn terms_command_shows_dictionary_status() {
+    let dir = temp_dir("terms-dict");
+    write(&dir.join("t.txt"), "option\tTN\narticle\tTN\nerror\tTN\nvalve\tTN\nfuel return line\tTN\n");
+    write(&dir.join("doc.txt"), "Open the valve. Select the option.\n");
+    let out = stdout_of(ste().current_dir(&dir).args(["terms", "--no-config", "--terms", "t.txt", "doc.txt"]));
+    let line = |term: &str| {
+        out.lines().find(|l| l.ends_with(&format!("  {term}"))).unwrap_or_else(|| panic!("no line for {term}:\n{out}"))
+    };
+    assert!(line("option").contains("TN  dict:not-approved"), "{out}");
+    assert!(line("article").contains("dict:not-approved"), "{out}");
+    assert!(line("error").contains("dict:approved"), "{out}");
+    assert!(!line("valve").contains("dict:"), "{out}");
+    assert!(!line("fuel return line").contains("dict:"), "{out}");
+    assert!(out.contains("2 entries hide not-approved words: article, option"), "{out}");
+    assert!(out.contains("1 entry gives an approved word a second meaning: error"), "{out}");
+    // The term column lines up, whatever the status.
+    assert_eq!(line("valve").find("valve"), line("option").find("option"), "{out}");
+}

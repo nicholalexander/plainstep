@@ -25,7 +25,8 @@ plainstep --format json FILE      # the same as JSON, easier to process for long
 plainstep word WORD               # dictionary entry: approved?, part of speech, forms, alternatives
 echo "Candidate sentence." | plainstep -   # lint a rewrite before you put it in the file
 plainstep review FILE             # review points for the meaning phase (questions, not offenses)
-plainstep terms FILE              # which term-list entries the file uses; lists the unused ones
+plainstep terms FILE              # which term-list entries the file uses, the unused ones, and
+                                  # the ones that the dictionary already has
 plainstep explain 3.4             # what a rule says and what the linter checks
 plainstep rules                   # every rule; "review" rules are covered by plainstep review
 ```
@@ -54,7 +55,8 @@ Repeat until the file is clean or you stop making progress:
 1. **Lint:** `plainstep FILE`. Note the number of errors and warnings.
 2. **Fix errors first, then warnings.** Work top to bottom, one sentence at a time. Errors are
    definite STE violations. Warnings include unknown words and heuristic checks, which can be
-   false positives (see below). Info findings are optional.
+   false positives (see below). Info findings are optional. For unknown words, rewrite first and
+   write term-list entries last (see "Unknown words").
 3. **Rewrite whole sentences, not single words.** Many offenses (passive voice, -ing forms,
    perfect tenses, long sentences) need a different sentence construction, not a synonym. When
    a sentence has several offenses, fix them together. Use `references/fixes.md` for the
@@ -92,7 +94,12 @@ because the reader does not know that they misunderstood.
    information come gradually, one subject per sentence (6.1)? Do connecting words show how
    sentences are related (4.4, 6.2)? Are the technical nouns short and well-known (1.9, 1.10)?
    Is there a false friend (GR-5)? See `references/meaning.md`.
-4. **Lint again.** A meaning fix can add a lint offense; the file must still pass `plainstep FILE`.
+4. **Compare with the original, one sentence at a time.** Is each fact still there, with each
+   condition and time ("if necessary", "before you remove the pump", "when the work is
+   complete")? Did you add a fact the original does not give: a new NOTE, location, reason or
+   value? Put back what you dropped, and remove what you added. It is easy to lose a short
+   clause when you divide a long sentence.
+5. **Lint again.** A meaning fix can add a lint offense; the file must still pass `plainstep FILE`.
    Run `plainstep review FILE` again: the points you fixed are gone, and the ones you decided to
    keep stay. That is expected. They are questions, not failures.
 
@@ -104,6 +111,15 @@ misunderstand, not an empty review list.
 Most warnings on real documents say "'X' is not in the STE dictionary". STE deliberately leaves
 industry vocabulary out of the dictionary (rules 1.5 and 1.12), so the right fix depends on what
 the word is.
+
+**Rewrite first, list last.** First rewrite every unknown word that STE can say with approved
+words. Only the unknown nouns that remain are term candidates. Write no entry until those
+rewrites are done: then you know how many candidates there are (see "When to stop and ask").
+
+**Rewrite it** if it is an ordinary word (not a noun in one of the categories below) that STE can
+express with approved words: *dark* becomes "not sufficient light", *utilize* becomes USE,
+*overview* becomes "general information", *erroneous* becomes INCORRECT. Run `plainstep word WORD`
+on candidates to find approved words and their meanings.
 
 **Add it to the term list** if it is a noun that fits one of the technical-noun categories of
 rule 1.5. The categories are a good objective test:
@@ -117,10 +133,14 @@ rule 1.5. The categories are a good objective test:
 > conditions · colors · damage terms · computer science and ICT · civil and military operations ·
 > law and regulations · animals, plants and other life forms
 
-So *altimeter, torque wrench, coolant, technician, skin, regulation, temperature, echo, JSON file*
+So *altimeter, torque wrench, coolant, technician, skin, certificate, temperature, echo, JSON file*
 are all technical nouns, and so are colors used as names ("the blue wire", category 17). An -ing
 modifier that is part of a technical noun goes in with it: "charging valve", "cutting fluid". Use the form the project would use everywhere: lowercase, singular,
 one term per line, with a tab and `TN`. Plurals of a technical noun match automatically.
+
+**Write the category on each entry you add,** as a comment after `#` (the linter ignores it).
+The user can then check each entry. If no category fits, the word is not a technical noun:
+rewrite it.
 
 A technical adjective or modifier ("ultrasonic", "hydraulic", "inlet") is not a technical noun on
 its own. Make it part of the multi-word technical noun it belongs to ("ultrasonic level sensor",
@@ -129,26 +149,36 @@ multi-word term matches only its exact words: "inlet hose" does not match "inlet
 hoses"; write "the inlet hose and the outlet hose" or list "hose".
 
 ```text
-torque wrench	TN
-ultrasonic level sensor	TN
-level sensor	TN
+torque wrench	TN	# tools and support equipment
+ultrasonic level sensor	TN	# systems, components and circuits
+level sensor	TN	# systems, components and circuits
 ```
 
-**Rewrite it** if it is an ordinary word (not a noun in one of those categories) that STE can
-express with approved words: *dark* becomes "not sufficient light", *utilize* becomes USE,
-*overview* becomes "general information", *erroneous* becomes INCORRECT. Run `plainstep word WORD`
-on candidates to find approved words and their meanings.
+**Technical verbs (TV)** are rare. Use them only for a real process verb of the field (*crimp*,
+*ream*, *deburr*), and list every form you use, because forms do not match automatically:
+`crimp TV`, `crimps TV`, `crimped TV`.
 
-**Technical verbs (TV)** are rare. Use them only for a real process verb of the field (*torque*,
-*film*, *ream*), and list every form you use, because forms do not match automatically:
-`torque TV`, `torques TV`, `torqued TV`.
+**Never list these.** An entry that only makes the linter quiet defeats the purpose of STE (one
+word, one meaning, a small vocabulary). If you are unsure, prefer the rewrite.
 
-Do not add ordinary words to the term list just to silence the linter. That defeats the purpose
-of STE (one word, one meaning, a small vocabulary). If you are unsure, prefer the rewrite.
+- **A word the dictionary has.** Run `plainstep word WORD` first. If it shows the word with the
+  part of speech of your entry, approved or not (`option (n)  NOT approved`,
+  `ERROR (n)  approved`), do not list it on its own. The entry does not hide a not-approved word,
+  and it gives an approved word a second meaning; the linter reports both. A word that the
+  dictionary has only as a verb (`pump (v)`) can be a technical noun. STE permits a
+  not-approved word as a technical noun where it names a concept of the field (rule 1.6: "the
+  base of the triangle", but not "the base of the unit"). If the text uses a word like that, do
+  not decide it yourself: ask the user, and prefer the multi-word term ("backup file").
+- **A phrase that is not a noun,** such as "free of charge". Only nouns (TN) and process verbs
+  (TV) go in the list.
+- **General nouns that every document uses:** user, text, word, message, option, default, setup,
+  project, reader, style, topic, rights. They name no item of a technical field. List one only if
+  the user tells you that it has a special meaning in their field.
 
-A not-approved dictionary word can still be part of a technical noun (rule 1.6): "isolation
-valve", "fuel return line", "feed pump". If the word is part of a name the field really
-uses, add the whole multi-word term. If it is used on its own as ordinary English, rewrite it.
+A dictionary word can still be part of a multi-word technical noun (rule 1.6): "isolation
+valve", "fuel return line", "feed pump", "command-line option". If the word is part of a name the
+field really uses, add the whole multi-word term. If it is used on its own, rewrite it.
+`references/fixes.md` has a worked example ("Unknown-word triage").
 
 ## When a finding is a false positive
 
@@ -199,17 +229,31 @@ Ask the user instead of guessing when:
 - a WARNING or CAUTION does not say what the risk is, and the text does not tell you (rule 7.3).
   Never invent a hazard: keep the instruction and ask for the risk;
 - "with" can mean "use this tool" or "together with this item" and the text does not tell you
-  which ("Install the gauge with the red adapter").
+  which ("Install the gauge with the red adapter");
+- you want to add more than 15 entries to the term list (for a text of more than 1,500 words:
+  more than about 1 entry per 100 words);
+- the text is not technical documentation for a product or a process: a README, marketing
+  text, or a text whose subject is language itself. In such a text, words like "noun" and
+  "sentence" look like technical nouns, but they are the general words of the text.
+
+For the term list, stop before you write any entry, but do not stop the rest of the work. First
+write into the file every rewrite that needs no entry ("utilize" to USE, "ensure" to MAKE SURE),
+and lint again. Then show the candidates grouped by rule 1.5 category, each with the rewrite you
+would use instead, and ask which ones are real terms of the user's field. If the user cannot
+answer (for example, in a script or an automated run), do not write the entries, and give the
+candidates in the report.
 
 ## The report
 
 When you finish, tell the user:
 
 1. **Result:** the final `plainstep` summary line (errors, warnings, info), and the start count.
-2. **Files and terms:** any config or term-list file you created, and the terms you added. Before
-   you report, run `plainstep terms FILE` and delete the entries you added that it lists as unused:
-   a term list is part of the project, and unused entries confuse the next writer. Do not delete
-   entries that were in the list before you started; other files can use them.
+2. **Files and terms:** any config or term-list file you created, and each entry you added with
+   its category, so the user can strike out the ones they do not want. Give the candidates you
+   did not add, if you stopped to ask. Before you report, run `plainstep terms FILE` and delete
+   the entries you added that it lists as unused: a term list is part of the project, and unused
+   entries confuse the next writer. Do not delete entries that were in the list before you
+   started; other files can use them.
 3. **Remaining offenses,** each with the reason it remains (meaning would change, needs a
    decision, false positive suppressed with a directive).
 4. **Meaning review:** for each review point, the decision (changed or kept) and a few words of

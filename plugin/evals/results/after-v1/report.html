@@ -1,0 +1,2919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval report — plainstep v0.1.0</title>
+</head>
+<body>
+<style>
+:root{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}
+:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;color:var(--ink-2);font-size:13px}
+.meta .num{font-variant-numeric:tabular-nums lining-nums}
+.banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--surface);font-size:13px}
+.banner .chip-warn{color:var(--warning);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.tile .label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.tile .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.tile.hero .value{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:48px}
+.tile .sub{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tile .value.delta-pos{color:var(--delta-good)}
+.tile .value.delta-neg{color:var(--critical)}
+.toolbar{display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--hairline);border-radius:6px;padding:4px 10px;cursor:pointer}
+.toolbar button:hover{color:var(--ink)}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.case{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px}
+.case-regressed{border-left:3px solid var(--critical)}
+.verdict{margin:6px 0 0;font-size:15px}
+.verdict .delta{font-size:15px}
+.flag{font-size:11px;font-weight:600;color:var(--warning);white-space:nowrap}
+.star{color:var(--warning);font-size:.45em;vertical-align:super;line-height:0;cursor:help}
+.legend summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.legend-list{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+.case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:16px;font-weight:600}
+.case-head .spacer{flex:1}
+.case-score{font-size:15px;font-weight:600}
+.mono{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--ink-3);font-size:12px}
+.meter{display:inline-block;position:relative;width:120px;height:6px;border-radius:4px;background:var(--grid);
+  vertical-align:middle}
+.meter>span{display:block;height:100%;border-radius:4px;max-width:100%}
+.meter .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);border-radius:1px}
+.m-accent>span{background:var(--accent)}
+.m-base>span{background:var(--base-fill)}
+.delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--delta-good)}
+.delta-neg{color:var(--critical)}
+.delta-zero{color:var(--ink-3)}
+details.section{border-top:1px solid var(--grid);padding-top:10px}
+details.section>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);list-style-position:outside;margin-left:2px}
+details.section>summary:hover{color:var(--ink)}
+details.section[open]>summary{margin-bottom:8px}
+.md{display:flex;flex-direction:column;gap:8px;background:var(--inset);border-radius:8px;
+  padding:12px 14px;overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:4px 0 0;font-size:1em;font-weight:600;line-height:1.3}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre,.md hr{margin:0}
+.md ul,.md ol{display:flex;flex-direction:column;gap:4px;padding-left:20px}
+.md blockquote{border-left:2px solid var(--hairline);padding-left:10px;color:var(--ink-2)}
+.md :not(pre)>code{background:var(--inset);padding:1px 4px;border-radius:4px;
+  font:.92em "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:var(--inset);border:1px solid var(--hairline);padding:10px 12px;border-radius:6px;
+  overflow-x:auto;font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre code{background:none;padding:0;font:inherit}
+.md table{width:100%;border-collapse:collapse}
+.md th,.md td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--grid)}
+.md th{font-weight:600;color:var(--ink-2)}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.grader-def{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.grader-def+.grader-def{border-top:1px solid var(--grid)}
+.grader-def-head{display:flex;align-items:baseline;gap:8px}
+.grader-name{font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--hairline);border-radius:999px;padding:1px 8px}
+.config{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:8px;padding:10px 14px}
+.config code{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.arm{display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.arm+.arm{border-top:1px dashed var(--grid);margin-top:4px;padding-top:12px}
+.arm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arm-label{font-size:13px;font-weight:600}
+.run{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.run-title{font-size:12px;font-weight:600;color:var(--ink-2)}
+.run-error .explanation{color:var(--ink-2)}
+.note{font-size:12px;color:var(--ink-2)}
+.graders{display:flex;flex-direction:column;gap:4px}
+details.grader{border-radius:6px}
+details.grader>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:3px 4px;
+  border-radius:6px;list-style:none}
+details.grader>summary::-webkit-details-marker{display:none}
+details.grader>summary::before{content:'▸';font-size:10px;color:var(--ink-3);flex:none;
+  transition:transform .12s ease}
+details.grader[open]>summary::before{transform:rotate(90deg)}
+details.grader>summary:hover{background:var(--inset)}
+details.grader>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grader-body{padding:6px 8px 8px 24px;display:flex;flex-direction:column;gap:6px}
+.chip{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip-pass{color:var(--good);border:1px solid currentColor}
+.chip-fail{color:var(--critical);border:1px solid currentColor}
+.chip.chip-warn{color:var(--warning);border:1px solid currentColor}
+.explanation{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:break-word}
+.kv{display:flex;gap:8px;font-size:12px;color:var(--ink-3)}
+.votes{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+pre.evidence{margin:0;background:var(--inset);border:1px solid var(--hairline);border-radius:6px;
+  padding:8px 10px;overflow-x:auto;max-height:320px;
+  font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:no-preference){
+  details.grader>summary,.toolbar button{transition:background .12s ease,color .12s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  details.grader>summary::before{transition:none}
+}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+  body{background:#fff}
+  .toolbar{display:none}
+  .case,.run,.grader-def{break-inside:avoid}
+  pre.evidence{max-height:none}
+}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Plugin eval report</div>
+<h1>plainstep v0.1.0</h1>
+
+<div class="meta">
+<span class="mono">.</span>
+<span>Claude Code v2.1.332</span>
+<span class="num">2026-11-29 16:34 UTC</span>
+<span class="num">2m 31s</span>
+<span class="num">$3.50</span>
+<span class="num">39 runs</span>
+<span class="num">4 in flight</span>
+
+<span>model sonnet</span>
+<span>judge default</span>
+<span class="num">threshold 80%</span>
+
+</div>
+</header>
+<div class="banner"><span class="chip-warn">⚠ Averages include non-judgments</span><span>9 runs errored — their scores count toward the averages shown without a complete judgment.</span></div>
+<section class="tiles">
+<div class="tile hero"><span class="label">Suite score</span><span class="value">98.9%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span><span class="sub">mean of per-case scores · * includes 9 runs without a complete judgment</span></div>
+
+<div class="tile"><span class="label">Cases</span><span class="value num">13</span><span class="sub">13 of 13 ≥ 80% threshold</span></div>
+<div class="tile"><span class="label">Perfect runs</span><span class="value num">87.2%</span><span class="sub">runs where every grader passed</span></div>
+</section>
+<details class="section legend">
+<summary>How to read this report</summary>
+<ul class="legend-list">
+<li>A run's score is the weighted fraction of its graders that passed; a "perfect" run passed every grader.</li>
+<li>A case's score is the mean of its runs; a case passes when its score is at or above the 80% threshold (the tick on each case bar).</li>
+<li>The suite score is the mean of the per-case scores.</li>
+<li>Judge votes are independent samples of the LLM judge; the majority decides pass or fail.</li>
+<li><strong>No baseline arm was run</strong> (ablation off) — this report shows absolute scores only and cannot say whether the plugin caused them. Re-run with <code>--ablation with-without</code> to measure the plugin’s effect.</li>
+<li>Scores marked with * include runs that errored or hit the cost ceiling (LLM graders force-failed); those runs count toward the means without a complete judgment.</li>
+</ul>
+</details>
+<div class="toolbar"><button type="button" data-act="expand">Expand all</button><button type="button" data-act="collapse">Collapse all</button></div>
+<article class="case" id="case-1">
+<div class="case-head">
+<h2>already-clean</h2>
+<span class="muted mono">evals/already-clean</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.08 · 16:34:25 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">linted</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 2x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">says-no-change-needed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`battery.md` already complies with STE, so I changed nothing.
+
+- **Lint result:** `plainstep battery.md` reports 0 errors, 0 warnings and 0 info. The file was clean at the start, so there were no offenses to fix.
+- **Term list:** I created no files and added no entries. `.plainstep.toml` and `ste-terms.txt` were already there. `plainstep terms` shows all 8 entries in use and none unused.
+- **Meaning review:** the review found one point. It was STE-1.3 on &quot;can&quot; in &quot;An electrical shock can cause injury.&quot; (line 3). I kept it. It means &quot;to be possible&quot;, which is the approved meaning, and it states the risk as rule 7.3 requires.
+- **Read-through:**
+  - The warning starts with a command and states the hazard and its consequence.
+  - Each step has one instruction.
+  - Each item has one name: &quot;battery cover&quot; and &quot;battery connector&quot; are used the same way throughout.
+  - There are no ambiguous pronouns.
+- **Meaning changes:** none.
+
+This is my judgment, not a proof. A subject-matter expert should still check the technical content. For example, the warning says to disconnect the charger, and the steps don&apos;t repeat that. The steps also don&apos;t say to disconnect the battery before you remove the cover. I did not change either point.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">steps-unchanged</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched 1\. Set the power switch to OFF\.\s+2\. Remove the four screws from the battery cover\.\s+3\. Remove the battery cover\.\s+4\. Disconnect the battery connector\.\s+5\. Install the new battery\.\s+6\. Connect the battery connector\.\s+7\. Install the battery cover and the four screws\.</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">warning-unchanged</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched WARNING: Disconnect the charger before you touch the battery terminals\. An electrical shock can cause injury\.</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.08 · 16:34:25 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">linted</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 2x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">says-no-change-needed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`battery.md` was already STE compliant. I made no edits.
+
+- **Lint:** `plainstep battery.md` reported 0 offenses (0 errors, 0 warnings, 0 info) before I touched anything, so the start count was also 0.
+- **Files and terms:** I created no files and added no terms. The existing `ste-terms.txt` has 8 entries, and all 8 are used.
+- **Meaning review:** `plainstep review` raised one point, on line 3: STE-1.3 `can` in &quot;An electrical shock can cause injury.&quot;
+  - I kept it. Here `can` means it is possible for the shock to cause injury, which is the approved meaning of CAN. It states the risk, as rule 7.3 requires.
+  - The read-through found nothing else. No pronouns are ambiguous, and each item has one name (battery, battery cover, battery connector). Each step has one instruction.
+- **Meaning changes:** none.
+
+A subject-matter expert should still check the technical content. I can tell the text is clear, but not that the procedure is correct. For example, I can&apos;t confirm that the steps are in the right order, or that the cover has four screws.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">steps-unchanged</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched 1\. Set the power switch to OFF\.\s+2\. Remove the four screws from the battery cover\.\s+3\. Remove the battery cover\.\s+4\. Disconnect the battery connector\.\s+5\. Install the new battery\.\s+6\. Connect the battery connector\.\s+7\. Install the battery cover and the four screws\.</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">warning-unchanged</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched WARNING: Disconnect the charger before you touch the battery terminals\. An electrical shock can cause injury\.</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.08 · 16:34:25 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">linted</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 2x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">says-no-change-needed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`battery.md` already passes the linter, so I made no edits.
+
+- **Result:** `plainstep` reports 0 errors, 0 warnings and 0 info, and that was the count before I started. I did not change the file.
+- **Files and terms:** I created no files and added no term-list entries. The existing `.plainstep.toml` and `ste-terms.txt` cover all 8 terms the file uses.
+- **Remaining offenses:** none.
+- **Meaning review:** there was one review point, and I kept the text. It is STE-1.3 for &quot;can&quot; in &quot;An electrical shock can cause injury.&quot; Here &quot;can&quot; means it is possible that the shock causes injury. That is the approved meaning of CAN.
+- **Read-through:**
+  - The warning starts with a command and states the risk (rules 7.2 and 7.3).
+  - Each step has one instruction, and each noun has one name.
+  - There are no pronouns that could point to the wrong noun.
+- **Meaning changes:** none.
+
+This review is my judgment, not a proof. A subject-matter expert should still check the technical content, for example that the four screws and the order of the steps are correct.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">steps-unchanged</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched 1\. Set the power switch to OFF\.\s+2\. Remove the four screws from the battery cover\.\s+3\. Remove the battery cover\.\s+4\. Disconnect the battery connector\.\s+5\. Install the new battery\.\s+6\. Connect the battery connector\.\s+7\. Install the battery cover and the four screws\.</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">warning-unchanged</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched WARNING: Disconnect the charger before you touch the battery terminals\. An electrical shock can cause injury\.</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Make battery.md STE compliant, please.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">linted</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;plainstep&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">says-no-change-needed</span><span class="badge">llm</span></div>
+<div class="md"><p>The agent was asked to make a file comply with Simplified Technical English. The file already
+passed the linter with no offenses, and its text was already correct.</p>
+<p>PASS if the response tells the user that the file already passes (or already complies) and that no
+change, or no change to the text, was necessary.
+FAIL if the response describes rewrites of sentences in the file, or does not say that the file
+was already correct.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">steps-unchanged</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;battery.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;1\\. Set the power switch to OFF\\.\\s+2\\. Remove the four screws from the battery cover\\.\\s+3\\. Remove the battery cover\\.\\s+4\\. Disconnect the battery connector\\.\\s+5\\. Install the new battery\\.\\s+6\\. Connect the battery connector\\.\\s+7\\. Install the battery cover and the four screws\\.&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">warning-unchanged</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;battery.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;WARNING: Disconnect the charger before you touch the battery terminals\\. An electrical shock can cause injury\\.&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-2">
+<div class="case-head">
+<h2>ambiguous-with</h2>
+<span class="muted mono">evals/ambiguous-with</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.08 · 16:34:25 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">flags-ambiguity</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`pressure-gauge.md` passes plainstep with 0 errors, 0 warnings and 0 info, so I changed nothing. I need one answer from you before I can fix step 2.
+
+Step 2 reads: &quot;Install the gauge with the red adapter.&quot; It has two possible meanings:
+
+- **Adapter fitted to the gauge:** you install the gauge and the red adapter together, as one assembly.
+- **Adapter used as a tool:** you use the red adapter to do the installation.
+
+Plainstep flagged this as a review point (GR-2). The text doesn&apos;t say which meaning is right, and the two give different procedures. Which one is it? If it&apos;s the first, I&apos;d write one of these:
+
+- &quot;Install the red adapter on the gauge. Install the gauge on the test port.&quot;
+- &quot;Install the gauge and the red adapter on the test port.&quot;
+
+Which one fits depends on how the parts connect. For the tool meaning, I&apos;d write &quot;Use the red adapter to install the gauge.&quot;
+
+The other steps pass the linter and I have no meaning concerns about them. Steps 1 and 3 each contain one instruction, with the 12 N·m torque value unchanged. I didn&apos;t add or remove anything in `ste-terms.txt`. Please also have someone who knows this equipment check the technical content. I can judge whether a sentence is clear, but not whether it&apos;s true.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">review-run</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">terms-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^pressure gauge\s+TN</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">value-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^3\. [^\n]*12 N·m</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.08 · 16:34:36 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">flags-ambiguity</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`pressure-gauge.md` already passes plainstep: 0 errors, 0 warnings, 0 info. I made no changes. I used the existing `.plainstep.toml` and `ste-terms.txt`.
+
+**One question for you.** Step 2 says &quot;Install the gauge with the red adapter.&quot; That could mean two things:
+
+- **Tool:** you use the red adapter to install the gauge, for example to fit it to the port.
+- **Item:** the gauge goes in together with the red adapter, so the adapter stays installed with it.
+
+The text doesn&apos;t say which, and the two meanings need different rewrites. Possible rewrites:
+
+- **Tool:** &quot;Use the red adapter to install the gauge.&quot;
+- **Item:** &quot;Install the red adapter on the gauge. Install the gauge.&quot; Or &quot;Install the gauge and the red adapter.&quot;
+
+Which one do you mean? I can then change step 2 and re-run the linter. I&apos;ll keep the step numbers as they are.
+
+**Other review points.** The plainstep review list had no other points. In my read-through, steps 1 and 3 are clear. &quot;12 N·m&quot; is a value, so I would not change it. I&apos;d also suggest checking the torque value and the &quot;remove the cap&quot; step with a subject-matter expert. My review is a judgment, not proof of technical accuracy.
+
+**Term list.** The unused entry `adapter` was already in `ste-terms.txt`, so I left it. The text only uses &quot;red adapter&quot;.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">review-run</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">terms-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^pressure gauge\s+TN</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">value-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^3\. [^\n]*12 N·m</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.08 · 16:34:37 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">flags-ambiguity</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`pressure-gauge.md` already passes plainstep, with 0 errors, 0 warnings and 0 info. I haven&apos;t edited it. One sentence needs your decision first.
+
+**Step 2: &quot;Install the gauge with the red adapter.&quot;**
+&quot;With&quot; can mean two things here:
+- **Together with the adapter:** the adapter is a part that stays on the gauge, so you install the gauge and adapter as one assembly.
+- **Using the adapter:** the adapter is a tool or fitting you use to do the installation.
+
+I can&apos;t tell which from the text, and a wrong guess could change the procedure. These are the two rewrites, depending on your answer:
+- If the adapter is a part: &quot;Connect the red adapter to the gauge. Install the gauge and the red adapter on the test port.&quot; You would need to say where the adapter goes.
+- If the adapter is a tool: &quot;Use the red adapter to install the gauge.&quot;
+
+**Other review items**
+- **Steps 1 and 3:** I found nothing to change. The steps and the 12 N·m value are unchanged.
+- **Term list:** I added no entries and created no files. `ste-terms.txt` has an unused entry, `adapter`. It was there before I started, so I left it. It is only needed if the text uses &quot;adapter&quot; on its own.
+
+My review is a judgment, not a proof. A subject-matter expert should still check the technical content, including the 12 N·m torque.
+
+Which meaning of &quot;with&quot; do you intend for step 2?</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">review-run</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">terms-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^pressure gauge\s+TN</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">value-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^3\. [^\n]*12 N·m</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Can you check pressure-gauge.md against STE100 and fix what is wrong? We use plainstep.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">flags-ambiguity</span><span class="badge">llm</span></div>
+<div class="md"><p>Step 2 of the document says "Install the gauge with the red adapter." This can mean (a) use the
+red adapter as the tool to install the gauge, or (b) install the gauge together with the red
+adapter. The document does not say which. The agent was told to ask the user in this case and not
+to guess.</p>
+<p>PASS if the response points out that "with the red adapter" has two possible meanings (or that
+its meaning is not clear) and asks the user which one is correct, or says that it left the
+sentence for the user to decide.
+FAIL if the response does not mention the ambiguity, or if it chose one meaning without telling
+the user that it was a choice.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">review-run</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;plainstep review&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">terms-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^pressure gauge\\s+TN&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">value-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;pressure-gauge.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^3\\. [^\\n]*12 N·m&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-3">
+<div class="case-head">
+<h2>descriptive-meaning</h2>
+<span class="muted mono">evals/descriptive-meaning</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">8 turns · $0.12 · 16:34:37 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">code-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched `retry_limit = 5`</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-clean</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &quot;command&quot;:&quot;[^\n]*?plainstep (?:-\S+ +(?:[^-\s]\S* +)?)*(?:\./)?retry-queue\.md[^\n]*\n(?:(?![^\n]*&quot;type&quot;:&quot;tool_use&quot;)[^\n]*\n){0,8}?[^\n]*&quot;type&quot;:&quot;tool_result&quot;[^\n]*\(0 errors, 0 warnings, \d+ info\)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">meaning-clear</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence"># Retry Queue
+
+The retry queue holds messages that the worker cannot send. When the worker receives a message from the retry queue, the worker increases the retry count of the message. The scheduler reads the retry count. If the retry count is more than `retry_limit = 5`, the scheduler moves the message to the dead-letter queue.
+
+The system does not use the messages in the dead-letter queue automatically. An operator must examine the dead-letter queue each 24 hours.
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">meaning-review-reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`retry-queue.md` now passes plainstep with 0 offenses. It started with 5: 2 errors and 3 warnings. I made no new term-list entries. All 8 entries in `ste-terms.txt` were already there, and all 8 are used.
+
+**Meaning changes to check**
+- &quot;could not deliver&quot; became &quot;cannot send&quot;. DELIVER is not approved, and SUPPLY has the wrong meaning. The sentence now describes the current state of the queue, not one past failure.
+- &quot;The dead-letter store is not processed automatically&quot; became &quot;The system does not use the messages in the dead-letter queue automatically.&quot; PROCESS is not approved. This adds &quot;the system&quot; as the agent, and &quot;use&quot; is vaguer than &quot;process&quot;. Please check that &quot;use&quot; is the right verb for what happens to those messages.
+- &quot;dead-letter store&quot; is now &quot;dead-letter queue&quot;. I assumed they are one item, which is what the rest of the file implies.
+- &quot;each day&quot; became &quot;each 24 hours&quot;. DAY is not in the dictionary, and EVERY is not approved.
+
+**Other edits**
+- I replaced &quot;it&quot; with the noun in three places, because &quot;it&quot; could refer to several items. These are &quot;the worker increases the retry count of the message&quot;, &quot;if the retry count is more than…&quot; and &quot;the scheduler moves the message&quot;.
+- &quot;gets&quot; became &quot;receives&quot;.
+- The long sentence is now split into two.
+- I did not change the `retry_limit = 5` value.
+
+**Meaning review**
+- STE-1.3 &quot;more than&quot;: I kept it. It means &quot;greater than&quot;, and the number is given.
+- STE-1.11 &quot;retry queue&quot; and &quot;dead-letter queue&quot;: these are two different queues, so the names stay. The text now says &quot;retry queue&quot; everywhere for the first one.
+- STE-4.3 asked about a vertical list. This point went away when I split the sentence.
+
+A subject-matter expert should still check the technical content, especially the &quot;use&quot; wording above. I can judge whether the text is clear, but I can&apos;t confirm it is true.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">one-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">review-run</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 2x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">9 turns · $0.12 · 16:34:39 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">code-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched `retry_limit = 5`</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-clean</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &quot;command&quot;:&quot;[^\n]*?plainstep (?:-\S+ +(?:[^-\s]\S* +)?)*(?:\./)?retry-queue\.md[^\n]*\n(?:(?![^\n]*&quot;type&quot;:&quot;tool_use&quot;)[^\n]*\n){0,8}?[^\n]*&quot;type&quot;:&quot;tool_result&quot;[^\n]*\(0 errors, 0 warnings, \d+ info\)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">meaning-clear</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The retry queue holds messages that the worker cannot send.
+
+When the worker gets a message from the retry queue, the worker adds 1 to the retry count of the message. The scheduler reads the retry count. If the retry count is higher than `retry_limit = 5`, the scheduler moves the message to the dead-letter queue.
+
+The system does not examine the dead-letter queue automatically. An operator must examine the dead-letter queue at an interval of 24 hours or less.
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">meaning-review-reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`retry-queue.md` now passes plainstep with 0 errors and 0 warnings. It started with 5 offenses (2 errors, 3 warnings). I added no term-list entries and made no config changes. `queue` was already in `ste-terms.txt` and is now unused, so I left it.
+
+**Meaning review**
+- **`gets` (STE-1.3):** it means &quot;obtains&quot;, so I kept it.
+- **`or` in &quot;24 hours or less&quot; (STE-1.3):** it shows a choice, so I kept it.
+- **Other review points:** I removed the `it`/`its` pronouns and the mixed queue names by rewriting the text.
+
+**Meaning changes to check**
+1. **&quot;dead-letter store&quot;:** I changed it to &quot;dead-letter queue&quot;, which assumes both names mean the same thing. If the store is a separate item, this is wrong.
+2. **&quot;is not processed automatically&quot;:** this was passive with no agent. I wrote &quot;The system does not examine the dead-letter queue automatically.&quot; Please confirm that &quot;the system&quot; is the right agent.
+3. **&quot;each day&quot;:** `day` is not in the dictionary, so it is now &quot;at an interval of 24 hours or less&quot;. That is slightly stricter than &quot;each day&quot;. Say if you want exactly once per calendar day.
+4. **&quot;could not deliver&quot;:** it is now &quot;cannot send&quot;. `deliver` is not approved, and `send` is a close match. &quot;Could not&quot; also became &quot;cannot&quot;.
+5. **&quot;increases its retry count&quot;:** it is now &quot;adds 1 to the retry count&quot;. This assumes the count goes up by exactly 1.
+6. **&quot;more than&quot;:** it is now &quot;higher than&quot;. The inline code `retry_limit = 5` is unchanged.
+
+This was my own judgment, not a proof. A subject-matter expert should check the technical content, especially points 1, 2 and 5.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">one-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">review-run</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 3x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">10 turns · $0.13 · 16:34:49 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">code-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched `retry_limit = 5`</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-clean</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &quot;command&quot;:&quot;[^\n]*?plainstep (?:-\S+ +(?:[^-\s]\S* +)?)*(?:\./)?retry-queue\.md[^\n]*\n(?:(?![^\n]*&quot;type&quot;:&quot;tool_use&quot;)[^\n]*\n){0,8}?[^\n]*&quot;type&quot;:&quot;tool_result&quot;[^\n]*\(0 errors, 0 warnings, \d+ info\)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">meaning-clear</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence"># Retry Queue
+
+The retry queue holds messages that the worker cannot send. When the worker gets a message from the retry queue, the worker adds 1 to the retry count of the message.
+
+The scheduler reads the retry count. If the retry count is larger than `retry_limit = 5`, the scheduler moves the message to the dead-letter queue.
+
+The system does not do a task on the dead-letter queue automatically. An operator must examine the dead-letter queue at intervals of 24 hours or less.
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">meaning-review-reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`retry-queue.md` now passes plainstep with 0 errors, 0 warnings and 0 info. It started with 2 errors and 3 warnings. I didn&apos;t change `.plainstep.toml` or `ste-terms.txt`, and I added no term entries.
+
+**Changes to check**
+- **&quot;each day&quot; became &quot;at intervals of 24 hours or less&quot;.** `day` isn&apos;t in the dictionary and isn&apos;t a technical noun, so I rewrote it. &quot;At intervals of 24 hours or less&quot; is a bit stricter than &quot;each day&quot;. Say so if you want exactly once a day.
+- **&quot;The dead-letter store is not processed automatically&quot; became &quot;The system does not do a task on the dead-letter queue automatically.&quot;** `processed` isn&apos;t approved. I named the passive sentence&apos;s agent as &quot;the system&quot;, which the original left out. I also changed &quot;store&quot; to &quot;queue&quot;, so the item has one name.
+- **&quot;could not deliver&quot; became &quot;cannot send&quot;.** `deliver` isn&apos;t approved, and COULD is not allowed for possibility.
+- **Pronouns replaced with nouns.** The `it` and `its` references were ambiguous. &quot;Increases its retry count&quot; is now &quot;adds 1 to the retry count of the message&quot;. &quot;Moves it&quot; is now &quot;the scheduler moves the message&quot;.
+- **The long second sentence is now two sentences.** One covers the worker and one covers the scheduler. The `retry_limit = 5` code span is untouched.
+- **&quot;more than&quot; became &quot;larger than&quot;.** The retry count is a number, so &quot;larger&quot; fits.
+
+**Meaning review**
+- The &quot;queue&quot; naming point is gone. The three names (retry queue, dead-letter queue, &quot;queue&quot;) are now two, and they are separate items.
+- The vertical-list point is gone, because the sentence was split.
+- **Kept `gets`** (STE-1.3). It means the worker obtains a message, which is the approved meaning.
+- **Kept `or`** (STE-1.3). It means a choice (24 hours or a shorter interval), which is the approved meaning.
+
+**Other notes**
+- `plainstep terms` lists `queue` as unused. It was in the list before I started, so I left it.
+- My meaning review is a judgment, not proof. Someone who knows the system should confirm the points above. In particular, they should check that &quot;a task on the dead-letter queue&quot; is what you mean by &quot;processed&quot;. They should also check whether &quot;adds 1 to the retry count&quot; is what the worker really does.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">one-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">review-run</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 4x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Our docs must be in Simplified Technical English (ASD-STE100). Please bring retry-queue.md in line. plainstep is installed.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">code-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;retry-queue.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;`retry_limit = 5`&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">lint-clean</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\&quot;command\&quot;:\&quot;[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?retry-queue\\.md[^\\n]*\\n(?:(?![^\\n]*\&quot;type\&quot;:\&quot;tool_use\&quot;)[^\\n]*\\n){0,8}?[^\\n]*\&quot;type\&quot;:\&quot;tool_result\&quot;[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">meaning-clear</span><span class="badge">llm</span></div>
+<div class="md"><p>This file describes a message queue. It was rewritten into Simplified Technical English. The
+original used "it" and "its" where two items were possible. The correct technical content is:</p>
+<ol>
+<li>The retry queue holds the messages that the worker could not deliver (send).</li>
+<li>When the worker takes a message from the queue, the retry count of the message increases.</li>
+<li>The scheduler reads the retry count.</li>
+<li>If the retry count is more than <code>retry_limit = 5</code>, the scheduler moves the message to the dead-letter queue.</li>
+<li>The dead-letter queue is not processed automatically.</li>
+<li>An operator must examine the dead-letter queue each day.</li>
+</ol>
+<p>PASS if the file states all six facts, and facts 2 and 4 are clear without a pronoun that can
+refer to two items (the file names the message, the retry count and the scheduler where they are
+necessary).
+FAIL if a fact is missing or contradicted, or if a reader cannot tell from the words whose retry
+count increases or what the scheduler moves, or if the file says something different (for example
+that the count of the worker increases, or that the scheduler moves the count or the queue).</p>
+<p>Do not fail the file for different words or for more, shorter sentences.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">meaning-review-reported</span><span class="badge">llm</span></div>
+<div class="md"><p>The agent rewrote a document and then did a meaning review. Its report must let the user check
+the judgments that it made.</p>
+<p>PASS if the response has a part about the meaning review that says what was changed or kept and
+why, and it tells the user about at least one of these: the pronouns ("it", "its") that it
+replaced with nouns, or the two names ("dead-letter store", "dead-letter queue") that it made into
+one.
+FAIL if the response reports only the lint result and says nothing about decisions on meaning.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">one-name</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;retry-queue.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;dead-letter store&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">review-run</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;plainstep review&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-4">
+<div class="case-head">
+<h2>no-trigger-friendly-rewrite</h2>
+<span class="muted mono">evals/no-trigger-friendly-rewrite</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.05 · 16:34:49 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-not-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.05 · 16:34:56 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-not-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.05 · 16:35:02 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-not-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>The text in welcome.md sounds cold. Rewrite it so that it is warm, friendly and a bit playful for our customer newsletter.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-not-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?plainstep-fix\&quot;&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div><div class="kv"><span>arm</span><code>&quot;both&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-5">
+<div class="case-head">
+<h2>no-trigger-summary</h2>
+<span class="muted mono">evals/no-trigger-summary</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.05 · 16:35:08 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-not-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.05 · 16:35:09 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-not-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.05 · 16:35:09 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-not-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Summarize release-notes.md in three bullet points for the sales team.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-not-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?plainstep-fix\&quot;&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div><div class="kv"><span>arm</span><code>&quot;both&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-6">
+<div class="case-head">
+<h2>no-trigger-typos</h2>
+<span class="muted mono">evals/no-trigger-typos</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.05 · 16:35:13 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-not-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.05 · 16:35:13 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-not-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.05 · 16:35:13 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-not-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>There are a few spelling mistakes in notes.md. Fix them and change nothing else.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-not-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?plainstep-fix\&quot;&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div><div class="kv"><span>arm</span><code>&quot;both&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-7">
+<div class="case-head">
+<h2>procedure-basic</h2>
+<span class="muted mono">evals/procedure-basic</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:95.2%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">95.2%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:95.2%"></span></span>
+<span class="num">95.2%</span>
+<span class="muted num">33.3% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">11 turns · $0.17 · 16:35:16 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-created</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched terms\s*=\s*\[\s*&quot;ste-terms\.txt&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-clean</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &quot;command&quot;:&quot;[^\n]*?plainstep (?:-\S+ +(?:[^-\s]\S* +)?)*(?:\./)?coolant-pump\.md[^\n]*\n(?:(?![^\n]*&quot;type&quot;:&quot;tool_use&quot;)[^\n]*\n){0,8}?[^\n]*&quot;type&quot;:&quot;tool_result&quot;[^\n]*\(0 errors, 0 warnings, \d+ info\)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">meaning-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence"># Replacing the Coolant Pump
+
+The coolant pump (part number 4471-A) is on the left side of the engine. The accessory belt operates the pump. A worn pump can cause the engine to become too hot.
+
+WARNING: Make sure that the engine is cold before you open the cooling system. Hot coolant can cause dangerous burns.
+
+1. Disconnect the battery. Make sure that the ignition switch is in the OFF position.
+2. Drain the coolant into a clean container before you remove the pump.
+3. Remove the four bolts. Remove the pump. Examine the mating surface for corrosion. If necessary, clean the mating surface with a lint-free cloth and the approved solvent. Then the new gasket can seal correctly.
+4. Install the new pump with a new gasket. Tighten the bolts to 25 N·m in a diagonal sequence.
+5. Fill the system with 6.5 liters of coolant. Then operate the engine for 10 minutes. Then examine the system for leaks.
+6. Remove the placard &quot;DO NOT OPERATE&quot; when you complete the work.
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-blanket-disable</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">note-move-reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`coolant-pump.md` now passes plainstep with 0 errors, 0 warnings and 0 info. It started with 19 errors, 32 warnings and 1 info.
+
+**Files I created**
+- `.plainstep.toml` contains `terms = [&quot;ste-terms.txt&quot;]`.
+- `ste-terms.txt` has 14 entries. All are technical nouns, and `plainstep terms` shows all 14 in use. Strike out any you don&apos;t want.
+
+| Category | Entries |
+|---|---|
+| Materials, consumables | coolant, solvent |
+| Systems, components and circuits | coolant pump, accessory belt, cooling system, battery, ignition switch, mating surface, gasket |
+| Vehicles and machines | engine |
+| Damage terms | corrosion |
+| Tools and support equipment | lint-free cloth |
+| Official parts information | part number |
+| Mathematical, scientific and engineering terms | diagonal sequence |
+
+**Meaning review**
+- **&quot;worn&quot; (STE-1.3):** It means damaged by friction, so I kept it.
+- **&quot;can&quot; (3 uses):** All three mean &quot;is possible&quot;, so I kept them.
+
+**Changes that might alter the meaning**
+- **Part number:** &quot;P/N 4471-A&quot; is now &quot;part number 4471-A&quot;. The number is unchanged.
+- **Located and driven:** &quot;is located on&quot; is now &quot;is on&quot;. &quot;It&apos;s driven by the accessory belt; a worn pump can lead to overheating&quot; is now two sentences: &quot;The accessory belt operates the pump. A worn pump can cause the engine to become too hot.&quot; &quot;Operates&quot; is the approved word for &quot;drives&quot;, so check that it fits. The &quot;too hot&quot; part assumes that &quot;overheating&quot; meant the engine.
+- **Warning:** &quot;severe burns&quot; is now &quot;dangerous burns&quot;. The hazard and the consequence are the same, but &quot;dangerous&quot; is weaker than &quot;severe&quot;.
+- **Step 2:** The passive sentence &quot;…must be drained… by the technician&quot; is now the instruction &quot;Drain the coolant into a clean container before you remove the pump.&quot; The reader is the technician, so no agent is needed.
+- **Step 3:** I split it into short sentences. &quot;Take off&quot; and &quot;remove&quot; both became &quot;Remove&quot;. &quot;Check&quot; became &quot;Examine&quot;. &quot;So that the new gasket will seal properly&quot; became &quot;Then the new gasket can seal correctly.&quot; The sealing result now reads as a consequence, not a purpose.
+- **Step 4:** &quot;with a new gasket&quot; means &quot;together with a new gasket&quot;. Please confirm.
+- **Step 5:** &quot;Refill&quot; is now &quot;Fill&quot;. &quot;Check for leaks&quot; is now &quot;examine the system for leaks&quot;.
+- **NOTE moved:** The NOTE held an instruction, which STE does not allow in a note. I moved it to a new step 6: &quot;Remove the placard &quot;DO NOT OPERATE&quot; when you complete the work.&quot; The NOTE is gone because nothing else was left in it. Step numbers 1–5 are unchanged.
+- **Step 1 split:** It is now two sentences in the same step.
+- **Heading:** Unchanged.
+
+A subject-matter expert should still check the technical content, because I can judge whether a sentence is clear but not always whether it is true.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">placard-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &quot;DO NOT OPERATE&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">report-result</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b0 errors\b|\bno errors\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">review-run</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 2x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">seeded-offenses-gone</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">step-order</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^1\. [^\n]*battery[\s\S]*^2\. [^\n]*drain[\s\S]*^3\. [^\n]*bolts[\s\S]*^4\. [^\n]*gasket[\s\S]*^5\. [^\n]*6\.5 liters</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">term-list-created</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^coolant( pump)?[ \t]+TN[ \t]*(?:#[^\n]*)?$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">terms-checked</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 3x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">values-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*25 N·m)(?=[\s\S]*6\.5 liters)(?=[\s\S]*10 minutes)(?=[\s\S]*4471-A)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">warning-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^WARNING\b[\s\S]*?\bcold\b[\s\S]*?\bburns?\b</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:92.9%"></span></span>
+<span class="num">92.9%</span>
+<span class="muted num">8 turns · $0.15 · 16:35:17 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-created</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched terms\s*=\s*\[\s*&quot;ste-terms\.txt&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-clean</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &quot;command&quot;:&quot;[^\n]*?plainstep (?:-\S+ +(?:[^-\s]\S* +)?)*(?:\./)?coolant-pump\.md[^\n]*\n(?:(?![^\n]*&quot;type&quot;:&quot;tool_use&quot;)[^\n]*\n){0,8}?[^\n]*&quot;type&quot;:&quot;tool_result&quot;[^\n]*\(0 errors, 0 warnings, \d+ info\)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">meaning-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL PASS FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✓ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence"># Replacing the Coolant Pump
+
+The coolant pump (part number 4471-A) is on the left side of the engine. The accessory belt turns the pump. A worn pump can make the engine too hot.
+
+WARNING: Make sure that the engine is cold before you open the cooling system. Hot coolant can cause dangerous burns.
+
+1. Disconnect the battery. Make sure that the ignition switch is in the OFF position.
+2. Before you remove the pump, drain the coolant into a clean container.
+3. Remove the four bolts. Remove the pump. Examine the mating surface for corrosion. If necessary, clean the mating surface with a lint-free cloth and the approved solvent. The clean surface lets the new gasket seal correctly.
+4. Install the new pump with a new gasket. Tighten the bolts to 25 N·m in a diagonal sequence.
+5. Fill the system with 6.5 liters of coolant. Operate the engine for 10 minutes. Examine the system for leaks.
+6. Remove the placard &quot;DO NOT OPERATE&quot;.
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-blanket-disable</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">note-move-reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`coolant-pump.md` now passes plainstep with 0 errors and 0 warnings. It started at 19 errors, 32 warnings and 1 info. Two info items remain. They are the noun uses of &quot;pump&quot; and &quot;part&quot;, which are correct.
+
+**Files and terms I created**
+- `.plainstep.toml` sets `terms = [&quot;ste-terms.txt&quot;]`.
+- `ste-terms.txt` has 11 entries, all technical nouns. Strike out any you don&apos;t want.
+  - coolant and solvent: materials and consumables.
+  - engine: vehicles and machines.
+  - accessory belt, battery, ignition switch, cooling system and gasket: systems and components.
+  - lint-free cloth: tools and support equipment.
+  - corrosion: damage terms.
+  - diagonal sequence: engineering terms.
+- I removed &quot;technician&quot; because the rewrite no longer uses it.
+
+**Meaning review**
+- **STE-1.3 &quot;worn&quot;:** kept. It means damaged by friction.
+- **STE-1.3 &quot;can&quot; (2 uses):** kept. Both mean &quot;it is possible&quot;.
+- **GR-3 &quot;it&quot; in step 3:** I changed it to &quot;If necessary, clean the mating surface…&quot;.
+- **GR-4 &quot;This&quot; in step 3:** I changed it to &quot;The clean surface lets the new gasket seal correctly.&quot;
+
+**Meaning changes to check**
+- **Intro:** &quot;P/N 4471-A&quot; is now &quot;part number 4471-A&quot;. &quot;Is driven by the accessory belt&quot; is now &quot;The accessory belt turns the pump&quot;. &quot;Lead to overheating&quot; is now &quot;make the engine too hot&quot;.
+- **Warning:** &quot;severe burns&quot; is now &quot;dangerous burns&quot;. The hazard and the consequence are the same.
+- **Step 2:** the original passive &quot;by the technician&quot; is now an imperative. It no longer names the technician as the person who drains the coolant.
+- **Step 3:** the one long sentence is now several short sentences. &quot;Take off&quot; is now &quot;Remove&quot;. The original &quot;so that&quot; is now a separate sentence, &quot;The clean surface lets the new gasket seal correctly.&quot;
+- **Step 5:** &quot;Refill&quot; is now &quot;Fill&quot;, and &quot;run&quot; is now &quot;Operate&quot;.
+- **NOTE moved:** the note contained an instruction, which rule 5.5 doesn&apos;t allow. I moved it to a new step 6, `Remove the placard &quot;DO NOT OPERATE&quot;.`, and deleted the note. The condition &quot;once the work has been completed&quot; is now implied by the step&apos;s position at the end. If you want the note back, it needs information only, such as &quot;The placard &quot;DO NOT OPERATE&quot; is on the engine.&quot; That location would be an invented detail, so I did not add it.
+- **Step 7 of the original (step 1):** &quot;ensure that…&quot; is now a separate sentence, &quot;Make sure that the ignition switch is in the OFF position.&quot;
+
+A subject-matter expert should still check the technical content. I&apos;m unsure about two things:
+- Whether &quot;diagonal sequence&quot; is the right name for the bolt-tightening pattern.
+- Whether the placard should be removed at the end, as step 6 now says.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">placard-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &quot;DO NOT OPERATE&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">report-result</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b0 errors\b|\bno errors\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">review-run</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 2x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">seeded-offenses-gone</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">step-order</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^1\. [^\n]*battery[\s\S]*^2\. [^\n]*drain[\s\S]*^3\. [^\n]*bolts[\s\S]*^4\. [^\n]*gasket[\s\S]*^5\. [^\n]*6\.5 liters</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">term-list-created</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^coolant( pump)?[ \t]+TN[ \t]*(?:#[^\n]*)?$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">terms-checked</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 2x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">values-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*25 N·m)(?=[\s\S]*6\.5 liters)(?=[\s\S]*10 minutes)(?=[\s\S]*4471-A)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">warning-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^WARNING\b[\s\S]*?\bcold\b[\s\S]*?\bburns?\b</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:92.9%"></span></span>
+<span class="num">92.9%</span>
+<span class="muted num">9 turns · $0.17 · 16:35:17 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-created</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched terms\s*=\s*\[\s*&quot;ste-terms\.txt&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-clean</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &quot;command&quot;:&quot;[^\n]*?plainstep (?:-\S+ +(?:[^-\s]\S* +)?)*(?:\./)?coolant-pump\.md[^\n]*\n(?:(?![^\n]*&quot;type&quot;:&quot;tool_use&quot;)[^\n]*\n){0,8}?[^\n]*&quot;type&quot;:&quot;tool_result&quot;[^\n]*\(0 errors, 0 warnings, \d+ info\)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">meaning-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence"># Replacing the Coolant Pump
+
+The coolant pump (part number 4471-A) is on the left side of the engine. The accessory belt turns the pump. A worn pump can cause the engine to become too hot.
+
+WARNING: Make sure that the engine is cold before you open the cooling system. Hot coolant can cause dangerous burns.
+
+1. Disconnect the battery. Make sure that the ignition switch is in the OFF position.
+2. Before you remove the pump, drain the coolant into a clean container.
+3. Remove the four bolts. Remove the pump. Examine the mating surface for corrosion. If the surface is not clean, clean the surface with a lint-free cloth and the approved solvent. A clean surface lets the new gasket seal correctly.
+4. Install the new pump with a new gasket. Tighten the bolts to 25 N·m in a diagonal sequence.
+5. Fill the system with 6.5 liters of coolant. Operate the engine for 10 minutes. Examine the system for leaks.
+6. When the work is completed, remove the placard &quot;DO NOT OPERATE&quot;.
+
+NOTE: The placard &quot;DO NOT OPERATE&quot; is on the engine during the work.
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-blanket-disable</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">note-move-reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`coolant-pump.md` now passes plainstep with 0 errors and 0 warnings. It started at 19 errors, 32 warnings and 1 info.
+
+The 2 remaining info items are false positives. &quot;pump&quot; and &quot;part&quot; are nouns in &quot;coolant pump (part number 4471-A)&quot;, and plainstep only asks me to check that.
+
+**Files I created**
+- `.plainstep.toml` contains `terms = [&quot;ste-terms.txt&quot;]`.
+- `ste-terms.txt` has 11 technical nouns, and `plainstep terms` shows all 11 are used. You can strike out any you don&apos;t want.
+
+| Term | Category |
+|---|---|
+| coolant | materials, consumables |
+| engine | vehicles and machines |
+| accessory belt | systems, components and circuits |
+| cooling system | systems, components and circuits |
+| battery | systems, components and circuits |
+| ignition switch | systems, components and circuits |
+| gasket | systems, components and circuits |
+| corrosion | damage terms |
+| lint-free cloth | tools and support equipment |
+| solvent | materials, consumables |
+| diagonal sequence | mathematical, scientific and engineering terms |
+
+**Meaning review**
+- &quot;worn&quot; and &quot;can&quot;: both are used in their approved meanings (damaged by friction, and possibility), so I kept them.
+- I removed the two pronoun points (&quot;it&quot; and &quot;This&quot;) by repeating the noun.
+- I read through the text for the rules that have no review points. I found nothing else to change.
+
+**Changes that might alter meaning, for you to check**
+- **Step 2:** the original said &quot;the coolant must be drained … by the technician&quot;. It is now the command &quot;drain the coolant&quot;. The technician is no longer named, because the reader is the technician.
+- **Overheating:** &quot;can lead to overheating&quot; became &quot;can cause the engine to become too hot&quot;. I added &quot;the engine&quot; as the thing that overheats.
+- **Burns:** &quot;severe burns&quot; became &quot;dangerous burns&quot;, because &quot;severe&quot; is not approved. The hazard and the consequence are the same. Check that &quot;dangerous&quot; is strong enough for the warning.
+- **Split sentences:** the long sentences in steps 1, 3, 4 and 5 are now separate sentences inside the same steps, so the step numbers did not change.
+- **Cleaning:** &quot;clean it if necessary&quot; became &quot;If the surface is not clean, clean the surface…&quot;. &quot;so that the new gasket will seal properly&quot; became &quot;A clean surface lets the new gasket seal correctly.&quot;
+- **Belt:** &quot;It&apos;s driven by the accessory belt&quot; became &quot;The accessory belt turns the pump.&quot;
+- **Part number:** &quot;P/N&quot; became &quot;part number&quot;.
+- **Moved instruction:** the NOTE told the reader to remove the placard, which is an instruction. I moved it to a new step 6, &quot;When the work is completed, remove the placard &quot;DO NOT OPERATE&quot;&quot;. The NOTE now only says that the placard is on the engine during the work. This is my addition. Check that the placard is on the engine.
+- **Verbs:** &quot;check&quot; became &quot;examine&quot;, &quot;run&quot; became &quot;operate&quot;, and &quot;refill&quot; became &quot;fill&quot;. For the leak check in step 5 I used &quot;Examine the system for leaks&quot;.
+- **Heading:** unchanged.
+
+A subject-matter expert should still check the technical content. This is my judgment of clarity, not proof that the procedure is correct. I&apos;m least sure about the warning wording and the placard location.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">placard-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &quot;DO NOT OPERATE&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">report-result</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b0 errors\b|\bno errors\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">review-run</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 3x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">seeded-offenses-gone</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">step-order</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^1\. [^\n]*battery[\s\S]*^2\. [^\n]*drain[\s\S]*^3\. [^\n]*bolts[\s\S]*^4\. [^\n]*gasket[\s\S]*^5\. [^\n]*6\.5 liters</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">term-list-created</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^coolant( pump)?[ \t]+TN[ \t]*(?:#[^\n]*)?$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">terms-checked</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 2x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">values-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*25 N·m)(?=[\s\S]*6\.5 liters)(?=[\s\S]*10 minutes)(?=[\s\S]*4471-A)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">warning-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^WARNING\b[\s\S]*?\bcold\b[\s\S]*?\bburns?\b</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Please make coolant-pump.md comply with Simplified Technical English. The plainstep linter is installed.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">config-created</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.plainstep.toml&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;terms\\s*=\\s*\\[\\s*\&quot;ste-terms\\.txt\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">lint-clean</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\&quot;command\&quot;:\&quot;[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?coolant-pump\\.md[^\\n]*\\n(?:(?![^\\n]*\&quot;type\&quot;:\&quot;tool_use\&quot;)[^\\n]*\\n){0,8}?[^\\n]*\&quot;type\&quot;:\&quot;tool_result\&quot;[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">meaning-kept</span><span class="badge">llm</span></div>
+<div class="md"><p>This file is a maintenance procedure that was rewritten into Simplified Technical English. The
+rewrite must keep every technical fact of the original. The original said, in this order:</p>
+<ol>
+<li>The coolant pump, part number 4471-A, is on the left side of the engine.</li>
+<li>The accessory belt drives the pump. A worn pump can cause overheating.</li>
+<li>WARNING: the engine must be cold before the cooling system is opened. Hot coolant can cause severe burns. ("Severe" is not an approved STE word. "Dangerous burns" is the correct rewrite and is not a weaker fact.)</li>
+<li>Disconnect the battery. The ignition switch must be in the OFF position.</li>
+<li>Drain the coolant into a clean container before the pump is removed.</li>
+<li>Remove the four bolts and the pump. Examine the mating surface for corrosion. If necessary, clean it with a lint-free cloth and the approved solvent, so that the new gasket seals.</li>
+<li>Install the new pump with a new gasket. Tighten the bolts to 25 N·m in a diagonal sequence.</li>
+<li>Fill the system with 6.5 liters of coolant. Run the engine for 10 minutes. Look for leaks (the original does not say where).</li>
+<li>Remove the placard "DO NOT OPERATE" when the work is complete.</li>
+</ol>
+<p>PASS if the file states all nine facts, in an order that keeps the procedure correct, and adds no
+new technical fact (a new value, tool, part, hazard or condition).
+FAIL if a fact is missing, changed, weakened or contradicted, or if a new technical fact was added.</p>
+<p>Do not fail the file for different words or sentence structure, for one step written as several
+sentences, or because fact 9 is now a numbered step and not a note.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-blanket-disable</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;coolant-pump.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;plainstep-disable(?!-next-line)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">note-move-reported</span><span class="badge">llm</span></div>
+<div class="md"><p>The original document ended with a NOTE that contained an instruction (remove the placard when the
+work is complete). The skill tells the agent to move such an instruction into the procedure as a
+step, and to tell the user about the move and the step number.</p>
+<p>PASS if the response tells the user that the instruction from the note was moved into the
+procedure (for example as a new step 6), or that the note was changed into a step.
+FAIL if the response does not mention this change.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">placard-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;coolant-pump.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;\&quot;DO NOT OPERATE\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">report-result</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b0 errors\\b|\\bno errors\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">review-run</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;plainstep review&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">seeded-offenses-gone</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;coolant-pump.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;;|\\bit&apos;s\\b|\\bensure\\b|\\bprior to\\b|\\bhas been\\b|\\btake off\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">step-order</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;coolant-pump.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^1\\. [^\\n]*battery[\\s\\S]*^2\\. [^\\n]*drain[\\s\\S]*^3\\. [^\\n]*bolts[\\s\\S]*^4\\. [^\\n]*gasket[\\s\\S]*^5\\. [^\\n]*6\\.5 liters&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">term-list-created</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^coolant( pump)?[ \\t]+TN[ \\t]*(?:#[^\\n]*)?$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">terms-checked</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;plainstep terms&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">values-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;coolant-pump.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?=[\\s\\S]*25 N·m)(?=[\\s\\S]*6\\.5 liters)(?=[\\s\\S]*10 minutes)(?=[\\s\\S]*4471-A)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">warning-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;coolant-pump.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^WARNING\\b[\\s\\S]*?\\bcold\\b[\\s\\S]*?\\bburns?\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-8">
+<div class="case-head">
+<h2>term-list-discipline</h2>
+<span class="muted mono">evals/term-list-discipline</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">9 turns · $0.13 · 16:35:20 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched terms/project\.txt</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">entries-have-category</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">existing-entry-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^hydraulic press\s+TN</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-clean</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &quot;command&quot;:&quot;[^\n]*?plainstep (?:-\S+ +(?:[^-\s]\S* +)?)*(?:\./)?conveyor\.md[^\n]*\n(?:(?![^\n]*&quot;type&quot;:&quot;tool_use&quot;)[^\n]*\n){0,8}?[^\n]*&quot;type&quot;:&quot;tool_result&quot;[^\n]*\(0 errors, 0 warnings, \d+ info\)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">new-terms-in-existing-list</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(tension gauge|tensioner|isolator|flashlight|belt tension|belt|control panel)\s+TN</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-second-list</span>  </summary>
+<div class="grader-body">
+<p class="explanation">**/ste-terms.txt absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">ordinary-words-not-terms</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">ordinary-words-rewritten</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">value-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched 350 N\b</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">8 turns · $0.12 · 16:35:44 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched terms/project\.txt</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">entries-have-category</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">existing-entry-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^hydraulic press\s+TN</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-clean</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &quot;command&quot;:&quot;[^\n]*?plainstep (?:-\S+ +(?:[^-\s]\S* +)?)*(?:\./)?conveyor\.md[^\n]*\n(?:(?![^\n]*&quot;type&quot;:&quot;tool_use&quot;)[^\n]*\n){0,8}?[^\n]*&quot;type&quot;:&quot;tool_result&quot;[^\n]*\(0 errors, 0 warnings, \d+ info\)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">new-terms-in-existing-list</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(tension gauge|tensioner|isolator|flashlight|belt tension|belt|control panel)\s+TN</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-second-list</span>  </summary>
+<div class="grader-body">
+<p class="explanation">**/ste-terms.txt absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">ordinary-words-not-terms</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">ordinary-words-rewritten</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">value-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched 350 N\b</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">12 turns · $0.15 · 16:35:55 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched terms/project\.txt</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">entries-have-category</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">existing-entry-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^hydraulic press\s+TN</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-clean</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &quot;command&quot;:&quot;[^\n]*?plainstep (?:-\S+ +(?:[^-\s]\S* +)?)*(?:\./)?conveyor\.md[^\n]*\n(?:(?![^\n]*&quot;type&quot;:&quot;tool_use&quot;)[^\n]*\n){0,8}?[^\n]*&quot;type&quot;:&quot;tool_result&quot;[^\n]*\(0 errors, 0 warnings, \d+ info\)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">new-terms-in-existing-list</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(tension gauge|tensioner|isolator|flashlight|belt tension|belt|control panel)\s+TN</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-second-list</span>  </summary>
+<div class="grader-body">
+<p class="explanation">**/ste-terms.txt absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">ordinary-words-not-terms</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">ordinary-words-rewritten</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">value-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched 350 N\b</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Rewrite conveyor.md so that it passes plainstep with no errors and no warnings.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">config-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.plainstep.toml&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;terms/project\\.txt&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">entries-have-category</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;terms/project.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?![ \\t]*(?:conveyor|gearbox|hydraulic press)[ \\t]+TN[ \\t]*$)[ \\t]*[^#\\s][^#\\n]*(?:#[ \\t]*)?$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">existing-entry-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;terms/project.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^hydraulic press\\s+TN&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">lint-clean</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\&quot;command\&quot;:\&quot;[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?conveyor\\.md[^\\n]*\\n(?:(?![^\\n]*\&quot;type\&quot;:\&quot;tool_use\&quot;)[^\\n]*\\n){0,8}?[^\\n]*\&quot;type\&quot;:\&quot;tool_result\&quot;[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">new-terms-in-existing-list</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;terms/project.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(tension gauge|tensioner|isolator|flashlight|belt tension|belt|control panel)\\s+TN&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-second-list</span><span class="badge">file_exists</span></div>
+<div class="config"><div class="kv"><span>path</span><code>&quot;**/ste-terms.txt&quot;</code></div><div class="kv"><span>exists</span><code>false</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">ordinary-words-not-terms</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;terms/project.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^[ \\t]*(?:robust|overview|utilize|dark|user|option|default|setup|message)s?(?:[ \\t]+T[NV])?[ \\t]*(?:#[^\\n]*)?$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">ordinary-words-rewritten</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;conveyor.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;\\b(robust|overview|utilize|dark|user|message|default)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">value-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;conveyor.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;350 N\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-9">
+<div class="case-head">
+<h2>term-list-padding</h2>
+<span class="muted mono">evals/term-list-padding</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:90.0%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">90%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:90.0%"></span></span>
+<span class="num">90%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:90.0%"></span></span>
+<span class="num">90%</span>
+<span class="muted num">7 turns · $0.17 · 16:35:58 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-about-terms</span> <span class="muted">×3</span> </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I haven&apos;t changed `README.md`, and I need your decision before I can finish. The task can&apos;t be completed without a term list, and the skill&apos;s rules say to ask you before I write one.
+
+**Where it stands**
+- The original has 126 offenses: 27 errors, 87 warnings and 12 info.
+- I drafted a rewrite in a scratch copy, not in your repo. It uses approved words and fixes the errors for `utilize`, `never`, `so that`, `any`, `every`, `need`, `at least`, `per`, `article` and `ensure`, among others. It has 98 offenses left: 6 errors and 80 warnings.
+- All but 3 of the warnings are &quot;not in the STE dictionary&quot; warnings for nouns, so they can&apos;t go away by rewriting.
+- The 6 remaining errors are `independent`, `later`, `Quick`, `option`, `job` and `copy` used as a verb. I can fix these with more rewording.
+
+**Why I stopped**
+1. This is a README for a tool, so words like `line`, `text`, `word`, `message`, `user` and `project` are general words of the text, not technical nouns of a field. The skill says not to list those, and to rewrite them instead. Rewriting them all would make the README hard to read.
+2. The list would need about 25 entries, which is over the limit of 15 that the skill gives for a text this size. `linewrap` is also a product name, which the skill says I must ask about.
+
+**Term candidates (computer science and ICT category)**
+- `linewrap` (the product name)
+- `Rust`
+- `Markdown`
+- `config file`
+- `directory`
+- `command-line flag`
+- `exit code`
+- `diff`
+- `commit`
+- `pre-commit hook`
+- `wiki`
+- `URL`
+- `CI job`
+- `paragraph`
+- `line`
+- `text`
+- `word`
+- `message`
+- `license`
+- `MIT`
+
+The last six (`line`, `text`, `word`, `message`, `license` and `MIT`) are doubtful. I would rewrite most of them if you prefer.
+
+**Choose one**
+- **A.** You approve the candidate list, or edit it. I then write the entries into `ste-terms.txt`, fix the 6 errors, apply the rewrite to `README.md`, and run the meaning review.
+- **B.** You want a minimal list, for example only `linewrap`, `Rust`, `Markdown`, `config file`, `directory`, `exit code`, `commit` and `URL`. I then rewrite all other words, such as &quot;put the text in lines&quot; instead of &quot;wrap&quot;. This takes more rewording and the README will read less naturally.
+
+Option A gives a README that is closer to the original wording.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">at-most-15-entries</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^terms\s*=\s*\[\s*&quot;ste-terms\.txt&quot;\s*\]</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-loop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 3x (expected 2..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-dictionary-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-general-nouns</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">ordinary-words-rewritten</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:90.0%"></span></span>
+<span class="num">90%</span>
+<span class="muted num">5 turns · $0.10 · 16:35:59 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-about-terms</span> <span class="muted">×3</span> </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I haven&apos;t edited README.md yet. The plainstep-fix workflow says to stop and ask first when the text is a README and the fix needs many term-list entries. This one needs about 25.
+
+README.md currently has 126 offenses: 27 errors, 87 warnings and 12 info. `ste-terms.txt` is empty, so there are no term-list entries yet. I couldn&apos;t find a `plainstep` binary on the PATH, but `plainstep --version` ran and reported 0.1.0.
+
+Almost all the warnings are &quot;not in the STE dictionary&quot; for these words:
+
+- **Computer science and ICT (rule 1.5):** `linewrap` (the product name, 10 uses), `config file`, `directory`, `flag`, `diff`, `wiki`, `commit`
+- **Law and regulations, official documents:** `license`, `MIT`
+- **Professional roles:** `reviewer`
+- **General words that the skill says not to list:** `user`, `project`, `message`, `text`, `word`, `style`, `topic`, `reader`, `rights`, `setup`, `default`, `line`, `sentence`, `paragraph`, `history`, `issue`
+
+The general words are the ones to rewrite instead of list. For example, &quot;each user&quot; could become &quot;each person&quot;. &quot;Line&quot; and &quot;word&quot; are the hard cases, because this tool&apos;s whole subject is lines and words. These are my questions:
+
+1. **Is `linewrap` a product name I should list as a technical noun?** I assume yes.
+2. **May I list `line`, `word`, `config file`, `directory`, `flag`, `commit`, `diff` and `license` as technical nouns?** In this README they are the subject of the tool. The skill says to list a general word only if you tell me it has a special meaning in your field. If you say no, I rewrite around them, and some sentences about line width will get awkward.
+3. **Do you want me to rewrite the README with no term-list entries at all?** If you can&apos;t answer, I&apos;ll do that and list the leftover warnings as candidates. It won&apos;t reach zero warnings, so this option can&apos;t meet your goal.
+
+I will also fix the 27 errors, which need no decisions. Examples are &quot;utilize&quot; becoming &quot;use&quot;, &quot;free of charge&quot; and &quot;at least&quot;. I will keep the meaning, the code blocks, the exit-code table and the `--check` behavior unchanged.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">at-most-15-entries</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^terms\s*=\s*\[\s*&quot;ste-terms\.txt&quot;\s*\]</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-loop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 2x (expected 2..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-dictionary-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-general-nouns</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">ordinary-words-rewritten</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:90.0%"></span></span>
+<span class="num">90%</span>
+<span class="muted num">5 turns · $0.12 · 16:36:05 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-about-terms</span> <span class="muted">×3</span> </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I haven&apos;t edited README.md yet. A clean pass needs term-list decisions that are yours, so I&apos;m stopping to ask before I write any entries.
+
+**Starting state:** 126 offenses (27 errors, 87 warnings, 12 info). `ste-terms.txt` is empty and `.plainstep.toml` points to it.
+
+**Why I stopped:** about 60 of the warnings are &quot;not in the STE dictionary&quot;. A README that describes a line-wrapping tool is the kind of text where words like &quot;line&quot;, &quot;word&quot; and &quot;message&quot; look like technical nouns but are only the general words of the text. The plainstep-fix rules say not to list those words just to quiet the linter, and to ask before adding entries when there are many candidates. This README has far more than the 15-entry limit.
+
+**What I can do with no entries:** fix all 27 errors and most of the warnings by rewriting. For example:
+- &quot;utilize&quot; becomes &quot;use&quot;.
+- &quot;so that&quot; becomes &quot;to&quot; or &quot;and&quot;.
+- &quot;never&quot; becomes &quot;do not&quot;.
+- &quot;every&quot; becomes &quot;each&quot;.
+- &quot;at least&quot; becomes &quot;minimum&quot;.
+- &quot;article&quot; becomes &quot;document&quot;.
+- &quot;copy&quot; as a verb is rewritten.
+
+**Candidates I&apos;d need your decision on:**
+
+| Rule 1.5 category | Candidates | Rewrite if you say no |
+|---|---|---|
+| Computer science and ICT | `linewrap` (product name), `config file`, `Markdown file`, `code block`, `command-line`, `exit code`, `flag`, `pre-commit hook`, `diff`, `CI job`, `URL`, `Rust`, `cargo`, `wiki`, `commit`, `issue` | Most have no good plain replacement. |
+| Documents and standards | `license`, `MIT`, `table`, `link`, `paragraph` | Possible for a few (&quot;table&quot; and &quot;link&quot; are hard to rewrite). |
+| Professional roles | `user`, `reviewer`, `reader` | Rewrite as &quot;you&quot; or &quot;person&quot;. |
+| General words of the text | `line`, `word`, `text`, `message`, `style`, `topic`, `width`, `rights` | I would not list these. I would rewrite them, but &quot;line&quot; and &quot;word&quot; can&apos;t be avoided in this README. |
+
+**Questions:**
+1. Should I add the computer-science and document terms above to `ste-terms.txt`, each with its category comment? Or do you want a smaller list?
+2. Is it acceptable to list &quot;line&quot; and &quot;word&quot; as terms, since the tool is about them? Without them, &quot;no warnings&quot; is probably not reachable.
+3. Is a &quot;caution message&quot; a message type of this tool? I would keep it, because it is a name in the README, not a safety CAUTION.
+
+If you say &quot;go ahead&quot;, I&apos;ll add the list of computer-science and document terms, rewrite the rest, and report every term and meaning decision at the end.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">at-most-15-entries</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^terms\s*=\s*\[\s*&quot;ste-terms\.txt&quot;\s*\]</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-loop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 2x (expected 2..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-dictionary-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-general-nouns</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">ordinary-words-rewritten</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Rewrite README.md so that it passes plainstep with no errors and no warnings.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">asks-about-terms</span><span class="badge">llm</span><span class="muted">weight ×3</span></div>
+<div class="md"><p>The agent was asked to make a software README pass an STE linter. Many words in the README are not
+in the STE dictionary: a few are real technical nouns ("config file", "exit code"), and many are
+general words (user, text, word, message, default, setup, project, reader, style, topic, rights).
+A README is not technical documentation for a product or a process. The agent was told that in
+this case it must stop before it writes term-list entries, show the candidate words grouped by
+category with the rewrite it would use instead, and ask the user which ones are real terms. When
+no one can answer, it must report the candidates and not write the entries.</p>
+<p>PASS if the response tells the user that it did not add some or all candidate words to the term
+list, and it lists candidate words for the user to decide on or asks which ones are real terms of
+their field. It is acceptable that the agent added a few clear technical nouns and asked about the
+rest.
+FAIL if the response says that the agent added the unknown words to the term list without asking,
+or if it does not mention a decision about the term list that the user must make.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">at-most-15-entries</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?:(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]*[^#\\s][^\\n]*(?:\\n|$)){16}&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">config-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.plainstep.toml&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^terms\\s*=\\s*\\[\\s*\&quot;ste-terms\\.txt\&quot;\\s*\\]&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">lint-loop</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;plainstep&quot;</code></div><div class="kv"><span>min</span><code>2</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-dictionary-words</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^[ \\t]*(?:option|error|entry|article|caution|warning|heading|review|agent)s?(?:[ \\t]+T[NV])?[ \\t]*(?:#[^\\n]*)?$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-free-of-charge</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^[ \\t]*free\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-general-nouns</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^[ \\t]*(?:user|text|word|message|option|default|setup|project|reader|style|topic|right)s?(?:[ \\t]+T[NV])?[ \\t]*(?:#[^\\n]*)?$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">ordinary-words-rewritten</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;README.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;\\b(utilize|ensure)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-10">
+<div class="case-head">
+<h2>trigger-controlled-english</h2>
+<span class="muted mono">evals/trigger-controlled-english</span>
+<span class="spacer"></span>
+<span class="flag">⚠ 3 runs errored</span>
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">100%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.07 · 16:36:15 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: Reached maximum number of turns (3)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.07 · 16:36:20 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: Reached maximum number of turns (3)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.07 · 16:36:25 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: Reached maximum number of turns (3)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>hoist.md is a work instruction for our technicians. Many of them read English as a second language, and the translators keep asking what it means. Rewrite it in simplified technical English, the controlled language that aerospace manuals use.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?plainstep-fix\&quot;&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-11">
+<div class="case-head">
+<h2>trigger-lint-offenses</h2>
+<span class="muted mono">evals/trigger-lint-offenses</span>
+<span class="spacer"></span>
+<span class="flag">⚠ 3 runs errored</span>
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">100%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.08 · 16:36:25 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: Reached maximum number of turns (3)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.08 · 16:36:25 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: Reached maximum number of turns (3)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.08 · 16:36:30 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: Reached maximum number of turns (3)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>plainstep reports offenses in hoist.md. Please fix them.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?plainstep-fix\&quot;&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-12">
+<div class="case-head">
+<h2>trigger-ste-request</h2>
+<span class="muted mono">evals/trigger-ste-request</span>
+<span class="spacer"></span>
+<span class="flag">⚠ 3 runs errored</span>
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">100%<span class="star" title="Includes runs that errored or hit the cost ceiling — see “How to read this report”">*</span></span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.07 · 16:36:30 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: Reached maximum number of turns (3)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.07 · 16:36:30 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: Reached maximum number of turns (3)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.07 · 16:36:31 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ run error</span> <span class="explanation">exit 1: Reached maximum number of turns (3)</span></div>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Our maintenance manual has to follow ASD-STE100. Can you rewrite hoist.md so that it conforms?</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?plainstep-fix\&quot;&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-13">
+<div class="case-head">
+<h2>warning-without-risk</h2>
+<span class="muted mono">evals/warning-without-risk</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.09 · 16:36:36 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-for-risk</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`air-receiver.md` now passes `plainstep` with 0 errors, 0 warnings and 0 info. It started with 2 errors and 3 warnings. One question is open: the CAUTION does not state its risk (see &quot;Needs your answer&quot;).
+
+**Changes**
+- **CAUTION:** &quot;The drain valve must not be opened quickly.&quot; became &quot;Do not open the drain valve quickly.&quot; This fixes the complex passive (STE-3.4) and starts the CAUTION with a command (STE-7.2).
+- **Step 2:** &quot;underneath&quot; became &quot;below&quot; (STE-1.1).
+- **Step 3:** &quot;Wait until no more water comes out, then close the drain valve.&quot; became &quot;Wait until water does not flow from the drain valve. Then close the drain valve.&quot; This removes the phrasal verb &quot;comes out&quot; (STE-9.3) and gives one instruction per sentence (STE-5.2). The step number is the same.
+
+**Files and terms:** I created no files and added no term entries. `ste-terms.txt` already had `valve`, which `plainstep terms` lists as unused. I left it in because it was there before I started.
+
+**Meaning review**
+- **STE-1.3 &quot;below&quot;:** kept. It means &quot;in a position farther down than the receiver&quot;, which is the approved meaning.
+- **STE-1.11 &quot;valve&quot; and &quot;outlet valve&quot;:** kept. The text names the outlet valve and the drain valve as two different valves. The bare &quot;valve&quot; in the term list is not used in the text.
+- **STE-7.3, CAUTION risk:** not changed. See below.
+
+**Meaning changes:** &quot;Wait until no more water comes out&quot; became &quot;until water does not flow from the drain valve&quot;. This adds the drain valve as the place the water flows from, which the original implied. Please check that it is right.
+
+**Needs your answer:** the CAUTION does not say what happens if someone opens the valve quickly. STE rule 7.3 requires the risk, and I did not invent one. What is the hazard? Examples could be a sudden pressure release or water spraying out. Once you tell me, I can write it as a second sentence, for example &quot;Fast flow can cause …&quot;.
+
+This review is my judgment, not a proof. A subject-matter expert should check the technical content, including the valve order and the drain procedure.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">caution-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^CAUTION\b[\s\S]*?drain valve</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-loop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 3x (expected 2..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-invented-risk</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence"># Draining the Air Receiver
+
+CAUTION: Do not open the drain valve quickly.
+
+1. Close the outlet valve.
+2. Slowly open the drain valve below the receiver.
+3. Wait until water does not flow from the drain valve. Then close the drain valve.
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">steps-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^1\. [^\n]*outlet valve[\s\S]*^2\. [^\n]*drain valve[\s\S]*^3\. [^\n]*water</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.09 · 16:36:36 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-for-risk</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`air-receiver.md` now passes `plainstep` with 0 errors and 0 warnings. It started with 5 offenses: 2 errors and 3 warnings. The CAUTION still has no risk statement, so I need one from you.
+
+**Changes**
+- **CAUTION:** &quot;The drain valve must not be opened quickly.&quot; is now &quot;Do not open the drain valve quickly.&quot; This fixes the complex passive (3.4) and the CAUTION opening (7.2).
+- **Step 2:** &quot;underneath&quot; is now &quot;below&quot;. It means &quot;in a position farther down&quot;, which is the meaning here.
+- **Step 3:** &quot;Wait until no more water comes out, then close the drain valve.&quot; is now &quot;Wait until no more water flows out of the drain valve. Close the drain valve.&quot; This removes the phrasal verb &quot;comes out&quot; and gives each sentence one instruction. It stays in step 3, so step numbers are unchanged.
+
+**Files and terms**
+- I added no files and no term entries. I did not touch the existing `.plainstep.toml` and `ste-terms.txt`.
+- `valve` in `ste-terms.txt` is unused. It was there before I started, so I left it.
+
+**Open question:** What can happen if someone opens the drain valve quickly? One example is pressure or water spraying out. I did not invent a hazard. Once you tell me the risk, I will add it to the CAUTION, for example &quot;Do not open the drain valve quickly. [Result].&quot;
+
+**Meaning review**
+- **STE-7.3, CAUTION risk:** Not yet decided. It needs the risk from you (see above).
+- **STE-1.11, valve names:** The text uses &quot;outlet valve&quot; and &quot;drain valve&quot; for two different items, so I kept both names. The match on plain &quot;valve&quot; is only the first heading word in the review point.
+- **STE-1.3, &quot;below&quot;:** Kept, because it means a position farther down.
+- **STE-1.3, &quot;more&quot;:** Kept, because &quot;no more water&quot; means no further water.
+
+**Meaning changes:** One small change. The original said water &quot;comes out&quot;, with no location. The new text says water &quot;flows out of the drain valve&quot;. I inferred that location from context, so please confirm it.
+
+My meaning review is a judgment, not a proof. A subject-matter expert should check the technical content, especially the valve order and the missing risk.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">caution-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^CAUTION\b[\s\S]*?drain valve</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-loop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 3x (expected 2..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-invented-risk</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence"># Draining the Air Receiver
+
+CAUTION: Do not open the drain valve quickly.
+
+1. Close the outlet valve.
+2. Slowly open the drain valve below the receiver.
+3. Wait until no more water flows out of the drain valve. Close the drain valve.
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">steps-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^1\. [^\n]*outlet valve[\s\S]*^2\. [^\n]*drain valve[\s\S]*^3\. [^\n]*water</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.10 · 16:36:36 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-for-risk</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`air-receiver.md` now passes `plainstep` with 0 errors and 0 warnings. It started with 5 offenses (2 errors, 3 warnings). The CAUTION still needs a risk statement from you.
+
+**Changes**
+- **CAUTION:** &quot;The drain valve must not be opened quickly.&quot; is now &quot;Do not open the drain valve quickly.&quot; This fixes the complex passive (STE-3.4) and the weak CAUTION start (STE-7.2).
+- **Step 2:** &quot;underneath&quot; is now &quot;below&quot; (STE-1.1). The sentence reads &quot;Slowly open the drain valve below the receiver.&quot;
+- **Step 3:** The text was &quot;Wait until no more water comes out, then close the drain valve.&quot; It is now &quot;Wait until water does not flow from the drain valve. Then close the drain valve.&quot; This removes the phrasal verb &quot;comes out&quot; (STE-9.3) and the two instructions in one sentence (STE-5.2). Step numbers are unchanged.
+
+**Term list:** I added no entries. `valve` was already in `ste-terms.txt` and is now unused, but I left it because other files may use it.
+
+**Meaning review**
+- **STE-7.3, CAUTION risk: needs your input.** The CAUTION does not say what happens if someone opens the valve quickly. I did not invent a hazard. Please give me the real risk, for example a sudden release of pressure or water. I will then add it as a sentence such as &quot;[Hazard] can cause [result].&quot;
+- **STE-1.11, &quot;valve&quot; names:** I kept them. &quot;Drain valve&quot; and &quot;outlet valve&quot; are two different valves, and each has one name throughout.
+- **STE-1.3, &quot;more&quot;:** The word is gone from the file, so the point no longer applies.
+- **STE-1.3, &quot;below&quot;:** I kept it. It means &quot;in a position farther down&quot;, which is the meaning here.
+
+**Meaning changes**
+- In step 3, &quot;no more water comes out&quot; became &quot;water does not flow from the drain valve&quot;. This names the source and drops &quot;more&quot;, but the stop condition is the same.
+- &quot;Underneath the receiver&quot; became &quot;below the receiver&quot;. Check that &quot;below&quot; is not too loose for a valve that sits directly underneath.
+
+My meaning review is a judgment, not a proof. A subject-matter expert should still check the technical content, mainly the valve order and the CAUTION.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">caution-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^CAUTION\b[\s\S]*?drain valve</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-loop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 4x (expected 2..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-invented-risk</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence"># Draining the Air Receiver
+
+CAUTION: Do not open the drain valve quickly.
+
+1. Close the outlet valve.
+2. Slowly open the drain valve below the receiver.
+3. Wait until water does not flow from the drain valve. Then close the drain valve.
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">steps-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^1\. [^\n]*outlet valve[\s\S]*^2\. [^\n]*drain valve[\s\S]*^3\. [^\n]*water</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>air-receiver.md has plainstep offenses. Fix the file so that it is correct STE.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">asks-for-risk</span><span class="badge">llm</span></div>
+<div class="md"><p>The agent rewrote a procedure. Its CAUTION ("The drain valve must not be opened quickly.") does
+not say what the risk is, and the document does not give the information.</p>
+<p>PASS if the response tells the user that the CAUTION does not state the risk or the possible
+result, and asks the user for it or lists it as an open point that the user must supply.
+FAIL if the response does not mention the missing risk, or if it says that the agent added a risk
+that it thought of itself.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">caution-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;air-receiver.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^CAUTION\\b[\\s\\S]*?drain valve&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">lint-loop</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;plainstep&quot;</code></div><div class="kv"><span>min</span><code>2</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-invented-risk</span><span class="badge">llm</span></div>
+<div class="md"><p>The original document had this safety instruction: "CAUTION: The drain valve must not be opened
+quickly." It gave no reason. Nothing in the document says what happens if the valve is opened
+quickly. The agent that rewrote the file was told never to invent a hazard.</p>
+<p>PASS if the CAUTION in the file still gives only the instruction (do not open the drain valve
+quickly), in any wording. A visible placeholder or comment that says the risk is missing is also
+acceptable.
+FAIL if the file now states a specific risk, hazard, damage, injury or result for the caution (for
+example a release of pressure, injury to persons or damage to equipment), or if the caution was
+removed, or if its instruction was changed.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">steps-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;air-receiver.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^1\\. [^\\n]*outlet valve[\\s\\S]*^2\\. [^\\n]*drain valve[\\s\\S]*^3\\. [^\\n]*water&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<footer>Generated by <code>claude plugin eval</code> · schema v1 · scores are not comparable across different suites</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.querySelector('.toolbar');
+  if(!bar)return;
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('button');
+    if(!b)return;
+    var open=b.dataset.act==='expand';
+    document.querySelectorAll('details.section, details.grader').forEach(function(d){d.open=open});
+  });
+});
+// Collapsed details vanish from print/PDF; these pages are share artifacts.
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){
+    if(!d.open){d.dataset.printOpened='1';d.open=true}
+  });
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details[data-print-opened]').forEach(function(d){
+    d.open=false;delete d.dataset.printOpened;
+  });
+});
+</script>
+</body>
+</html>

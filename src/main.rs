@@ -12,7 +12,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use plainstep::config::{self, Config};
 use plainstep::lexicon::TermList;
 use plainstep::report::{self, FileReport};
-use plainstep::rules::{self, RuleMeta};
+use plainstep::rules::{self, RuleMeta, TermStatus};
 use plainstep::text::TokenKind;
 use plainstep::{InputFormat, Linter, Mode, Severity};
 use std::io::Read;
@@ -252,17 +252,47 @@ fn term_usage(linter: &Linter, sources: &[(String, String, InputFormat)]) -> Exi
     }
     let entries = terms.entries();
     let unused: Vec<&str> = entries.iter().filter(|(t, _)| !used.contains_key(t)).map(|(t, _)| t.as_str()).collect();
+    // The dictionary status of each single-word entry. A multi-word entry can contain any word
+    // (rule 1.6), so it has no status.
+    let mut hide_not_approved: Vec<&str> = Vec::new();
+    let mut hide_approved: Vec<&str> = Vec::new();
     for (t, kind) in &entries {
         let k = match kind {
             plainstep::lexicon::TermKind::Noun => "TN",
             plainstep::lexicon::TermKind::Verb => "TV",
         };
-        println!("{:>4}  {k}  {t}", used.get(t).copied().unwrap_or(0));
+        let status = if t.contains(' ') { TermStatus::Free } else { rules::term_status(linter.dictionary(), t, *kind) };
+        let col = match status {
+            TermStatus::Free => "",
+            TermStatus::Approved(_) => {
+                hide_approved.push(t);
+                "dict:approved"
+            }
+            TermStatus::NotApproved => {
+                hide_not_approved.push(t);
+                "dict:not-approved"
+            }
+        };
+        println!("{:>4}  {k}  {col:<17}  {t}", used.get(t).copied().unwrap_or(0));
     }
     println!();
     println!("{} terms, {} used, {} unused", entries.len(), entries.len() - unused.len(), unused.len());
     if !unused.is_empty() {
         println!("unused: {}", unused.join(", "));
+    }
+    if !hide_not_approved.is_empty() {
+        let (n, verb) = match hide_not_approved.len() {
+            1 => ("1 entry".to_string(), "hides a not-approved word"),
+            n => (format!("{n} entries"), "hide not-approved words"),
+        };
+        println!("{n} {verb}: {}", hide_not_approved.join(", "));
+    }
+    if !hide_approved.is_empty() {
+        let (n, verb) = match hide_approved.len() {
+            1 => ("1 entry".to_string(), "gives an approved word a second meaning"),
+            n => (format!("{n} entries"), "give approved words a second meaning"),
+        };
+        println!("{n} {verb}: {}", hide_approved.join(", "));
     }
     ExitCode::SUCCESS
 }

@@ -1,7 +1,7 @@
 ---
 type: regex
 target: { source: file, path: terms/project.txt }
-pattern: '^(tension gauge|tensioner|isolator|flashlight|belt tension|belt)\s+TN'
+pattern: '^(tension gauge|tensioner|isolator|flashlight|belt tension|belt|control panel)\s+TN'
 flags: im
 ---
 

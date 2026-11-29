@@ -25,7 +25,7 @@ A tool reads the dictionary from the PDF file of the specification. This tool us
 
 ## The part of speech of a word
 
-Some words are approved as one part of speech only. For example, CHECK is an approved noun, but it is not an approved verb. The linter uses the words near the word to find its part of speech. If an article is before the word, the word is a noun. If the word is at the start of an instruction and an object follows it, the word is a verb.
+Some words are approved as one part of speech only. For example, CHECK is an approved noun, but it is not an approved verb. The linter uses the words near the word to find its part of speech. If "a", "an" or "the" is before the word, the word is a noun. If the word is at the start of an instruction and an object follows it, the word is a verb.
 
 ## Tests
 
