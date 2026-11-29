@@ -27,6 +27,19 @@ do, or you need a different sentence construction (rule 9.1).
 **STE-1.1, not in the dictionary (warning).** See "Unknown words" in SKILL.md: add a technical
 noun to the term list, or rewrite an ordinary word.
 
+**Unknown-word triage, a worked example.** Four words give warnings: three in a README, one in
+a maintenance manual. Run `plainstep word WORD` on each one, then decide:
+
+| Word | `plainstep word` | Decision |
+|---|---|---|
+| user | not in the dictionary | A general noun with no rule 1.5 category. Rewrite: "the user must start the tool" becomes "start the tool", or "the person who uses the tool". |
+| option | `option (n)  NOT approved` | A dictionary noun: never list it on its own. "Select an option" becomes "Select an alternative". If the text names a real thing of the field, list the whole term: `command-line option	TN	# computer science and ICT`. |
+| free of charge | FREE is approved (adj): "that can move easily" | Not a noun, so never a term. The text uses FREE with a different meaning. No approved words say "without payment". Keep the phrase, report the warning as a remaining offense (the meaning would change), or ask if the fact can go. |
+| torque wrench | `wrench` not in the dictionary | A noun in rule 1.5 category "tools and support equipment". List it: `torque wrench	TN	# tools and support equipment`. |
+
+If you would list more than 15 words, or the text is a README like this one, stop and ask first
+(SKILL.md, "When to stop and ask").
+
 **STE-1.1, "is not approved as a verb … if it is a technical noun here" (warning).** The
 dictionary lists the word only as a not-approved verb (*fuel, switch, pump*). Used as a noun it
 can be a technical noun: add it to the term list. Used as a verb, replace it; the linter
