@@ -289,19 +289,21 @@ broken. The test suite asserts both sides on each run:
 | Coverage | each rule that plainstep can report has six pairs or more; STE-1.1 has 160, for about 160 different words |
 
 **The dictionary examples of the specification.** The ASD-STE100 dictionary gives example
-sentences for its words. They are not in this repository (see [`NOTICE.md`](NOTICE.md)), but
-plainstep is measured on them. If you have the specification, you can repeat the measurement
+sentences for its words. They are in [`data/examples.tsv`](data/examples.tsv) (ASD's text, see
+[`NOTICE.md`](NOTICE.md)), and plainstep is measured on them
 ([`docs/dictionary.md`](docs/dictionary.md)):
 
 | Set | Result |
 |---|---|
-| 3,007 examples in STE, as printed (ALL CAPS) | **0** findings of error level |
-| The same 3,007 examples in sentence case | **0** findings of error level |
-| 1,957 examples that are not STE | 98.9% get a finding. 96.2% get a finding that is not an unknown word. 84.4% get an error. |
-| Examples for single words that are not approved | the word itself is reported in 97.4% (1,772 of 1,819) |
+| 3,007 examples in STE, as printed (ALL CAPS) | 7 get a finding of error level; 3,000 get none |
+| The same 3,007 examples in sentence case | 7 get a finding of error level; 3,000 get none |
+| 1,957 examples that are not STE | 98.9% get a finding. 96.5% get a finding that is not an unknown word. 87.2% get an error. |
+| Examples for single words that are not approved | the word itself is reported in 97.8% (1,779 of 1,819) |
 
-The zero-error results use a term list for the technical nouns that the examples contain, in the
-same way as a real project.
+The results use a term list for the technical nouns that the examples contain, in the same way
+as a real project. The 7 errors are on four words (coating, detail, form, regulation) that the
+examples use as technical nouns. They are not approved in the dictionary, and plainstep reports
+such a word even when it is in the term list. See [`docs/known-issues.md`](docs/known-issues.md).
 
 ## Known limitations
 

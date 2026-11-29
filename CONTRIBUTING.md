@@ -6,8 +6,10 @@ as its false-positive rate.
 ## The one rule that is not about code
 
 **Do not add text from the ASD-STE100 specification.** The specification is copyright ASD. That
-includes its rule text, its example sentences and its notes. Write your own sentences for tests,
-fixtures, examples and documentation. Refer to a rule by its number ("STE-3.6", "rule 3.6"); do
+includes its rule text, its example sentences and its notes. The only ASD text in the repository
+is the extracted data in `data/` (the word list and the dictionary's example sentences); do not
+copy it into other files. Write your own sentences for tests, fixtures, examples and
+documentation. Refer to a rule by its number ("STE-3.6", "rule 3.6"); do
 not quote it. See [`NOTICE.md`](NOTICE.md).
 
 ## Setup
@@ -95,6 +97,7 @@ including how to tune the skill with a before and after comparison. CI does not 
 Maintainers:
 
 1. Run `scripts/spec-overlap.py` (it needs your copy of the specification) and read each hit.
-2. Run `cargo package --list` and make sure that `data/examples.tsv` is not in the list.
+2. Run `cargo package --list`. The crate ships the word list, not the test data: make sure that
+   `data/examples.tsv` is not in the list.
 3. Update `CHANGELOG.md`. Set the version in `Cargo.toml` and `plugin/.claude-plugin/plugin.json`.
 4. Tag `vX.Y.Z`.

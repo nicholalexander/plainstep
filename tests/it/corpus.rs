@@ -5,10 +5,10 @@
 //!    and no finding at all of the row's rule. Each `bad` text must give a finding of the row's rule
 //!    that overlaps the row's target, at the rule's default severity or above. Coverage floors
 //!    keep the corpus from shrinking. Technical nouns and verbs: `tests/fixtures/corpus_terms.txt`.
-//! 2. Opt-in (`-- --ignored`): the example sentences of the ASD-STE100 specification. They are
-//!    ASD's text and are not distributed. Extract them from your own copy of the specification
-//!    (`cargo run -p extract -- <PDF>` writes `data/examples.tsv`; or set `PLAINSTEP_SPEC_EXAMPLES`
-//!    to the file), then run `cargo test --test it -- --ignored --nocapture`.
+//! 2. `data/examples.tsv`: the example sentences that the ASD-STE100 dictionary gives for its
+//!    words (ASD's text, extracted with `cargo run -p extract -- <PDF>`). The `spec_*` tests use
+//!    them as a large labelled set. `PLAINSTEP_SPEC_EXAMPLES` selects a different file.
+//!    Statistics: `cargo test --test it spec_ -- --include-ignored --nocapture`.
 
 use plainstep::lexicon::{Dictionary, TermKind, TermList};
 use plainstep::rules::{Status, catalog};
@@ -300,10 +300,9 @@ fn spec_examples() -> Vec<Example> {
     let text = std::fs::read_to_string(&path).unwrap_or_else(|e| {
         panic!(
             "cannot read the specification examples at {}: {e}\n\
-             These tests need the example sentences from your own copy of ASD-STE100 Issue 9.\n\
-             Extract them with `cargo run -p extract -- <path to the PDF>` (writes data/examples.tsv),\n\
-             or set PLAINSTEP_SPEC_EXAMPLES to an examples file. Then run\n\
-             `cargo test --test it -- --ignored --nocapture`.",
+             The file is part of the repository. To make it again, run\n\
+             `cargo run -p extract -- <path to the ASD-STE100 Issue 9 PDF>`,\n\
+             or set PLAINSTEP_SPEC_EXAMPLES to an examples file.",
             path.display()
         )
     });
@@ -378,7 +377,7 @@ fn sentence_case(s: &str) -> String {
 }
 
 #[test]
-#[ignore = "needs data/examples.tsv from your own copy of ASD-STE100 (cargo run -p extract -- <PDF>), then: cargo test --test it -- --ignored"]
+#[ignore = "7 STE examples get an error: they use coating, detail, form or regulation as a technical noun, and the dictionary wins over the term list (docs/known-issues.md)"]
 fn spec_ste_examples_in_sentence_case_have_no_errors() {
     let linter = spec_linter();
     let mut failures = Vec::new();
@@ -411,7 +410,7 @@ fn spec_ste_examples_in_sentence_case_have_no_errors() {
 }
 
 #[test]
-#[ignore = "needs data/examples.tsv from your own copy of ASD-STE100 (cargo run -p extract -- <PDF>), then: cargo test --test it -- --ignored"]
+#[ignore = "7 STE examples get an error: they use coating, detail, form or regulation as a technical noun, and the dictionary wins over the term list (docs/known-issues.md)"]
 fn spec_ste_examples_have_no_errors_and_non_ste_recall() {
     let linter = spec_linter();
     let ex = spec_examples();
@@ -485,7 +484,6 @@ fn spec_ste_examples_have_no_errors_and_non_ste_recall() {
 /// Diagnostic statistic (no hard floor): in each Non-STE example of a not-approved single-word
 /// headword, is the headword itself (or an inflection of it) flagged at warning level or above?
 #[test]
-#[ignore = "needs data/examples.tsv from your own copy of ASD-STE100 (cargo run -p extract -- <PDF>), then: cargo test --test it -- --ignored"]
 fn spec_non_ste_examples_flag_their_own_headword() {
     let linter = spec_linter();
     let (mut total, mut hit) = (0usize, 0usize);

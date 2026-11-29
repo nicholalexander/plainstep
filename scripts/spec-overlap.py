@@ -5,15 +5,14 @@ The specification is copyright ASD, and its text must not be in this repository 
 This script reports each run of N or more words in a tracked file that also occurs, word for
 word, in the specification or in its dictionary examples. Maintainers run it before a release.
 
-You need your own copy of the specification as text, and the extracted examples:
+You need your own copy of the specification as text. The extracted examples are in data/:
 
     pdftotext -layout ASD-STE100_ISSUE9.pdf spec.txt
-    cargo run -p extract -- ASD-STE100_ISSUE9.pdf        # writes data/examples.tsv (git-ignored)
     scripts/spec-overlap.py spec.txt data/examples.tsv
 
 Options: -n N sets the length of a run (default 7). Short generic phrases also occur in the
 specification ("is not in the dictionary"), so read each hit: a hit is a question, not a verdict.
-data/dictionary.tsv is not checked: the word list is from the specification by design.
+The files in data/ are not checked: they are extracted from the specification by design.
 """
 import argparse
 import re

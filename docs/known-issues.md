@@ -46,6 +46,11 @@ Two more limits are general:
   dictionary has "port" only as an adjective (use LEFT). If "port" is in the term list as a
   technical noun, plainstep does not report "port" anywhere. Put the full name ("USB port") in the
   list, not the single word.
+- **The dictionary wins, also where the specification's own examples do not agree.** 7 of the
+  3,007 STE examples in `data/examples.tsv` use "coating", "detail", "form" or "regulation" as a
+  one-word technical noun ("Write your name on the registration form."). These are not-approved
+  nouns in the dictionary, so plainstep gives an STE-1.1 error. The two tests that assert zero
+  errors on the STE examples are ignored for this reason (`tests/it/corpus.rs`).
 - **An approved verb that is used as a noun** ("Give the valve a turn.") is not found when the
   dictionary has no noun entry for the word.
 

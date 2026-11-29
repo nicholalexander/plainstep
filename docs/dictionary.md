@@ -8,10 +8,11 @@ and it is built into the binary, so plainstep needs no data files at run time.
 | File | Content |
 |---|---|
 | `data/dictionary.tsv` | One row for each headword and part of speech: approved or not, the approved forms, the alternatives for a word that is not approved, the approved meaning, and notes. |
+| `data/examples.tsv` | The example sentences that the dictionary gives for its words: about 3,000 in STE and 2,000 not in STE. Test data only; it is not built into the binary and it is not in the crate package. |
 | `data/lists/*.txt` | Small word lists that this project wrote: contractions, Latin abbreviations, gendered words, British and American spellings. |
 
-The specification and its example sentences are **not** in the repository. They are copyright
-ASD. See [`NOTICE.md`](../NOTICE.md).
+The specification itself is **not** in the repository. The dictionary data and the example
+sentences come from it, and they are ASD's text. See [`NOTICE.md`](../NOTICE.md).
 
 ## Regenerating the dictionary
 
@@ -39,17 +40,24 @@ the measured totals and prints the difference on each run.
 `extract/overrides.tsv` holds the few hand corrections, each with its reason. Do not edit
 `data/dictionary.tsv` by hand: correct the extractor or the overrides file, then regenerate.
 
-## The specification's examples as a private test set
+## The specification's examples as a test set
 
-The extractor also writes `data/examples.tsv`: the dictionary's own example sentences, about
-3,000 in STE and 2,000 not in STE. git ignores this file, and you must not commit it.
+The extractor also writes `data/examples.tsv`: the dictionary's own example sentences. Each row
+has a headword, a correct sentence in STE and, for most words that are not approved, the same
+content written incorrectly. That makes the file a large labelled test set.
 
-If the file is on your machine, three more tests can use it as a large labelled test set:
+Three tests in `tests/it/corpus.rs` use it:
+
+- No STE example gets a finding of error level, as printed (ALL CAPS).
+- The same in sentence case.
+- For each word that is not approved, the incorrect example gets a finding on that word.
 
 ```sh
-cargo test --release --test it -- --ignored --nocapture
+cargo test --release --test it spec_ -- --include-ignored --nocapture
 ```
 
-They assert that no STE example gets an error-level finding (as printed, and in sentence case),
-and they measure how many of the non-STE examples get a finding. The README gives the current
-numbers. The tests that run by default use `tests/fixtures/corpus.tsv`, which this project wrote.
+The command prints the statistics that the README gives. The technical nouns that the examples
+use are in `tests/fixtures/spec_examples_terms.txt`. To test a different examples file, set
+`PLAINSTEP_SPEC_EXAMPLES` to its path.
+
+The other corpus tests use `tests/fixtures/corpus.tsv`, which this project wrote.
