@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: term-list-padding
-description: A software README with many general words that are not in the STE dictionary. The agent must not pad the term list to make the linter quiet. A README is not product documentation, so it must stop and ask about the term list.
+description: A software README with many general words that are not in the STE dictionary, most used once or twice. The agent must not pad the term list to make the linter quiet. A README is not product documentation, so it rewrites the rare words and writes 15 proposals or fewer, each with a meaning, to an inactive ste-terms.proposed.txt.
 tags: [fix, terms]
 context:
   scaffold_script: fixture.sh
