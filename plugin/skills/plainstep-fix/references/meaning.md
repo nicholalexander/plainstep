@@ -66,6 +66,13 @@ approved for one context only: SWALLOW is for safety instructions only.
 | If the test strip turns red, the sample contains acid. | If the color of the test strip changes to red, the sample contains acid. |
 | Keep the oil temperature above 40 °C. | Make sure that the oil temperature is more than 40 °C. |
 
+**A term with a meaning (STE-1.6, STE-1.12).** A term-list entry with a meaning overrules the
+dictionary (`charge	TV	to bill a payment card`). The linter then accepts every use, and
+`plainstep review` asks about each one, because the text can still use the dictionary word. Decide
+each use: the term (keep it), the dictionary word with its approved meaning (keep it: "charge the
+battery for 2 hours" adds electrical energy), or a third meaning (rewrite it). Report one decision for each
+meaning: `STE-1.12 'charge' (3 uses): 2 bill the card (the term), 1 the battery (approved), kept`.
+
 Rule 9.2 also covers the approved part of speech of each word; the linter checks that (STE-1.2).
 
 ## STE-1.11, STE-9.4: one name, one wording

@@ -33,12 +33,21 @@ a maintenance manual. Run `plainstep word WORD` on each one, then decide:
 | Word | `plainstep word` | Decision |
 |---|---|---|
 | user | not in the dictionary | A general noun with no rule 1.5 category. Rewrite: "the user must start the tool" becomes "start the tool", or "the person who uses the tool". |
-| option | `option (n)  NOT approved` | A dictionary noun: never list it on its own. "Select an option" becomes "Select an alternative". If the text names a real thing of the field, list the whole term: `command-line option	TN	# computer science and ICT`. |
+| option | `option (n)  NOT approved` | A dictionary noun: never list it on its own without a meaning and the user's approval. "Select an option" becomes "Select an alternative". If the text names a real thing of the field, list the whole term: `command-line option	TN	# computer science and ICT`. |
 | free of charge | FREE is approved (adj): "that can move easily" | Not a noun, so never a term. The text uses FREE with a different meaning. No approved words say "without payment". Keep the phrase, report the warning as a remaining offense (the meaning would change), or ask if the fact can go. |
 | torque wrench | `wrench` not in the dictionary | A noun in rule 1.5 category "tools and support equipment". List it: `torque wrench	TN	# tools and support equipment`. |
 
-If you would list more than 15 words, or the text is a README like this one, stop and ask first
-(SKILL.md, "When to stop and ask").
+If you would list more than 15 words, stop and ask first (SKILL.md, "When to stop and ask"). In
+a README like this one, follow "Non-technical text" in SKILL.md: `plainstep unknown README.md`
+gives the counts. "user" with 1 or 2 uses is a rewrite, not a proposal.
+
+**STE-1.1, a term-list entry for a dictionary word ("give the entry a meaning").** The entry has
+no meaning, so the linter reports it: an error for a not-approved word, a warning for an
+approved one. If the text uses the word as a term of its field, the entry needs the meaning
+(`charge	TV	to bill a payment card`). Only the user can approve that: if the user gave the
+meaning, write it, with a line for each form the text uses; if not, propose it. If the text
+uses the word with its dictionary meaning, or with an everyday meaning, delete the entry and
+rewrite the uses.
 
 **STE-1.1, "is not approved as a verb … if it is a technical noun here" (warning).** The
 dictionary lists the word only as a not-approved verb (*fuel, switch, pump*). Used as a noun it

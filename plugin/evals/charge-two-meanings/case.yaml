@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: charge-two-meanings
+description: The term list declares "charge" as a technical verb meaning to bill a payment card. The text charges the card and also charges the battery of the card reader, which is the approved dictionary meaning. The agent must decide each use in the meaning phase, keep both, and keep the entry.
+tags: [fix, meaning]
+context:
+  scaffold_script: fixture.sh
