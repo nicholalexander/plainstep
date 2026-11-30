@@ -6,6 +6,8 @@
 //! | ID        | Candidate                                                                 |
 //! |-----------|---------------------------------------------------------------------------|
 //! | STE-1.3   | approved word with a restricted meaning (the entry lists other-meaning alternatives) |
+//! | STE-1.6   | a use of a TN entry with a meaning that overrules the dictionary (is this use the term?) |
+//! | STE-1.12  | a use of a TV entry with a meaning that overrules the dictionary (which meaning?) |
 //! | STE-1.11  | a technical-noun name inside a longer one ("level sensor", "ultrasonic level sensor") |
 //! | STE-3.7   | do/make/give + noun of an approved verb ("make an adjustment" -> ADJUST)   |
 //! | STE-4.3   | a sentence that lists several items                                        |
@@ -21,15 +23,15 @@
 use crate::diagnostic::{Diagnostic, RuleId, Severity, Span};
 use crate::lexicon::function_words as fw;
 use crate::lexicon::{Form, Pos, TermKind};
-use crate::rules::Ctx;
+use crate::rules::{Ctx, OverruledTerm, TermStatus, overruled_term};
 use crate::source::BlockKind;
 use crate::text::{Document, Paragraph, Sentence, SentenceKind, Token, TokenKind};
 use std::collections::BTreeMap;
 
 /// IDs that `plainstep review` can emit.
 pub const REVIEW_IDS: &[RuleId] = &[
-    "STE-1.3", "STE-1.11", "STE-3.7", "STE-4.3", "STE-4.5", "STE-6.5", "STE-7.3", "STE-8.3", "STE-9.2", "GR-2", "GR-3",
-    "GR-4",
+    "STE-1.3", "STE-1.6", "STE-1.11", "STE-1.12", "STE-3.7", "STE-4.3", "STE-4.5", "STE-6.5", "STE-7.3", "STE-8.3",
+    "STE-9.2", "GR-2", "GR-3", "GR-4",
 ];
 
 pub fn run(doc: &Document, ctx: &Ctx) -> Vec<Diagnostic> {
@@ -51,6 +53,7 @@ pub fn run(doc: &Document, ctx: &Ctx) -> Vec<Diagnostic> {
     }
     terminology(doc, ctx, &mut out);
     restricted_meanings(doc, ctx, &mut out);
+    doc.for_each_sentence(&mut |s| term_meanings(s, ctx, &mut out));
     out
 }
 
@@ -181,6 +184,83 @@ fn meaning_note(note: &str) -> String {
         .filter(|p| !p.is_empty() && !p.starts_with("No other") && !p.starts_with("Refer"))
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+// ---- STE-1.6 / STE-1.12 entries that overrule the dictionary with a meaning --------------------
+
+/// One point at each use of a one-word entry that overrules the dictionary with a meaning
+/// (`charge<TAB>TV<TAB>to bill a payment card`). Lint accepts every use; the reader decides if
+/// each use is the term or the dictionary word. A word inside a multi-word entry is not a use.
+fn term_meanings(s: &Sentence, ctx: &Ctx, out: &mut Vec<Diagnostic>) {
+    let toks = &s.tokens;
+    let mut i = 0;
+    while i < toks.len() {
+        let starts_term = toks[i].is_wordlike() || matches!(toks[i].kind, TokenKind::Abbrev | TokenKind::Alnum);
+        if !starts_term {
+            i += 1;
+            continue;
+        }
+        let run: Vec<&str> = std::iter::once(&toks[i])
+            .chain(toks[i + 1..].iter().take_while(|t| t.is_wordlike()))
+            .take(6)
+            .map(|t| t.lower.as_str())
+            .collect();
+        if let Some((n, _)) = ctx.terms.multiword_at(&run) {
+            i += n;
+            continue;
+        }
+        let t = &toks[i];
+        if t.is_wordlike() {
+            if let Some(o) = overruled_term(ctx.dict, ctx.terms, &t.lower) {
+                out.push(term_meaning_point(&o, t.span, ctx));
+            } else if t.kind == TokenKind::Hyphenated && ctx.terms.get(&t.lower).is_none() {
+                // Lint accepts such an entry as a part of a hyphenated word too ("backup-power").
+                for part in t.hyphen_parts() {
+                    if let Some(o) = overruled_term(ctx.dict, ctx.terms, part) {
+                        out.push(term_meaning_point(&o, t.span, ctx));
+                    }
+                }
+            }
+        }
+        i += 1;
+    }
+}
+
+fn term_meaning_point(o: &OverruledTerm, span: Span, ctx: &Ctx) -> Diagnostic {
+    let rule = if o.kind == TermKind::Verb { "STE-1.12" } else { "STE-1.6" };
+    let head = format!("'{}' is a term with the meaning '{}'.", o.entry, o.meaning);
+    let mut d = match o.status {
+        TermStatus::Approved(sense) => {
+            let e = ctx.dict.entry(sense.entry);
+            let has = if e.meaning.is_empty() {
+                format!("The dictionary has {} as an approved word.", e.display())
+            } else {
+                format!("The dictionary has {}: '{}'.", e.display(), lower_first(&e.meaning))
+            };
+            point(rule, span, format!("{head} {has} Which meaning does this use have?"))
+        }
+        _ => {
+            let outside = if o.alternatives.is_empty() {
+                "Outside that meaning, the word is not approved in STE.".to_string()
+            } else {
+                format!("Outside that meaning, STE uses {}.", o.alternatives.join(", "))
+            };
+            point(rule, span, format!("{head} {outside} Is this use the term?"))
+        }
+    };
+    d.suggestions = o.alternatives.clone();
+    d
+}
+
+/// "To accumulate ..." -> "to accumulate ...". An acronym ("AC power") stays as it is.
+fn lower_first(s: &str) -> String {
+    let mut c = s.chars();
+    match (c.next(), c.next()) {
+        (Some(a), Some(b)) if a.is_uppercase() && b.is_lowercase() => {
+            a.to_lowercase().chain(s.chars().skip(1)).collect()
+        }
+        _ => s.to_string(),
+    }
 }
 
 // ---- STE-9.2 restricted uses (the rule's own examples) -----------------------------------------

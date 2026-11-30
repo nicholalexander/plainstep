@@ -195,6 +195,79 @@ fn term_entry_for_an_approved_word_is_a_warning() {
     assert!(errors_and_warnings(&d).is_empty(), "{d:?}");
 }
 
+const GIVE_MEANING: &str =
+    "To use it as a term of your field, give the entry a meaning: `charge<TAB>TV<TAB>to bill a payment card`.";
+
+#[test]
+fn findings_for_one_word_entries_tell_how_to_give_a_meaning() {
+    // Not approved: error. Approved: warning. Both end with the same sentence.
+    let d = lint_with("Select the option.", Config::default(), "option\tTN\n");
+    let e = d.iter().find(|d| d.rule == "STE-1.1").expect("1.1");
+    assert_eq!(e.severity, Severity::Error);
+    assert!(e.message.ends_with(GIVE_MEANING), "{}", e.message);
+    let d = lint_with("Charge the card.", Config::default(), "charge\tTV\ncard\tTN\n");
+    let w = d.iter().find(|d| d.rule == "STE-1.1").expect("1.1 warning");
+    assert_eq!(w.severity, Severity::Warning);
+    assert!(w.message.contains("'charge' is an approved STE word"), "{}", w.message);
+    assert!(w.message.ends_with(GIVE_MEANING), "{}", w.message);
+}
+
+#[test]
+fn entry_with_a_meaning_overrules_the_dictionary() {
+    // Approved verb with a field meaning (rule 1.12).
+    let terms = "charge\tTV\tto bill a payment card\ncard\tTN\n";
+    let d = lint_with("Charge the card.", Config::default(), terms);
+    assert!(d.is_empty(), "{d:?}");
+    // Not-approved noun as a technical noun (rule 1.6), also in the plural.
+    let terms = "backup\tTN\ta copy of the data # comment\n";
+    for src in ["Do the backup.", "Keep the backups."] {
+        let d = lint_with(src, Config::default(), terms);
+        assert!(d.is_empty(), "{src:?}: {d:?}");
+    }
+    // A not-approved part of a hyphenated word.
+    let d = lint_with("Connect the backup-power cable.", Config::default(), "backup\tTN\ta copy\ncable\tTN\n");
+    assert!(!d.iter().any(|d| d.message.contains("'backup' in")), "{d:?}");
+    let d = lint_with("Connect the backup-power cable.", Config::default(), "backup\tTN\ncable\tTN\n");
+    assert!(d.iter().any(|d| d.message.contains("'backup' in")), "{d:?}");
+}
+
+#[test]
+fn a_meaning_applies_only_to_its_own_line() {
+    // A TV entry lists its forms. Each form line needs the meaning.
+    let src = "The terminal charged the card.";
+    let d =
+        lint_with(src, Config::default(), "charge\tTV\tto bill a payment card\ncharged\tTV\nterminal\tTN\ncard\tTN\n");
+    let w = d.iter().find(|d| d.rule == "STE-1.1").expect("warning for the form without a meaning");
+    assert_eq!(w.severity, Severity::Warning);
+    let terms = "charge\tTV\tto bill a payment card\ncharged\tTV\tto bill a payment card\nterminal\tTN\ncard\tTN\n";
+    let d = lint_with(src, Config::default(), terms);
+    assert!(errors_and_warnings(&d).is_empty(), "{d:?}");
+    // The space-separated form has no meaning.
+    let d = lint_with("Select the option.", Config::default(), "option TN\n");
+    assert!(d.iter().any(|d| d.severity == Severity::Error), "{d:?}");
+}
+
+#[test]
+fn technical_noun_with_a_meaning_used_as_a_verb() {
+    // "detail (v)" is not approved. A TN entry with a meaning does not make the verb correct.
+    let d = lint_with("Detail the steps.", Config::default(), "detail\tTN\ta part of a figure\n");
+    assert!(d.iter().any(|d| d.rule == "STE-1.7"), "{d:?}");
+    assert!(d.iter().any(|d| d.rule == "STE-1.1" && d.severity == Severity::Error), "{d:?}");
+}
+
+#[test]
+fn a_meaning_on_other_entries_is_documentation() {
+    // Multi-word entries and words that the dictionary does not have: unchanged.
+    let d = lint_with(
+        "Disconnect the fuel return line.",
+        Config::default(),
+        "fuel return line\tTN\tthe line back to the tank\n",
+    );
+    assert!(d.is_empty(), "{d:?}");
+    let d = lint_with("Open the valve.", Config::default(), "valve\tTN\ta part that controls a flow\n");
+    assert!(d.is_empty(), "{d:?}");
+}
+
 #[test]
 fn multiword_term_with_dictionary_words_is_clean() {
     // Rule 1.6: a multi-word technical noun can contain approved and not-approved words.

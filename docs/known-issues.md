@@ -42,15 +42,15 @@ If you find an issue that is not in this list, please
 Two more limits are general:
 
 - **A term list can hide a word that is not approved as a different part of speech.** A
-  one-word entry cannot hide a not-approved noun (TN) or verb (TV): the dictionary wins. But the
-  dictionary has "port" only as an adjective (use LEFT). If "port" is in the term list as a
+  one-word entry without a meaning cannot hide a not-approved noun (TN) or verb (TV): the
+  dictionary wins. But the dictionary has "port" only as an adjective (use LEFT). If "port" is in the term list as a
   technical noun, plainstep does not report "port" anywhere. Put the full name ("USB port") in the
   list, not the single word.
-- **The dictionary wins, also where the specification's own examples do not agree.** 7 of the
-  3,007 STE examples in `data/examples.tsv` use "coating", "detail", "form" or "regulation" as a
-  one-word technical noun ("Write your name on the registration form."). These are not-approved
-  nouns in the dictionary, so plainstep gives an STE-1.1 error. The two tests that assert zero
-  errors on the STE examples are ignored for this reason (`tests/it/corpus.rs`).
+- **An entry with a meaning applies to every use of the word.** With
+  `form<TAB>TN<TAB>a document with spaces to write data in`, lint also accepts "The seal is in
+  the form of an ellipse.", where "form" has its general meaning (use SHAPE). `plainstep review`
+  asks about each use of the entry (STE-1.6, STE-1.12), so a reader must decide. This is why 7
+  examples that are not STE in `data/examples.tsv` get no finding on their headword.
 - **An approved verb that is used as a noun** ("Give the valve a turn.") is not found when the
   dictionary has no noun entry for the word.
 

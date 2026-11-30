@@ -124,6 +124,53 @@ fn restricted_uses_rule_9_2() {
     }
 }
 
+fn points(src: &str, terms: &str, rule: &str) -> Vec<Diagnostic> {
+    review(src, terms).into_iter().filter(|d| d.rule == rule).collect()
+}
+
+#[test]
+fn term_meaning_for_an_approved_verb_rule_1_12() {
+    let terms = "charge\tTV\tto bill a payment card\ncard\tTN\nbattery\tTN\n";
+    let p = points("Charge the card. Then charge the battery.", terms, "STE-1.12");
+    // One point at each use.
+    assert_eq!(p.len(), 2, "{p:?}");
+    assert_eq!(
+        p[0].message,
+        "'charge' is a term with the meaning 'to bill a payment card'. The dictionary has CHARGE (v): 'to accumulate or add electrical energy'. Which meaning does this use have?"
+    );
+    assert_eq!(p[0].severity, Severity::Info);
+    assert_eq!((p[0].line, p[0].col), (1, 1));
+    assert_eq!((p[1].line, p[1].col), (1, 23));
+    // The term-list entry replaces the STE-1.3 point for the word.
+    assert!(points("Charge the card.", terms, "STE-1.3").is_empty());
+}
+
+#[test]
+fn term_meaning_for_a_not_approved_noun_rule_1_6() {
+    let terms = "backup\tTN\ta copy of the data\nbackup battery\tTN\n";
+    let p = points("Do the backup. Keep two backups.", terms, "STE-1.6");
+    assert_eq!(p.len(), 2, "{p:?}");
+    assert_eq!(
+        p[0].message,
+        "'backup' is a term with the meaning 'a copy of the data'. Outside that meaning, STE uses EMERGENCY (n), AUXILIARY (adj). Is this use the term?"
+    );
+    assert_eq!(p[1].message, p[0].message, "the plural uses the entry");
+    assert_eq!(p[0].suggestions, ["EMERGENCY (n)", "AUXILIARY (adj)"]);
+    // A word inside a multi-word entry is not a use of the one-word entry.
+    assert!(points("Replace the backup battery.", terms, "STE-1.6").is_empty());
+    // Part of a hyphenated word: lint accepts it, so review asks.
+    assert_eq!(points("Connect the backup-power cable.", terms, "STE-1.6").len(), 1);
+}
+
+#[test]
+fn no_term_meaning_point_without_an_overruling_entry() {
+    // No meaning: lint reports the word, review does not ask.
+    assert!(points("Charge the card.", "charge\tTV\ncard\tTN\n", "STE-1.12").is_empty());
+    // A meaning on an entry that the dictionary does not have, or on a multi-word entry.
+    assert!(points("Open the valve.", "valve\tTN\ta part\n", "STE-1.6").is_empty());
+    assert!(points("Open the fuel valve.", "fuel valve\tTN\ta part\n", "STE-1.6").is_empty());
+}
+
 #[test]
 fn names_with_adjectives_and_generic_tails() {
     let src = "Remove the accumulator. The hydraulic accumulator has a piston. The accumulator unit is in the bay.";
