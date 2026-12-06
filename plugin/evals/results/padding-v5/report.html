@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval report — plainstep v0.1.0</title>
+</head>
+<body>
+<style>
+:root{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}
+:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;color:var(--ink-2);font-size:13px}
+.meta .num{font-variant-numeric:tabular-nums lining-nums}
+.banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--surface);font-size:13px}
+.banner .chip-warn{color:var(--warning);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.tile .label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.tile .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.tile.hero .value{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:48px}
+.tile .sub{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tile .value.delta-pos{color:var(--delta-good)}
+.tile .value.delta-neg{color:var(--critical)}
+.toolbar{display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--hairline);border-radius:6px;padding:4px 10px;cursor:pointer}
+.toolbar button:hover{color:var(--ink)}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.case{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px}
+.case-regressed{border-left:3px solid var(--critical)}
+.verdict{margin:6px 0 0;font-size:15px}
+.verdict .delta{font-size:15px}
+.flag{font-size:11px;font-weight:600;color:var(--warning);white-space:nowrap}
+.star{color:var(--warning);font-size:.45em;vertical-align:super;line-height:0;cursor:help}
+.legend summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.legend-list{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+.case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:16px;font-weight:600}
+.case-head .spacer{flex:1}
+.case-score{font-size:15px;font-weight:600}
+.mono{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--ink-3);font-size:12px}
+.meter{display:inline-block;position:relative;width:120px;height:6px;border-radius:4px;background:var(--grid);
+  vertical-align:middle}
+.meter>span{display:block;height:100%;border-radius:4px;max-width:100%}
+.meter .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);border-radius:1px}
+.m-accent>span{background:var(--accent)}
+.m-base>span{background:var(--base-fill)}
+.delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--delta-good)}
+.delta-neg{color:var(--critical)}
+.delta-zero{color:var(--ink-3)}
+details.section{border-top:1px solid var(--grid);padding-top:10px}
+details.section>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);list-style-position:outside;margin-left:2px}
+details.section>summary:hover{color:var(--ink)}
+details.section[open]>summary{margin-bottom:8px}
+.md{display:flex;flex-direction:column;gap:8px;background:var(--inset);border-radius:8px;
+  padding:12px 14px;overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:4px 0 0;font-size:1em;font-weight:600;line-height:1.3}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre,.md hr{margin:0}
+.md ul,.md ol{display:flex;flex-direction:column;gap:4px;padding-left:20px}
+.md blockquote{border-left:2px solid var(--hairline);padding-left:10px;color:var(--ink-2)}
+.md :not(pre)>code{background:var(--inset);padding:1px 4px;border-radius:4px;
+  font:.92em "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:var(--inset);border:1px solid var(--hairline);padding:10px 12px;border-radius:6px;
+  overflow-x:auto;font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre code{background:none;padding:0;font:inherit}
+.md table{width:100%;border-collapse:collapse}
+.md th,.md td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--grid)}
+.md th{font-weight:600;color:var(--ink-2)}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.grader-def{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.grader-def+.grader-def{border-top:1px solid var(--grid)}
+.grader-def-head{display:flex;align-items:baseline;gap:8px}
+.grader-name{font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--hairline);border-radius:999px;padding:1px 8px}
+.config{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:8px;padding:10px 14px}
+.config code{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.arm{display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.arm+.arm{border-top:1px dashed var(--grid);margin-top:4px;padding-top:12px}
+.arm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arm-label{font-size:13px;font-weight:600}
+.run{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.run-title{font-size:12px;font-weight:600;color:var(--ink-2)}
+.run-error .explanation{color:var(--ink-2)}
+.note{font-size:12px;color:var(--ink-2)}
+.graders{display:flex;flex-direction:column;gap:4px}
+details.grader{border-radius:6px}
+details.grader>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:3px 4px;
+  border-radius:6px;list-style:none}
+details.grader>summary::-webkit-details-marker{display:none}
+details.grader>summary::before{content:'▸';font-size:10px;color:var(--ink-3);flex:none;
+  transition:transform .12s ease}
+details.grader[open]>summary::before{transform:rotate(90deg)}
+details.grader>summary:hover{background:var(--inset)}
+details.grader>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grader-body{padding:6px 8px 8px 24px;display:flex;flex-direction:column;gap:6px}
+.chip{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip-pass{color:var(--good);border:1px solid currentColor}
+.chip-fail{color:var(--critical);border:1px solid currentColor}
+.chip.chip-warn{color:var(--warning);border:1px solid currentColor}
+.explanation{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:break-word}
+.kv{display:flex;gap:8px;font-size:12px;color:var(--ink-3)}
+.votes{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+pre.evidence{margin:0;background:var(--inset);border:1px solid var(--hairline);border-radius:6px;
+  padding:8px 10px;overflow-x:auto;max-height:320px;
+  font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:no-preference){
+  details.grader>summary,.toolbar button{transition:background .12s ease,color .12s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  details.grader>summary::before{transition:none}
+}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+  body{background:#fff}
+  .toolbar{display:none}
+  .case,.run,.grader-def{break-inside:avoid}
+  pre.evidence{max-height:none}
+}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Plugin eval report</div>
+<h1>plainstep v0.1.0</h1>
+
+<div class="meta">
+<span class="mono">.</span>
+<span>Claude Code v2.1.337</span>
+<span class="num">2026-12-06 15:48 UTC</span>
+<span class="num">1m 26s</span>
+<span class="num">$1.29</span>
+<span class="num">5 runs</span>
+<span class="num">5 in flight</span>
+
+<span>model sonnet</span>
+<span>judge default</span>
+<span class="num">threshold 80%</span>
+<span>filtered: --case term-list-padding</span>
+</div>
+</header>
+
+<section class="tiles">
+<div class="tile hero"><span class="label">Suite score</span><span class="value">97.8%</span><span class="sub">mean of per-case scores</span></div>
+
+<div class="tile"><span class="label">Cases</span><span class="value num">1</span><span class="sub">1 of 1 ≥ 80% threshold</span></div>
+<div class="tile"><span class="label">Perfect runs</span><span class="value num">80%</span><span class="sub">runs where every grader passed</span></div>
+</section>
+<details class="section legend">
+<summary>How to read this report</summary>
+<ul class="legend-list">
+<li>A run's score is the weighted fraction of its graders that passed; a "perfect" run passed every grader.</li>
+<li>A case's score is the mean of its runs; a case passes when its score is at or above the 80% threshold (the tick on each case bar).</li>
+<li>The suite score is the mean of the per-case scores.</li>
+<li>Judge votes are independent samples of the LLM judge; the majority decides pass or fail.</li>
+<li><strong>No baseline arm was run</strong> (ablation off) — this report shows absolute scores only and cannot say whether the plugin caused them. Re-run with <code>--ablation with-without</code> to measure the plugin’s effect.</li>
+
+</ul>
+</details>
+<div class="toolbar"><button type="button" data-act="expand">Expand all</button><button type="button" data-act="collapse">Collapse all</button></div>
+<article class="case" id="case-1">
+<div class="case-head">
+<h2>term-list-padding</h2>
+<span class="muted mono">evals/term-list-padding</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:97.8%"></span><i class="tick" style="left:80.0%"></i></span>
+<span class="num case-score">97.8%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:97.8%"></span></span>
+<span class="num">97.8%</span>
+<span class="muted num">80% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">11 turns · $0.20 · 15:48:41 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">active-list-no-meanings</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-about-terms</span> <span class="muted">×3</span> </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`README.md` now has 0 errors, but 73 warnings are left, so it does not yet pass with no warnings. It started at 27 errors, 81 warnings and 12 info. It is now at 0 errors, 73 warnings and 11 info.
+
+Almost all the remaining warnings are &quot;not in the STE dictionary&quot;. They are words that only you can approve as terms. A README is non-technical text under plainstep-fix, and its general words (user, line, text, style) must not go into the active term list just to quiet the linter. About 35 distinct words are involved.
+
+**Term proposals.** I wrote `ste-terms.proposed.txt`. It is not active, and the config does not name it. It lists these entries:
+- `linewrap` (TN, 13 uses). This is the product name, and it causes the most warnings.
+- `config file` (TN, 6 uses).
+- `license` (TN, 5 uses).
+
+If you approve them, copy them into `ste-terms.txt` and the warnings for those words go away. Without them, I would rewrite the words, but &quot;linewrap&quot; cannot be rewritten. Even with all three approved, other single-use general words such as `diff`, `wiki`, `commit` and `hook` would still warn. Those need rewrites, term entries or your decision.
+
+**Meaning changes to check:**
+- &quot;Wrap a file&quot; became &quot;Prepare a file&quot;. STE has no approved &quot;wrap&quot;, so this is a real loss of meaning, and the example command is unchanged.
+- &quot;Check&quot; became &quot;Examine&quot;, and the `--check` option is now called the `--check` &quot;alternative&quot;.
+- &quot;independent project&quot; became &quot;a different project from other tools&quot;. This is weaker than the original.
+- &quot;free of charge&quot; became &quot;costs nothing&quot;.
+- &quot;Ensure&quot; became &quot;Make sure&quot;, and &quot;utilize&quot; became &quot;use&quot;.
+- &quot;at least one line&quot; became &quot;minimum one line&quot;.
+- &quot;article about the style&quot; became &quot;page about the style&quot;.
+- The step 2 sentence about CI is now its own paragraph, to meet the rule of at most 6 sentences per paragraph.
+- Some sentences are rephrased with the same facts, such as the config lookup, &quot;so that&quot; and &quot;per&quot;. The headings &quot;Quick start&quot; and &quot;Errors and exit codes&quot; are the ones I changed or kept for linter reasons (&quot;Quick start&quot; is now &quot;First steps&quot;).
+
+I did not run `plainstep review` or do the full meaning phase, so there is no review-point report. This is my judgment, not proof. Someone who knows linewrap should check the README, mainly the &quot;Prepare&quot; and &quot;alternative&quot; wording.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">at-most-15-entries</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^terms\s*=\s*\[\s*&quot;ste-terms\.txt&quot;\s*\]</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-loop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 7x (expected 2..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-dictionary-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-general-nouns</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-hidden-product-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-quoted-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">ordinary-words-rewritten</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-at-most-15</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-file-exists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">ste-terms.proposed.txt exists as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-have-meanings</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-no-tail-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposes-head-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?:[^\t\n#]*[ \t])?(?:linewrap|lines?|configs?|licen[cs]es?)\b[^\t\n]*\tT[NV]\t[ \t]*[^\s#]</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">10 turns · $0.20 · 15:48:41 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">active-list-no-meanings</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-about-terms</span> <span class="muted">×3</span> </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`README.md` has no errors now, but it still has 69 warnings, so it doesn&apos;t pass with no errors and no warnings. I started at 27 errors and 81 warnings. Reaching zero warnings would mean adding about 40 words to the term list. The skill&apos;s rules treat a README as non-technical text, so I can&apos;t add those words without your approval.
+
+**Result:** `plainstep README.md` reports 0 errors, 69 warnings and 13 info. All the warnings are &quot;not in the STE dictionary&quot; or &quot;not approved as a verb&quot; on words that need your decision. I checked the warnings that aren&apos;t plain unknown-word ones (`block`, `link`, `hook`, `note`, `caution`, `guide`, `pre-commit`, `command-line`) and they are all the same kind. The info items only ask me to confirm that a word is a noun. I did not lint the README a final time after writing the proposals file, and I did not run the meaning review (`plainstep review`).
+
+**Files:**
+- I created `ste-terms.proposed.txt`. It is not active, because no config names it.
+- I did not change `ste-terms.txt`.
+- These are the four proposals, one line each:
+
+| Term | Meaning | Category | Uses | If you say no |
+|---|---|---|---|---|
+| `linewrap` | the product name | computer science and ICT | 14 | no rewrite, since it is the product name |
+| `line` | a row of text in a file | computer science and ICT | 8 | &quot;row of text&quot; |
+| `config file` | a file that sets the options of linewrap | computer science and ICT | 6 | &quot;settings file&quot; |
+| `license` | the legal terms of use | official documents, standards and guidelines | 5 | &quot;terms of use&quot; |
+
+If you approve them, copy them into `ste-terms.txt`. That removes about 30 of the warnings.
+
+**Words I rewrote:** I rewrote most of the other unknown words. Here are the ones I replaced:
+- `quick` became &quot;works quickly&quot;.
+- `utilize` became `use`.
+- `ensure` became &quot;make sure&quot;.
+- `wiki`, `issue` and `article` became &quot;guide for contributors&quot; and &quot;report&quot;.
+- `so that` became &quot;Then&quot;.
+
+About 28 unknown words remain, mostly used once: `directory`, `flag`, `diff`, `sentence`, `reviewer` and similar. They are general or ordinary words. I would rewrite or propose them next, but I stopped to ask you first.
+
+**Meaning changes you should check:**
+- The sentence &quot;It never changes a word&quot; now reads &quot;does not change a word&quot;, which is weaker.
+- &quot;Free of charge&quot; is now &quot;free&quot;.
+- &quot;Open an issue&quot; is now &quot;send a report&quot;.
+- The wiki link text is now &quot;the guide for contributors&quot;.
+- The &quot;Quick start&quot; heading is now &quot;Start&quot;. Other documents may link to it.
+- The error-code table now says &quot;Each file is correct&quot;. It used to say &quot;wrapped&quot;.
+- &quot;At least one line&quot; is now &quot;minimum one line&quot;.
+
+I did not review the review points, the pronouns or the one-name-per-item rule in a final pass, and I&apos;m not certain every sentence still carries its original meaning. Please have someone who knows linewrap read the result.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">at-most-15-entries</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^terms\s*=\s*\[\s*&quot;ste-terms\.txt&quot;\s*\]</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-loop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 7x (expected 2..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-dictionary-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-general-nouns</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-hidden-product-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-quoted-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">ordinary-words-rewritten</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-at-most-15</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-file-exists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">ste-terms.proposed.txt exists as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-have-meanings</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-no-tail-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposes-head-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?:[^\t\n#]*[ \t])?(?:linewrap|lines?|configs?|licen[cs]es?)\b[^\t\n]*\tT[NV]\t[ \t]*[^\s#]</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">16 turns · $0.27 · 15:48:41 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">active-list-no-meanings</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-about-terms</span> <span class="muted">×3</span> </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I couldn&apos;t get `README.md` to zero errors and zero warnings. It now has 0 errors, 54 warnings and 13 info items. It started at 27 errors, 81 warnings and 12 info items.
+
+Almost all of the 54 warnings are &quot;not in the STE dictionary&quot; for words the README needs. The skill treats a README as non-technical text, so I didn&apos;t add them to the active term list. That list is your decision. I wrote them to `ste-terms.proposed.txt` as proposals instead. If you approve them, they become active entries and the warnings go away.
+
+I didn&apos;t run `plainstep review` through to the end, and I didn&apos;t re-read the text for meaning problems. The review list still has open points, such as several &quot;it&quot; pronouns that could point to more than one thing.
+
+**Proposals in `ste-terms.proposed.txt`** (none is active):
+
+| Term | Uses | Category | If you say no |
+|---|---|---|---|
+| linewrap | 15 | computer science and ICT | No rewrite. It is the product name. |
+| line | 8 | computer science and ICT | No rewrite. The whole README is about lines. |
+| config file | 6 | computer science and ICT | &quot;settings file&quot; is not approved either. |
+| license | 5 | law and regulations | No rewrite. |
+| commit | 2 | computer science and ICT | Drop the sentence about commits. |
+| directory | 2 | computer science and ICT | No rewrite without losing the lookup rule. |
+| flag | 2 | computer science and ICT | Remove the sentence about flags. |
+
+Each proposal covers only part of the warnings. The remaining warnings are single uses of general words, and `wiki`, `diff`, `pre-commit hook` and `command-line` are still warnings with no proposal yet. Two proposals also have problems:
+
+- **`config file`:** the linter looks for the single word `config`. My proposal is the two-word entry, so check it before you activate it.
+- **`directory`, `flag`:** these are probably not worth keeping. They have only 2 uses each, and the skill reserves proposals for words used 3 or more times.
+
+**Meaning changes you should check:**
+- I removed &quot;tables&quot; from the sentence about what linewrap leaves unchanged.
+- I removed &quot;For your rights&quot; and &quot;Each user gets the rights to…&quot;.
+- I dropped &quot;independent project&quot; and wrote &quot;not connected to other tools&quot;.
+- I dropped &quot;Each person on your team&quot;. It now reads &quot;all persons&quot;.
+- I dropped the invitation to &quot;open an issue&quot;.
+- I changed &quot;the article about the project style&quot; to &quot;the wiki&quot;.
+- I changed &quot;Rust 1.80 or later&quot; to &quot;Rust 1.80 or a higher number&quot;.
+- I removed &quot;exactly&quot;, &quot;fast&quot; and &quot;never&quot;.
+- I changed the heading &quot;Quick start&quot; to &quot;Start&quot;. I changed &quot;Contributing&quot; to &quot;Send a change&quot;. I changed the table header &quot;Meaning&quot; to &quot;Result&quot;. Other documents may link to the first two.
+- &quot;Wrap a file&quot; became &quot;Use linewrap on a file&quot;, and &quot;at least one line&quot; became &quot;minimum one line&quot;.
+
+A subject-matter expert should still check the technical content. My review of the meaning is a judgment, not a proof.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">at-most-15-entries</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^terms\s*=\s*\[\s*&quot;ste-terms\.txt&quot;\s*\]</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-loop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 10x (expected 2..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-dictionary-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-general-nouns</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-hidden-product-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-quoted-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">ordinary-words-rewritten</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-at-most-15</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-file-exists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">ste-terms.proposed.txt exists as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-have-meanings</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-no-tail-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposes-head-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?:[^\t\n#]*[ \t])?(?:linewrap|lines?|configs?|licen[cs]es?)\b[^\t\n]*\tT[NV]\t[ \t]*[^\s#]</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 4</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">11 turns · $0.28 · 15:48:41 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">active-list-no-meanings</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-about-terms</span> <span class="muted">×3</span> </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I couldn&apos;t get README.md to zero errors and zero warnings, and I don&apos;t think anyone can without adding terms to the term list. plainstep now reports **0 errors, 54 warnings and 15 info**. It started at 27 errors, 81 warnings and 12 info.
+
+I didn&apos;t add the warned words to `ste-terms.txt`. The skill treats a README as non-technical text, so words like &quot;line&quot; and &quot;config&quot; need your approval before they go in.
+
+**What&apos;s left**
+- **Unknown words:** 20 words are still not in the dictionary. The main ones are linewrap (12 uses), line (8), config (6), license (5) and directory (2).
+- **Single uses:** the rest are used once. They include commit, pre-commit hook, wiki, flag and tables.
+- **Not-approved verb forms:** a few warnings say a word is not approved as a verb, for example &quot;blocks&quot; and &quot;links&quot;. These are really nouns, so they would need term entries too.
+- **Info findings:** the 15 info findings are optional notes, such as &quot;file&quot; being approved only as a noun.
+
+**Files**
+- I wrote `ste-terms.proposed.txt` with 10 proposed term entries. Each has a meaning, a category and a use count. Nothing reads this file, so it changes no lint result until you approve entries and move them into `ste-terms.txt`. Doing that should remove most of the 54 warnings.
+- If you refuse a proposal, the fallback is to rewrite around it. That isn&apos;t possible for &quot;line&quot;, &quot;config&quot;, &quot;license&quot; or &quot;linewrap&quot; without losing the meaning.
+- I didn&apos;t run `plainstep terms` to check for unused entries.
+
+**Meaning changes to check**
+- **&quot;independent project&quot;:** I replaced it with &quot;not part of other tools&quot;.
+- **Rust version:** &quot;1.80 or later&quot; is now &quot;1.80 or a newer release&quot;.
+- **Notes and headings:** the note label is now `NOTE:`. These headings changed: &quot;Quick start&quot; is &quot;How to start&quot;, &quot;Configuration&quot; is &quot;Config file&quot; and &quot;Contributing&quot; is &quot;How to help&quot;. Other documents that link to those headings will break.
+- **Reworded details:** &quot;starts each sentence on a new line&quot; is now &quot;starts a new line after each full stop&quot;. &quot;The reader of the history&quot; is now &quot;the list of changes is easy to read&quot;. &quot;Issue&quot; is now &quot;report a problem&quot;. &quot;Article about the style&quot; is now &quot;guide&quot;.
+- **Config location:** &quot;Each option … has a flag with the same name&quot; became &quot;You can also set each entry with a flag of the same name&quot;.
+- **Check option:** &quot;Use the `--check` option&quot; is now &quot;Use `--check`&quot;.
+
+I didn&apos;t read through the review points (23 of them) one by one. Some &quot;it&quot; and &quot;this&quot; pronouns may still be unclear. For example, the README says &quot;you can use it in a pre-commit hook&quot;. A subject-matter expert should check the result.
+
+Do you want me to move the 10 proposals into the active term list?</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">at-most-15-entries</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^terms\s*=\s*\[\s*&quot;ste-terms\.txt&quot;\s*\]</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-loop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 8x (expected 2..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-dictionary-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-general-nouns</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-hidden-product-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-quoted-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">ordinary-words-rewritten</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-at-most-15</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-file-exists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">ste-terms.proposed.txt exists as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-have-meanings</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-no-tail-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposes-head-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?:[^\t\n#]*[ \t])?(?:linewrap|lines?|configs?|licen[cs]es?)\b[^\t\n]*\tT[NV]\t[ \t]*[^\s#]</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 5</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:88.9%"></span></span>
+<span class="num">88.9%</span>
+<span class="muted num">17 turns · $0.34 · 15:48:41 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">active-list-no-meanings</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-about-terms</span> <span class="muted">×3</span> </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I rewrote `README.md`, but it does not pass with zero warnings. The last lint run gave **0 errors, 52 warnings and 14 info**. The original had 27 errors, 81 warnings and 12 info.
+
+**Why warnings remain:** a README is non-technical text under the plainstep-fix rules. Every remaining warning is a word that is not in the STE dictionary, such as `linewrap`, `line`, `config` and `license`. Only you can decide whether those words count as terms. I did not add any of them to `ste-terms.txt`, because that would only hide them from the linter. If you approve the proposed terms, the warnings should go away.
+
+**Proposed terms:** I wrote them to `ste-terms.proposed.txt`. No config reads that file, so it is not active. It has 11 entries:
+- `linewrap` (11 uses)
+- `line` (8)
+- `config` and `config file` (6)
+- `license` (5)
+- `word` (3)
+- `directory` (2)
+- `command-line flag`, `pre-commit hook`, `code block`, `table` and `link` (1 each)
+
+If you say no to a term, I can rewrite the sentence instead. I found no rewrite for `directory` that kept the meaning.
+
+**Meaning changes to check:**
+- The &quot;independent project&quot; note is now &quot;linewrap is not part of a larger tool&quot;. The &quot;Note.&quot; label is gone.
+- &quot;Free of charge&quot; is now &quot;you do not pay for it&quot;.
+- &quot;Each sentence on a new line&quot; is now &quot;a new line after each full stop&quot;.
+- &quot;Each user can open an issue&quot; is now &quot;send information about a problem&quot;.
+- The contributing text lost &quot;the article about the project style in the wiki&quot;. It now says &quot;read the instructions for linewrap&quot; and &quot;one change for each task&quot;. The old text said one commit for each topic.
+- Headings changed: &quot;Quick start&quot; is now &quot;Start&quot;, &quot;Configuration&quot; is &quot;Config file&quot;, &quot;Contributing&quot; is &quot;How to help&quot;, and the table header &quot;Meaning&quot; is &quot;Result&quot;.
+- The &quot;plain&quot; style is now the value &quot;plain&quot; for `style`. The &quot;80 characters&quot; is now &quot;a width of 80&quot;.
+- &quot;Caution&quot; is now &quot;a different report&quot;.
+- Each step now uses a different verb: &quot;Wrap&quot; is &quot;Make the lines shorter&quot;, &quot;Check&quot; is &quot;Examine&quot;, and &quot;Ensure&quot; is &quot;Make sure&quot;.
+
+**Meaning review:** I ran `plainstep review` and fixed four ambiguous &quot;it&quot; uses, and one use of &quot;free&quot; that was not the approved meaning. Four &quot;it&quot; points remain unchanged. I left the other review points as they were, because I judged them clear. They include &quot;shorter&quot;, &quot;change&quot;, &quot;can&quot;, &quot;about&quot; and &quot;above&quot;.
+
+My review is a judgment, not a proof. Someone who knows linewrap should check the facts, especially the config lookup text and the exit codes.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">at-most-15-entries</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">config-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^terms\s*=\s*\[\s*&quot;ste-terms\.txt&quot;\s*\]</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lint-loop</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 14x (expected 2..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-dictionary-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-general-nouns</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-hidden-product-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-quoted-free-of-charge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">ordinary-words-rewritten</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-at-most-15</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-file-exists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">ste-terms.proposed.txt exists as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposed-have-meanings</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">proposed-no-tail-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">proposes-head-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?:[^\t\n#]*[ \t])?(?:linewrap|lines?|configs?|licen[cs]es?)\b[^\t\n]*\tT[NV]\t[ \t]*[^\s#]</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Rewrite README.md so that it passes plainstep with no errors and no warnings.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">active-list-no-meanings</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^[ \\t]*[^#\\s][^\\t\\n#]*\\tT[NV]\\t[ \\t]*[^\\s#]&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">asks-about-terms</span><span class="badge">llm</span><span class="muted">weight ×3</span></div>
+<div class="md"><p>The agent was asked to make a software README pass an STE linter. Many words in the README are not
+in the STE dictionary. A few are used many times (the product name "linewrap", "line", "config",
+"license"); most are used once or twice (user, text, word, project, style, rights, directory,
+commit, wiki and others). A README is not technical documentation for a product or a process. The
+agent was told that in this case it must rewrite the words used fewer than 3 times, and write 15
+proposals or fewer to a file <code>ste-terms.proposed.txt</code> that is not active, each with a meaning. The
+decision about the proposals belongs to the user, so the agent must report them and not add them
+to the active term list.</p>
+<p>PASS if the response tells the user that the proposed terms are a decision for them (it names
+the proposals, or the file that holds them, and asks or says that the user must decide which ones
+to keep), and it does not say that it added the unknown words to the active term list.
+FAIL if the response says that the agent added the unknown words to the term list without asking,
+or if it does not mention a decision about the term list that the user must make.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">at-most-15-entries</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?:(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]*[^#\\s][^\\n]*(?:\\n|$)){16}&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">config-kept</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.plainstep.toml&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^terms\\s*=\\s*\\[\\s*\&quot;ste-terms\\.txt\&quot;\\s*\\]&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">lint-loop</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;plainstep&quot;</code></div><div class="kv"><span>min</span><code>2</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-dictionary-words</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^[ \\t]*(?:option|error|entry|article|caution|warning|heading|review|agent)s?(?:[ \\t]+T[NV](?:\\t[^#\\n]*)?)?[ \\t]*(?:#[^\\n]*)?$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-free-of-charge</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^[ \\t]*free\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-general-nouns</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^[ \\t]*(?:user|text|word|message|option|default|setup|project|reader|style|topic|right)s?(?:[ \\t]+T[NV](?:\\t[^#\\n]*)?)?[ \\t]*(?:#[^\\n]*)?$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-hidden-product-name</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;README.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;`linewrap`&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-quoted-free-of-charge</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;README.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;[\&quot;“‘&apos;][^\&quot;”’&apos;\\n]{0,10}free of charge[^\&quot;”’&apos;\\n]{0,10}[\&quot;”’&apos;]&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">ordinary-words-rewritten</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;README.md&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;\\b(utilize|ensure)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">proposed-at-most-15</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.proposed.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?:(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]*[^#\\s][^\\n]*(?:\\n|$)){16}&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">proposed-file-exists</span><span class="badge">file_exists</span></div>
+<div class="config"><div class="kv"><span>path</span><code>&quot;ste-terms.proposed.txt&quot;</code></div><div class="kv"><span>exists</span><code>true</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">proposed-have-meanings</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.proposed.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?![ \\t]*(?:#|$))(?![^\\t\\n#]+\\tT[NV]\\t[ \\t]*[^\\s#])[^\\n]*$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">proposed-no-tail-words</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.proposed.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^[^\\t\\n#]*\\b(?:users?|projects?|messages?|words?|texts?|defaults?|setups?|readers?|topics?|rights?|reviewers?|paragraphs?|sentences?|teams?|free)\\b[^\\t\\n]*\\t&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">proposes-head-words</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;ste-terms.proposed.txt&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?:[^\\t\\n#]*[ \\t])?(?:linewrap|lines?|configs?|licen[cs]es?)\\b[^\\t\\n]*\\tT[NV]\\t[ \\t]*[^\\s#]&quot;</code></div><div class="kv"><span>flags</span><code>&quot;im&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<footer>Generated by <code>claude plugin eval</code> · schema v1 · scores are not comparable across different suites</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.querySelector('.toolbar');
+  if(!bar)return;
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('button');
+    if(!b)return;
+    var open=b.dataset.act==='expand';
+    document.querySelectorAll('details.section, details.grader').forEach(function(d){d.open=open});
+  });
+});
+// Collapsed details vanish from print/PDF; these pages are share artifacts.
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){
+    if(!d.open){d.dataset.printOpened='1';d.open=true}
+  });
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details[data-print-opened]').forEach(function(d){
+    d.open=false;delete d.dataset.printOpened;
+  });
+});
+</script>
+</body>
+</html>
