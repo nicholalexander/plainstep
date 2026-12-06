@@ -3,13 +3,17 @@
 [![CI](https://github.com/nicholalexander/plainstep/actions/workflows/ci.yml/badge.svg)](https://github.com/nicholalexander/plainstep/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A fast, deterministic linter for **ASD-STE100 Simplified Technical English** (STE), the controlled
-language for maintenance manuals and other technical documentation.
+<!-- plainstep-disable-next-line STE-2.1 -- the official name of the standard -->
+plainstep is a fast and deterministic tool that lints text for **ASD-STE100 Simplified Technical English** (STE).
+STE is the controlled language for maintenance manuals and other technical documentation.
 
-plainstep reads plain text or Markdown and reports each offense with its file, line, column, rule,
-severity, message and suggested replacements, in the style of a compiler or of rubocop. It uses
-no AI and no statistics: dictionary lookups, fixed patterns and the word-count rules of the
-standard. The same text always gives the same result, and 1 MB of text takes about 0.2 seconds.
+plainstep reads text or Markdown. For each offense, plainstep shows the file, line, column, rule,
+severity, message and possible replacements. The output has the same structure as the output of a
+compiler or of rubocop.
+
+plainstep uses no AI and no statistics. It uses only the dictionary, constant patterns and the
+rules of the standard for the number of words. The same text always gives the same result. In
+approximately 0.2 seconds, plainstep lints 1 MB of text.
 
 ```text
 $ echo "Ensure the valve is checked by the mechanic; don't remove it." | plainstep -
@@ -27,24 +31,24 @@ $ echo "Ensure the valve is checked by the mechanic; don't remove it." | plainst
 1 file inspected, 7 offenses (4 errors, 3 warnings, 0 info)
 ```
 
-> **What plainstep cannot do.** It reports the violations that code can detect. It cannot certify
-> that a text complies with STE. The rules about meaning, topic and style need a trained reader.
-> `plainstep review` finds the places where that reader must look, and `plainstep rules` tells
-> you how each rule is checked.
+> **The limits of plainstep.** plainstep shows the offenses that code can find. It cannot tell you
+> that a text obeys all the rules of STE. For the rules about meaning, topic and style, a person
+> who knows STE must read the text. `plainstep review` finds the parts of the text that this
+> person must examine. `plainstep rules` tells you how plainstep does the check for each rule.
 >
-> plainstep is an independent project. It is not affiliated with ASD, and it does not include the
-> specification. Get ASD-STE100 free of charge from <https://www.asd-ste100.org>. See
-> [`NOTICE.md`](NOTICE.md).
+> The plainstep project operates independently of ASD. It is not affiliated with ASD, and it does
+> not include the specification. Get ASD-STE100 free of charge from <https://www.asd-ste100.org>.
+> Refer to [`NOTICE.md`](NOTICE.md).
 
 ## Install
 
-You need [Rust](https://rustup.rs) 1.88 or later.
+You must have [Rust](https://rustup.rs) 1.88 or a subsequent version.
 
 ```sh
 cargo install --git https://github.com/nicholalexander/plainstep
 ```
 
-Or from a clone:
+As an alternative, get a copy of the source code and install plainstep from that copy:
 
 ```sh
 git clone https://github.com/nicholalexander/plainstep
@@ -52,9 +56,9 @@ cd plainstep
 cargo install --path .
 ```
 
-The dictionary is built into the binary. plainstep needs no data files and no network.
+plainstep contains the dictionary. Data files and a network are not necessary.
 
-## Quick start
+## How to start
 
 **1. Lint a file.**
 
@@ -62,9 +66,9 @@ The dictionary is built into the binary. plainstep needs no data files and no ne
 plainstep manual.md
 ```
 
-**2. Declare your technical nouns.** The STE dictionary has general words only. Each project adds
-its own technical nouns ("valve", "torque wrench") and technical verbs. Until you declare them,
-plainstep reports them as unknown words. Put them in a term list:
+**2. Give your technical nouns to plainstep.** The STE dictionary has general words only. Each
+project adds its technical nouns ("valve", "torque wrench") and its technical verbs. Until
+plainstep has these words, it shows them as unknown words. Put them in a term list:
 
 ```text
 # ste-terms.txt: one term per line, a tab, then TN (technical noun) or TV (technical verb)
@@ -73,16 +77,17 @@ torque wrench	TN
 mechanic	TN
 ```
 
-**3. Add a config file,** so that plainstep finds the term list each time:
+**3. Add a config file.** Then plainstep always finds the term list:
 
 ```toml
 # .plainstep.toml
 terms = ["ste-terms.txt"]
 ```
 
-**4. Correct the text and lint again.** Errors are definite violations. Warnings are unknown
-words and checks that read local context only, so they can be wrong. When the linter is quiet,
-run `plainstep review manual.md` for the rules that need judgment.
+**4. Correct the text and lint again.** An error always shows text that does not obey a rule. A
+warning is an unknown word or the result of a check that reads only the words near a word. Thus, a
+warning can be incorrect. When plainstep shows no errors and no warnings, use
+`plainstep review manual.md` for the rules where a person must make a decision.
 
 ## Commands
 
@@ -104,16 +109,17 @@ plainstep explain 3.5                    # one rule, and what plainstep checks f
 plainstep skill --install                # install the AI agent skill
 ```
 
-Options go after the command: `plainstep review --terms t.txt manual.md`.
+Put the command first, and then the items that start with `--`:
+`plainstep review --terms t.txt manual.md`.
 
-A directory search skips hidden files, `target/`, `node_modules/` and the term lists of the
-project.
+When plainstep reads a directory, it ignores hidden files, `target/`, `node_modules/` and the term
+lists of the project.
 
 ### Output and exit codes
 
-Each line is `file:line:column: severity: [rule] message`. Severity is `E` (error), `W` (warning)
-or `I` (info). Columns are 1-based **character** positions. The JSON output also gives byte
-offsets:
+Each line is `file:line:column: severity: [rule] message`. The severity is `E` (error),
+`W` (warning) or `I` (info). Columns are 1-based **character** positions. The JSON output also
+gives byte offsets:
 
 ```json
 {"files":[{"path":"doc.txt","offenses":[{"rule":"STE-8.1","severity":"error","line":1,"column":16,
@@ -124,9 +130,9 @@ offsets:
 
 | Exit code | Meaning |
 |---|---|
-| `0` | No offense at or above `--fail-level` (default: `error`) |
-| `1` | One offense or more at or above it |
-| `2` | Usage, IO or config error |
+| `0` | No offense has the severity of `--fail-level` or a higher severity (`error`, if you do not set `--fail-level`) |
+| `1` | One offense or more has the severity of `--fail-level` or a higher severity |
+| `2` | An incorrect command, an IO error or a config error |
 
 ## Configuration
 
@@ -155,13 +161,13 @@ enabled = false
 severity = "warning"
 ```
 
-You can write rule keys in a short form: `[rules."8.1"]` and `[rules.gr6]` are correct.
+You can write short rule keys: `[rules."8.1"]` and `[rules.gr6]` are correct.
 
 ### Term lists
 
 A term list has one entry on each line: the term, a tab, and `TN` (technical noun) or `TV`
-(technical verb). A third field, after a second tab, gives the meaning of the term in your field.
-`#` starts a comment.
+(technical verb). To give the meaning of the term in your field, add one more tab and then the
+meaning. `#` starts a comment.
 
 ```text
 torque wrench	TN
@@ -172,54 +178,61 @@ backup	TN	a copy of the data   # rule 1.6
 
 - `term TN` with a space is also correct, but it cannot have a meaning.
 - A meaning cannot contain `#`.
-- Matching ignores case.
-- A term of more than one word is matched as one unit.
-- The plural of a technical noun matches automatically.
-- For a technical verb, list each form that you use (`torque TV`, `torques TV`, `torqued TV`).
-  A meaning applies only to its own line, so give each form the meaning.
-- Terms also feed the context checks: STE-1.7 reports a technical noun that is used as a verb, and
-  STE-1.13 a technical verb that is used as a noun.
+- plainstep ignores the difference between uppercase and lowercase in a term.
+- plainstep finds a term of more than one word as one item.
+- plainstep finds the plural of a technical noun automatically.
+- plainstep does not find the other words of a technical verb automatically. Add an entry for
+  each one that you use (`torque TV`, `torques TV`, `torqued TV`). A meaning is only for the line
+  that it is on. Thus, give the meaning in each of these entries.
+- Two checks also use the terms. STE-1.7 finds a technical noun that is used as a verb. STE-1.13
+  finds a technical verb that is used as a noun.
 
-The dictionary wins over a term-list entry without a meaning. For an entry of one word, plainstep
-looks up the word in the dictionary as a noun (TN) or as a verb (TV):
+An entry without a meaning does not replace the dictionary. For an entry of one word, plainstep
+examines the dictionary for the word as a noun (TN) or as a verb (TV):
 
-- **Not approved** (`option`: use ALTERNATIVE): an entry without a meaning does not change the
-  result. The word is still an STE-1.1 error, with the usual alternatives. Rules 1.6 and 1.12
-  permit a not-approved word as a technical noun or verb where it names a concept of your field:
-  "the base of the triangle" is correct STE, "the base of the unit" is not. A term list applies
-  to every use of a word, so it cannot make that difference. List the multi-word term that your
-  field uses (`backup file`), rewrite the sentence, or give the entry a meaning.
-- **Approved** (`error`): an entry without a meaning gives an approved word a second meaning.
-  plainstep gives an STE-1.1 warning. Remove the entry, use the word only with its approved
-  meaning, or give the entry a meaning.
-- **Not in the dictionary as that part of speech** (`valve`, or `fuel`, which is only a verb): the
-  entry is a correct technical noun or verb. So is a word that the dictionary itself names as a
-  technical noun (COVER (TN)), or that its note names as a technical noun or verb (`failure`,
-  `comply`). If you use a technical noun such as `fuel` as a verb ("Fuel the airplane."), you get
-  STE-1.7, and also the STE-1.1 error for the not-approved verb.
+- **A not-approved word** (`option`: use ALTERNATIVE): an entry without a meaning does not
+  change the result. The word continues to be an STE-1.1 error, with the usual alternatives. Rules
+  1.6 and 1.12 let a not-approved word be a technical noun or a technical verb where it is a
+  term of your field. For example, "the base of the triangle" is correct STE, but "the base
+  of the unit" is not. An entry has an effect each time the text uses the word. Thus, a term list
+  cannot accept one of these examples and not the other. You can add the term of more than one
+  word that your field uses (`backup file`). You can also write the sentence differently, or you
+  can give the entry a meaning.
+- **An approved word** (`error`): an entry without a meaning gives an approved word one more
+  meaning. plainstep gives an STE-1.1 warning. You can remove the entry. You can also use the word
+  only with its approved meaning, or you can give the entry a meaning.
+- **A word that the dictionary does not have as a noun (for TN) or as a verb (for TV)** (`valve`,
+  or `fuel`, which is only a verb): the entry is correct. An entry is also correct for a word
+  that the dictionary gives as a technical noun (COVER (TN)). An entry is also correct if the
+  dictionary entry tells you that the word can be a technical noun or a technical verb
+  (`failure`, `comply`). If you use a technical noun as a verb (for example, `fuel` in "Fuel the
+  airplane."), plainstep shows STE-1.7. It also shows the STE-1.1 error for the not-approved
+  verb.
 
-An entry with a meaning overrules the dictionary. Use it when your field uses a dictionary word
-as a term on purpose. Rule 1.12 lists approved verbs such as OPEN, CLOSE and LOAD that are also
-technical verbs, with the meaning of the field:
+An entry with a meaning replaces the dictionary entry for that word. Use an entry with a meaning
+when your field uses a dictionary word as a term. Rule 1.12 gives approved verbs (for example,
+OPEN, CLOSE and LOAD) that are also technical verbs, with the meaning of the field:
 
-- `charge<TAB>TV<TAB>to bill a payment card`: CHARGE (v) is approved only with the meaning "to
-  accumulate or add electrical energy". With the entry, "Charge the card." gets no finding.
-- `backup<TAB>TN<TAB>a copy of the data`: backup (n) is not approved (use EMERGENCY,
-  AUXILIARY). With the entry, "Do the backup." gets no finding.
+- `charge<TAB>TV<TAB>to bill a payment card`: the verb CHARGE is approved only with the meaning "to
+  accumulate or add electrical energy". With the entry, the sentence "Charge the card." has no
+  offense.
+- `backup<TAB>TN<TAB>a copy of the data`: the noun `backup` is not approved (use EMERGENCY,
+  AUXILIARY). With the entry, the sentence "Do the backup." has no offense.
 
-The word can still have its dictionary meaning in the same text ("Charge the battery."). So
-`plainstep review` asks a question at each use of such an entry: STE-1.6 for a TN, STE-1.12 for a
-TV. On an entry of more than one word, or on a word that the dictionary does not have, the meaning
-is only documentation.
+The word can also have its dictionary meaning in the same text ("Charge the battery."). Thus,
+`plainstep review` gives a review point each time the text uses such an entry: STE-1.6 for a TN,
+STE-1.12 for a TV. For an entry of more than one word, or for a word that the dictionary does not
+have, the meaning is only information.
 
-A term of more than one word can contain any word (rule 1.6): `option list` and
+Each word is permitted in a term of more than one word (rule 1.6): `option list` and
 `fuel return line` are correct entries.
 
-`plainstep terms FILE` shows how many times a file uses each entry, and lists the entries that it
-does not use. It also shows the dictionary status of each entry of one word (`dict:not-approved`,
-`dict:approved`, `dict:meaning`, or blank) and the meaning, if there is one. The last lines list
-the entries without a meaning that hide a dictionary word, and the entries that overrule the
-dictionary with a meaning:
+`plainstep terms FILE` shows how many times a file uses each entry, and the entries that the file
+does not use. This command also shows the dictionary status of each entry of one word
+(`dict:not-approved`, `dict:approved`, `dict:meaning`, or no text) and the meaning, if there is
+one. The last lines show two groups of entries. One group is the entries without a meaning for a
+word that the dictionary has. The other group is the entries with a meaning that replace a
+dictionary entry:
 
 ```text
    2  TN  dict:meaning       backup  'a copy of the data'
@@ -231,13 +244,16 @@ dictionary with a meaning:
 2 entries overrule the dictionary with a meaning: backup, charge
 ```
 
-`plainstep unknown FILE...` lists the words that are not in the dictionary or the term list (the
-STE-1.1 "not in the STE dictionary" findings). It gives each word one time, with the number of
-uses and the position of the first use. The most-used words come first. A plural is counted with
-its singular, if the singular is also unknown. Use it to choose the terms of a text: a word that
-the text uses many times is probably a term, and a word that it uses one time is probably easier
-to rewrite. `--min 3` hides the words that the text uses fewer than 3 times, and `--format json`
-gives the list as JSON. The command takes the same options as lint (`--terms`, `--config`).
+`plainstep unknown FILE...` shows the words that are not in the dictionary or the term list (the
+STE-1.1 "not in the STE dictionary" offenses). This command gives each word one time. For each
+word, the command gives the number of times that the text uses the word, and the position of the
+first time. The words that the text uses most come first. A plural is counted with its singular,
+if the singular is also unknown.
+
+Use this command to select the terms of a text. A word that the text uses many times is usually a
+term. A word that the text uses one time is usually easier to write differently. `--min 3` removes
+the words that the text uses less than 3 times, and `--format json` gives the list as JSON. This
+command accepts the same items that start with `--` as `plainstep FILE` (`--terms`, `--config`).
 
 ```text
   12  valve       3:10
@@ -258,15 +274,21 @@ Put a directive in an HTML comment, or after `#` or `//`:
 <!-- plainstep-disable 2.1, 9.3 -->   ...   <!-- plainstep-enable 2.1, 9.3 -->
 ```
 
-With no IDs, a directive applies to all rules.
+A directive without IDs has an effect on all rules.
 
 ## Review points
 
-Many STE rules are about meaning: the approved meaning of a word, the item that a pronoun refers
-to, one name for one item, one topic in each paragraph, the risk in a warning. Code cannot decide
-them. But code can find the places where a person or an AI agent must decide.
-`plainstep review FILE` lists those places as questions. They are not offenses, and the exit code
-is always 0.
+Many STE rules are about meaning:
+
+- The approved meaning of a word
+- The item that a pronoun refers to
+- One name for one item
+- One topic in each paragraph
+- The risk in a safety instruction.
+
+Code cannot make a decision about these rules. But code can find the parts of a text where a
+person or an AI agent must make a decision. `plainstep review FILE` shows these parts as
+questions. They are not offenses, and the exit code is always 0.
 
 ```text
 accumulator.md:3:16: R: [STE-1.3] 'charged': CHARGE (v) is approved only with the meaning "To accumulate or add electrical energy". Is that the meaning here? For other meanings, use: FILL (v), PRESSURIZE (v).
@@ -274,40 +296,45 @@ accumulator.md:3:95: R: [GR-3] 'it' could refer to: technician, accumulator, bra
 accumulator.md:5:4: R: [STE-3.7] 'Make an adjustment': a noun describes the action. Use the approved verb ADJUST (v) if it gives the same information.
 ```
 
-| Rule | What `plainstep review` finds |
+| Rule | The items that `plainstep review` finds |
 |---|---|
-| STE-1.3 | approved words that have a restricted meaning, one time for each word with the number of uses |
-| STE-1.6 | each use of a TN entry with a meaning that overrules the dictionary (is this use the term?) |
-| STE-1.12 | each use of a TV entry with a meaning that overrules the dictionary (which meaning?) |
-| STE-1.11 | a technical noun inside a longer one ("level sensor" and "ultrasonic level sensor") |
+| STE-1.3 | approved words that are approved only for some meanings, one time for each word with the number of times that the text uses the word |
+| STE-1.6 | each time that the text uses a TN entry that replaces a dictionary entry (is the word the term here?) |
+| STE-1.12 | each time that the text uses a TV entry that replaces a dictionary entry (which meaning?) |
+| STE-1.11 | a technical noun in a longer technical noun ("level sensor" and "ultrasonic level sensor") |
 | STE-3.7 | do, make or give + the noun of an approved verb ("make an adjustment") |
-| STE-4.3 | sentences that list several items or actions |
-| STE-4.5 | an instruction verb directly before a singular noun (is an article missing?) |
+| STE-4.3 | a sentence that gives a list of items or of steps |
+| STE-4.5 | an instruction verb directly before a singular noun (is "a", "an" or "the" missing?) |
 | STE-6.5 | paragraphs of five or more sentences |
-| STE-7.3 | WARNING and CAUTION blocks that do not give a risk or a result |
+| STE-7.3 | a `WARNING` or a `CAUTION` that does not give a risk or a result |
 | STE-8.3 | parentheses that contain a clause |
-| STE-9.2 | restricted uses such as go down, go up, turn + a color, above or below + a value, see if |
-| GR-2 | "with" + a hidden condition, or "with the …" after an object (the tool, or which item?) |
+| STE-9.2 | words with a meaning that is not approved, for example go down, go up, turn + a color, above or below + a value, see if |
+| GR-2 | "with" + a condition, or "with the …" after an object (the tool, or which item?) |
 | GR-3 | pronouns with more than one possible item before them |
 | GR-4 | "this", "these" and "those" as pronouns |
 
-Inline directives also suppress review points.
+Inline directives also prevent review points.
 
 ## AI agent skill
 
-The binary includes an agent skill, `plainstep-fix`. It teaches an AI coding agent, such as
-Claude Code, to make a file comply with STE in two phases:
+plainstep includes an agent skill, `plainstep-fix`. The skill tells an AI agent that writes code
+(for example, Claude Code) how to make a file obey the rules of STE in two phases:
 
-1. **Lint phase.** The agent lints the file, corrects the errors and then the warnings, decides
-   for each unknown word if it is a technical noun (add it to the term list) or an ordinary word
-   (write it differently), and lints again until the file is clean.
-2. **Meaning phase.** The agent judges each `plainstep review` point and reads the text for the
-   rules that no tool can find.
+1. **Lint phase.** The agent lints the file and corrects the errors and then the warnings. For
+   each unknown word, the agent makes a decision. If the word is a technical noun, the agent adds
+   it to the term list. If the word is a general word, the agent writes it differently. The agent
+   lints the file again until the file has no errors and no warnings.
+   <!-- plainstep-disable-next-line STE-1.7 -- "Meaning" is a noun in this name -->
+2. **Meaning phase.** The agent makes a decision about each `plainstep review` point. Then the
+   agent reads the text for the rules that no tool can find.
 
-The skill tells the agent to keep values, safety content and the order of steps, to ask when a
-sentence is ambiguous, and never to invent a risk for a warning. At the end the agent reports
-what it changed, the terms that it added, the offenses that remain, and its decision for each
-review point.
+The skill tells the agent to keep values, safety instructions and the sequence of steps. The
+skill also tells the agent to get a decision from a person if a sentence has more than one
+possible meaning. The skill tells the agent not to add a risk to a safety instruction if the text
+does not give the risk.
+
+At the end, the agent gives a report. The report has the changes, the added terms, the offenses
+that stay, and the decision for each review point.
 
 ```sh
 plainstep skill                            # print SKILL.md
@@ -315,84 +342,94 @@ plainstep skill --install                  # write .claude/skills/plainstep-fix/
 plainstep skill --install ~/.claude/skills # install for all projects
 ```
 
-The skill is built into the binary, so an installed skill agrees with the version of the tool.
-Its source is in [`plugin/skills/plainstep-fix/`](plugin/skills/plainstep-fix/).
+plainstep contains the skill. Thus, an installed skill agrees with the version of plainstep.
+The source of the skill is in [`plugin/skills/plainstep-fix/`](plugin/skills/plainstep-fix/).
 
-The skill has **behavior evals** in [`plugin/evals/`](plugin/evals/): thirteen cases that give an
-agent a small project and grade the result. For example, one case has a CAUTION with no reason,
-and the agent must ask for the risk and not invent one.
+The skill has 15 tests in [`plugin/evals/`](plugin/evals/). Each test gives an agent a small
+project and examines the result. For example, one test has a `CAUTION` that does not give the
+risk. The agent must get the risk from a person and must not write a risk that the text does not
+give.
 
 ## Rule coverage
 
 | Status | Rules |
 |---|---|
-| Deterministic | 1.1, 1.4, 1.14, 3.1, 3.2, 3.4, 3.5, 4.2, 5.1, 6.3, 6.6, 8.1, GR-1, GR-6, GR-7, GR-8 |
-| Heuristic (deterministic code that reads local context; it can misfire) | 1.2, 1.7, 1.13, 2.1, 3.6, 5.2, 5.3, 5.4, 5.5, 7.1, 7.2, 9.3 |
-| Review (`plainstep review` finds candidates; a reader decides) | 1.3, 1.6, 1.11, 1.12, 3.7, 4.3, 4.5, 6.5, 7.3, 8.3, 9.2, GR-2, GR-3, GR-4 |
-| Supporting (they feed other checks) | 3.3 (participle as adjective), 4.1, 8.4 to 8.7 (word count) |
-| Not checkable (a reader must check them) | 1.5, 1.8 to 1.10, 2.2, 4.4, 6.1, 6.2, 6.4, 8.2, 9.1, 9.4, GR-5 |
+| `deterministic` | 1.1, 1.4, 1.14, 3.1, 3.2, 3.4, 3.5, 4.2, 5.1, 6.3, 6.6, 8.1, GR-1, GR-6, GR-7, GR-8 |
+| `heuristic` (the code always gives the same result, but it reads only the words near a word. The result can be incorrect.) | 1.2, 1.7, 1.13, 2.1, 3.6, 5.2, 5.3, 5.4, 5.5, 7.1, 7.2, 9.3 |
+| `review` (`plainstep review` finds the parts of the text to examine. A person makes the decision.) | 1.3, 1.6, 1.11, 1.12, 3.7, 4.3, 4.5, 6.5, 7.3, 8.3, 9.2, GR-2, GR-3, GR-4 |
+| `supporting` (these rules give data to other checks) | 3.3 (participle as adjective), 4.1, 8.4 to 8.7 (the number of words) |
+| `not checkable` (a person must examine the text for these rules) | 1.5, 1.8 to 1.10, 2.2, 4.4, 6.1, 6.2, 6.4, 8.2, 9.1, 9.4, GR-5 |
 
 The numbers are the rule numbers of ASD-STE100 Issue 9. GR-1 to GR-8 are its general
-recommendations. [`docs/how-it-works.md`](docs/how-it-works.md) tells you how plainstep decides
-the sentence type, counts words and finds the part of speech of a word.
+recommendations. [`docs/how-it-works.md`](docs/how-it-works.md) tells you how plainstep finds
+the sentence type and counts words. This file also tells you how plainstep finds if a word is a
+noun, a verb or a different type of word.
 
-## Accuracy
+## Test results
 
-plainstep is tested on two sets of labelled sentences.
+The tests of plainstep use two sets of sentences that have labels.
 
-**The project corpus** ([`tests/fixtures/corpus.tsv`](tests/fixtures/corpus.tsv)) has about 400
-pairs that were written for this project: a correct STE text, and the same content with one rule
-broken. The test suite asserts both sides on each run:
+**The sentence pairs of the project.** [`tests/fixtures/corpus.tsv`](tests/fixtures/corpus.tsv)
+has approximately 400 pairs that were written for this project. Each pair has a correct STE text,
+and the same information in a text that does not obey one rule. Each time the tests of the project
+operate, they examine the two texts of each pair:
 
 | Check | Result |
 |---|---|
 | Each correct text | no error and no warning |
-| Each incorrect text | the rule that it breaks is reported |
-| Coverage | each rule that plainstep can report has six pairs or more; STE-1.1 has 160, for about 160 different words |
+| Each incorrect text | plainstep shows the rule that the text does not obey |
+| Number of pairs | each rule for which plainstep can show an offense has six pairs or more. STE-1.1 has 160, for approximately 160 different words |
 
-**The dictionary examples of the specification.** The ASD-STE100 dictionary gives example
-sentences for its words. They are in [`data/examples.tsv`](data/examples.tsv) (ASD's text, see
-[`NOTICE.md`](NOTICE.md)), and plainstep is measured on them
+**The dictionary examples of ASD-STE100.** The ASD-STE100 dictionary gives example sentences for
+its words. They are in [`data/examples.tsv`](data/examples.tsv) (ASD's text, refer to
+[`NOTICE.md`](NOTICE.md)), and the project uses them for a test of plainstep
 ([`docs/dictionary.md`](docs/dictionary.md)):
 
 | Set | Result |
 |---|---|
-| 3,007 examples in STE, as printed (ALL CAPS) | none gets a finding of error level |
-| The same 3,007 examples in sentence case | none gets a finding of error level |
-| 1,957 examples that are not STE | 98.9% get a finding. 96.2% get a finding that is not an unknown word. 86.9% get an error. |
-| Examples for single words that are not approved | the word itself is reported in 97.4% (1,772 of 1,819) |
+| 3,007 examples in STE, in ALL CAPS (the same as in the dictionary) | none has an error |
+| The same 3,007 examples with the uppercase and lowercase of a usual sentence | none has an error |
+| 1,957 examples that are not STE | 98.9% have an offense. 96.2% have an offense that is not an unknown word. 86.9% have an error. |
+| Examples for an entry of one word that is not approved | plainstep shows that word in 97.4% (1,772 of 1,819) |
 
-The results use a term list for the technical nouns that the examples contain, in the same way
-as a real project. Four of these words (coating, detail, form, regulation) are not approved in
-the dictionary, so their entries give the meaning that the examples use ("the record form"). The
-entries also hide the word in the examples that are not STE and use it with its general meaning
-("The seal is in the form of an ellipse."). Lint cannot see that difference; `plainstep review`
-asks about each use. See [`docs/known-issues.md`](docs/known-issues.md).
+The results use a term list for the technical nouns that the examples contain. A project that
+uses plainstep does the same. Four of these words (`coating`, `detail`, `form`, `regulation`) are
+not approved in the dictionary. Thus, their entries give the meaning that the examples use ("the
+record form").
 
-## Known limitations
+Because of these entries, plainstep also shows no offense for the word in some examples that are
+not STE. These examples use the word with its general meaning ("The seal is in the form of an
+ellipse."). plainstep cannot find that difference when it lints. `plainstep review` gives a
+review point each time the text uses the word. Refer to
+[`docs/known-issues.md`](docs/known-issues.md).
 
-- **Capitalized words in a sentence** are read as proper nouns, and they are not looked up. This
-  includes headings in Title Case. `--strict` looks them up.
-- **ALL-CAPS words of 2 to 6 letters** in mixed-case text are read as acronyms or labels (`OFF`,
-  `ON`). Each counts as one word, and they are not looked up unless you use `--strict`.
-- **Words that are technical nouns in your context.** A word that is not approved can be part of
-  a technical noun ("outlet port"). plainstep cannot know this. It reports an error until the term
+## Known limits
+
+- **Words in a sentence that start with an uppercase letter** are read as names, and plainstep
+  does not compare them with the dictionary. These words include the words of headings in Title
+  Case. With `--strict`, plainstep compares them with the dictionary.
+- **Uppercase words of 2 to 6 letters** in text that also has lowercase letters are read as
+  acronyms or labels (`OFF`, `ON`). Each of them counts as one word. plainstep does not compare
+  them with the dictionary unless you use `--strict`.
+- **Words that are technical nouns in your field.** A word that is not approved can be part of
+  a technical noun ("outlet port"). plainstep cannot know this. It shows an error until the term
   is in your term list.
-- **The heuristic rules** (1.2, 2.1, 3.6, 5.2, 9.3 and others) read only the words near a word, so
-  they can misfire. If one is noisy in your project, set its severity or disable it in
-  `.plainstep.toml`. Then [tell us](https://github.com/nicholalexander/plainstep/issues/new/choose):
-  a sentence that shows the problem is the most useful report.
-- **Word count.** A proper noun that contains a comma, and a document title in running text, are
-  counted as more words than a person counts.
+- **The rules with the status `heuristic`** (1.2, 2.1, 3.6, 5.2, 9.3 and other rules) read only
+  the words near a word. Thus, they can give incorrect results. If one of them gives many
+  incorrect offenses in your project, set its severity or stop the rule in `.plainstep.toml`. Then
+  [send a report](https://github.com/nicholalexander/plainstep/issues/new/choose). A sentence
+  that shows the problem is the report that helps most.
+- **The number of words.** For a name that contains a comma, and for the name of a document in a
+  sentence, plainstep counts more words than a person counts.
 
-[`docs/known-issues.md`](docs/known-issues.md) lists the wrong findings and the misses that we
-know about, each with a sentence that shows it.
+[`docs/known-issues.md`](docs/known-issues.md) gives the known incorrect offenses and the known
+offenses that plainstep does not find. Each one has a sentence that shows it.
 
 ## Contributing
 
-Reports of wrong findings, new corpus sentences and code are all welcome. Read
-[`CONTRIBUTING.md`](CONTRIBUTING.md) first: it has the setup, the test layout, and one rule that
-is not about code (no text from the specification).
+The project wants reports of incorrect offenses, new sentences for `corpus.tsv`, and code. First,
+read [`CONTRIBUTING.md`](CONTRIBUTING.md). It gives the steps to prepare, the structure of the
+tests, and one rule that is not about code (no text from ASD-STE100).
 
 ```sh
 cargo test --workspace     # about one second after the build
@@ -400,7 +437,7 @@ cargo test --workspace     # about one second after the build
 
 ## License
 
-The source code is released under the [MIT license](LICENSE).
+The [MIT license](LICENSE) is the license of the source code.
 
 ASD-STE100 is a standard and a registered trade mark of ASD. The word list in `data/` comes from
 that standard, and the MIT license does not apply to ASD's rights in it. Read
