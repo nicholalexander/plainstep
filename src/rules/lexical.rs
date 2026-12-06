@@ -1,6 +1,7 @@
 //! Word-level dictionary checks. One pass, several rule IDs, because they share the analysis:
 //!   STE-1.1  not-approved words (error) and unknown words (warning by default)
-//!            a one-word term-list entry for a dictionary word does not hide it (see `term_status`)
+//!            a one-word term-list entry for a dictionary word hides it only with a meaning
+//!            (see `term_status` and `overruled_term`)
 //!   STE-1.2  approved word used as a part of speech it is not approved for
 //!   STE-1.4  unlisted comparative / superlative of an approved adjective
 //!   STE-1.7  technical noun (term list) used as a verb
@@ -12,7 +13,7 @@ use super::{Ctx, Rule};
 use crate::diagnostic::{Diagnostic, RuleId, Severity, Span};
 use crate::lexicon::function_words as fw;
 use crate::lexicon::pos::{self, PosGuess};
-use crate::lexicon::{Dictionary, Entry, Form, Pos, Sense, TermKind};
+use crate::lexicon::{Dictionary, Entry, Form, Pos, Sense, TermKind, TermList};
 use crate::source::BlockKind;
 use crate::text::{Sentence, Token, TokenKind};
 
@@ -111,13 +112,19 @@ impl Lexical {
 
         // A single-word term-list entry does not override the dictionary: the dictionary's verdict
         // on the word, in the entry's part of speech, comes first. STE itself permits a
-        // not-approved word as a technical noun or verb in some contexts (rules 1.6 and 1.12), but
-        // a term list applies to every use of the word, also its general meaning. So plainstep
-        // accepts such a word only inside a multi-word entry.
+        // not-approved word as a technical noun or verb in some contexts (rules 1.6 and 1.12), and
+        // an approved verb as a technical verb with a field meaning (rule 1.12). But a term list
+        // applies to every use of the word, also its general meaning. So plainstep accepts such a
+        // word inside a multi-word entry, or when the entry declares its meaning. Then each use
+        // is a review point (`plainstep review`): is this use the term?
         let mut term_note: Option<String> = None;
         if let Some(kind) = ctx.terms.get(w) {
             let entry = ctx.terms.entry_for(w).unwrap_or_else(|| w.to_string());
-            match term_status(ctx.dict, w, kind) {
+            let mut status = term_status(ctx.dict, w, kind);
+            if ctx.terms.meaning_for(&entry).is_some() {
+                status = TermStatus::Free;
+            }
+            match status {
                 TermStatus::Free => {
                     let before = out.len();
                     check_term_usage(s, i, kind, ctx, out);
@@ -143,7 +150,7 @@ impl Lexical {
                         ("technical noun", "1.6", "'the base of the triangle', not 'the base of the unit'")
                     };
                     term_note = Some(format!(
-                        " '{entry}' is in your term list, but the STE dictionary does not approve it. STE permits a not-approved word as a {what} only where it names a concept of your field (rule {rule}: {example}). A term list cannot see that difference, so plainstep does not accept a one-word entry for a not-approved word. Rewrite the sentence, or list the multi-word term that your field uses."
+                        " '{entry}' is in your term list, but the STE dictionary does not approve it. STE permits a not-approved word as a {what} only where it names a concept of your field (rule {rule}: {example}). A term list cannot see that difference, so plainstep does not accept a one-word entry for a not-approved word without a meaning. Rewrite the sentence, or list the multi-word term that your field uses. {GIVE_MEANING}"
                     ));
                 }
             }
@@ -336,7 +343,11 @@ impl Lexical {
                 || part.chars().count() == 1
                 || PREFIXES.contains(&part)
                 // A not-approved part stays a finding, also when the part alone is a term-list entry.
-                || ctx.terms.get(part).is_some_and(|k| term_status(ctx.dict, part, k) != TermStatus::NotApproved)
+                // A meaning makes the entry accepted (rules 1.6, 1.12).
+                || ctx.terms.get(part).is_some_and(|k| {
+                    term_status(ctx.dict, part, k) != TermStatus::NotApproved
+                        || ctx.terms.entry_for(part).is_some_and(|e| ctx.terms.meaning_for(&e).is_some())
+                })
                 || matches!(part, "and" | "or" | "to" | "by" | "in" | "off" | "on" | "out" | "up")
             {
                 continue;
@@ -372,6 +383,51 @@ impl Lexical {
     }
 }
 
+/// The sentence that the STE-1.1 findings for a one-word entry add: how to declare a deliberate,
+/// context-bound use of a dictionary word (rules 1.6, 1.12).
+const GIVE_MEANING: &str =
+    "To use it as a term of your field, give the entry a meaning: `charge<TAB>TV<TAB>to bill a payment card`.";
+
+/// A single-word term-list entry that overrules the dictionary with a meaning.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OverruledTerm {
+    /// The entry ("backup" for a use of "backups").
+    pub entry: String,
+    pub kind: TermKind,
+    /// The meaning that the entry declares.
+    pub meaning: String,
+    /// The dictionary status of the word: `Approved` or `NotApproved`, never `Free`.
+    pub status: TermStatus,
+    /// For a not-approved word: the dictionary's alternatives ("EMERGENCY (n)").
+    pub alternatives: Vec<String>,
+}
+
+/// The entry that a use of the word `lower` matches, if it is a single-word entry for a word that
+/// the dictionary has in the entry's part of speech, and the entry has a meaning. Lint accepts
+/// such a use; review asks about it.
+pub fn overruled_term(dict: &Dictionary, terms: &TermList, lower: &str) -> Option<OverruledTerm> {
+    let kind = terms.get(lower)?;
+    let entry = terms.entry_for(lower)?;
+    let meaning = terms.meaning_for(&entry)?.to_string();
+    let status = term_status(dict, lower, kind);
+    let mut alts: Vec<String> = Vec::new();
+    match status {
+        TermStatus::Free => return None,
+        TermStatus::Approved(_) => {}
+        TermStatus::NotApproved => {
+            let pos = if kind == TermKind::Verb { Pos::Verb } else { Pos::Noun };
+            for s in dict.analyze(lower).senses.iter().filter(|s| s.pos == pos && !s.approved) {
+                for a in alternatives(dict.entry(s.entry)) {
+                    if !alts.contains(&a) {
+                        alts.push(a);
+                    }
+                }
+            }
+        }
+    }
+    Some(OverruledTerm { entry, kind, meaning, status, alternatives: alts })
+}
+
 /// What the dictionary says about a single-word term-list entry, in the entry's part of speech
 /// (noun for a TN, verb for a TV).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -384,7 +440,8 @@ pub enum TermStatus {
     Approved(Sense),
     /// The dictionary has the word in that part of speech only as a not-approved word. The entry
     /// does not make it approved: STE permits it as a technical noun or verb only in some contexts
-    /// (rules 1.6, 1.12), which a term list cannot express. A multi-word entry can contain it.
+    /// (rules 1.6, 1.12). A multi-word entry can contain it, and an entry with a meaning declares
+    /// that context (see `overruled_term`).
     NotApproved,
 }
 
@@ -436,7 +493,7 @@ fn approved_term(ctx: &Ctx, t: &Token, entry: &str, sense: Sense) -> Diagnostic 
         ctx.severity("STE-1.1", Severity::Error).min(Severity::Warning),
         t.span,
         format!(
-            "'{entry}' is an approved STE word{with}. A term-list entry gives it a second meaning. Remove the entry, or use the word only with its approved meaning."
+            "'{entry}' is an approved STE word{with}. A term-list entry gives it a second meaning. Remove the entry, or use the word only with its approved meaning. {GIVE_MEANING}"
         ),
     )
 }

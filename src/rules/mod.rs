@@ -17,7 +17,7 @@ mod sentences;
 mod spelling;
 mod verbs;
 
-pub use lexical::{TermStatus, term_status};
+pub use lexical::{OverruledTerm, TermStatus, overruled_term, term_status};
 
 /// How a rule is checked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -118,7 +118,7 @@ pub fn catalog() -> &'static [RuleMeta] {
             "Words must be approved, or declared as technical terms",
             Deterministic,
             Some(Error),
-            "Not-approved dictionary words are errors (with the approved alternatives). Words in neither the dictionary nor the term list are warnings, and so are words the dictionary lists only as not-approved verbs when they are used as nouns (possible technical nouns, e.g. 'the fuel pump'). Inside hyphenated groups, not-approved parts are warnings. A term-list entry of one word does not override the dictionary: a not-approved word stays an error, and an entry for an approved word is a warning (it gives the word a second meaning)."
+            "Not-approved dictionary words are errors (with the approved alternatives). Words in neither the dictionary nor the term list are warnings, and so are words the dictionary lists only as not-approved verbs when they are used as nouns (possible technical nouns, e.g. 'the fuel pump'). Inside hyphenated groups, not-approved parts are warnings. A term-list entry of one word does not override the dictionary: a not-approved word stays an error, and an entry for an approved word is a warning (it gives the word a second meaning). An entry with a meaning (`charge<TAB>TV<TAB>to bill a payment card`) overrules the dictionary: lint accepts the word, and `plainstep review` asks about each use (rules 1.6, 1.12)."
         ),
         r!(
             "STE-1.2",
@@ -151,9 +151,9 @@ pub fn catalog() -> &'static [RuleMeta] {
         r!(
             "STE-1.6",
             "Unapproved words only as or inside technical nouns",
-            NotCheckable,
-            None,
-            "Declare technical nouns in the term list."
+            Review,
+            Some(Info),
+            "Declare technical nouns in the term list. A one-word TN entry for a dictionary word needs a meaning (`backup<TAB>TN<TAB>a copy of the data`). `plainstep review`: each use of such an entry, with the entry's meaning and the dictionary's word or alternatives. Is this use the term?"
         ),
         r!(
             "STE-1.7",
@@ -181,9 +181,9 @@ pub fn catalog() -> &'static [RuleMeta] {
         r!(
             "STE-1.12",
             "Technical verbs are allowed by category",
-            Supporting,
-            None,
-            "Declare technical verbs (TV) in the term list."
+            Review,
+            Some(Info),
+            "Declare technical verbs (TV) in the term list. A TV entry for a dictionary verb needs a meaning (`charge<TAB>TV<TAB>to bill a payment card`). `plainstep review`: each use of such an entry, with the entry's meaning and the dictionary's meaning or alternatives. Which meaning does this use have?"
         ),
         r!(
             "STE-1.13",

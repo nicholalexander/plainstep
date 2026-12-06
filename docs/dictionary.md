@@ -53,11 +53,12 @@ Three tests in `tests/it/corpus.rs` use it:
 - For each word that is not approved, the incorrect example gets a finding on that word.
 
 ```sh
-cargo test --release --test it spec_ -- --include-ignored --nocapture
+cargo test --release --test it spec_ -- --nocapture
 ```
 
 The command prints the statistics that the README gives. The technical nouns that the examples
-use are in `tests/fixtures/spec_examples_terms.txt`. To test a different examples file, set
+use are in `tests/fixtures/spec_examples_terms.txt`. Four of them (coating, detail, form,
+regulation) are not-approved nouns, so their entries give the meaning that the examples use. To test a different examples file, set
 `PLAINSTEP_SPEC_EXAMPLES` to its path.
 
 The other corpus tests use `tests/fixtures/corpus.tsv`, which this project wrote.

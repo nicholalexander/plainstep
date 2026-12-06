@@ -4,6 +4,11 @@
 //! plainstep [PATHS|-]... [options]   lint files, directories or stdin (the default command)
 //! plainstep rules                    list every rule: ID, status, default severity, title
 //! plainstep explain <ID>             describe one rule ("8.1", "STE-8.1", "gr6")
+//! plainstep review [PATHS]...        review points for the rules that code cannot decide
+//! plainstep terms [PATHS]...         term-list entries: uses and dictionary status
+//! plainstep unknown [PATHS]...       the words that are not in the STE dictionary, with counts
+//! plainstep word <WORD>              look up a word in the STE dictionary
+//! plainstep skill [--install [DIR]]  print or install the bundled agent skill
 //! ```
 //! Exit codes: 0 = no offense at or above `--fail-level`; 1 = offenses at or above it;
 //! 2 = usage, IO or config error. A file named like a subcommand can be passed as `./rules`.
@@ -60,6 +65,15 @@ enum Command {
     },
     /// Show which term-list entries the files use, and which are unused (safe to remove).
     Terms {
+        #[command(flatten)]
+        lint: LintArgs,
+    },
+    /// List the words that are not in the STE dictionary (the STE-1.1 findings after the term
+    /// list), each once, with the number of uses. Most-used words first. Exit code 0.
+    Unknown {
+        /// Do not show words used fewer than N times.
+        #[arg(long, value_name = "N", default_value_t = 1)]
+        min: usize,
         #[command(flatten)]
         lint: LintArgs,
     },
@@ -150,7 +164,7 @@ impl From<Level> for Severity {
 /// Directories never searched. Hidden files and directories (names starting with '.') are skipped too.
 const SKIP_DIRS: &[&str] = &["target", "node_modules"];
 const EXTENSIONS: &[&str] = &["txt", "md", "markdown"];
-const SUBCOMMANDS: &[&str] = &["rules", "explain", "word", "review", "terms", "skill"];
+const SUBCOMMANDS: &[&str] = &["rules", "explain", "word", "review", "terms", "unknown", "skill"];
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
@@ -165,6 +179,7 @@ fn main() -> ExitCode {
         Some(Command::Skill { install: Some(dir), force }) => install_skill(&dir, force),
         Some(Command::Review { lint: args }) => run(args, Mode2::Review),
         Some(Command::Terms { lint: args }) => run(args, Mode2::Terms),
+        Some(Command::Unknown { lint: args, min }) => run(args, Mode2::Unknown(min)),
         None => run(cli.lint, Mode2::Lint),
     };
     result.unwrap_or_else(|e| {
@@ -256,14 +271,21 @@ fn term_usage(linter: &Linter, sources: &[(String, String, InputFormat)]) -> Exi
     // (rule 1.6), so it has no status.
     let mut hide_not_approved: Vec<&str> = Vec::new();
     let mut hide_approved: Vec<&str> = Vec::new();
+    let mut overrule: Vec<&str> = Vec::new();
     for (t, kind) in &entries {
         let k = match kind {
             plainstep::lexicon::TermKind::Noun => "TN",
             plainstep::lexicon::TermKind::Verb => "TV",
         };
         let status = if t.contains(' ') { TermStatus::Free } else { rules::term_status(linter.dictionary(), t, *kind) };
+        let meaning = terms.meaning_for(t);
         let col = match status {
             TermStatus::Free => "",
+            // The entry declares the meaning that overrules the dictionary (rules 1.6, 1.12).
+            _ if meaning.is_some() => {
+                overrule.push(t);
+                "dict:meaning"
+            }
             TermStatus::Approved(_) => {
                 hide_approved.push(t);
                 "dict:approved"
@@ -273,7 +295,8 @@ fn term_usage(linter: &Linter, sources: &[(String, String, InputFormat)]) -> Exi
                 "dict:not-approved"
             }
         };
-        println!("{:>4}  {k}  {col:<17}  {t}", used.get(t).copied().unwrap_or(0));
+        let shown = meaning.map(|m| format!("  '{m}'")).unwrap_or_default();
+        println!("{:>4}  {k}  {col:<17}  {t}{shown}", used.get(t).copied().unwrap_or(0));
     }
     println!();
     println!("{} terms, {} used, {} unused", entries.len(), entries.len() - unused.len(), unused.len());
@@ -293,6 +316,143 @@ fn term_usage(linter: &Linter, sources: &[(String, String, InputFormat)]) -> Exi
             n => (format!("{n} entries"), "give approved words a second meaning"),
         };
         println!("{n} {verb}: {}", hide_approved.join(", "));
+    }
+    if !overrule.is_empty() {
+        let (n, verb) = match overrule.len() {
+            1 => ("1 entry".to_string(), "overrules"),
+            n => (format!("{n} entries"), "overrule"),
+        };
+        println!("{n} {verb} the dictionary with a meaning: {}", overrule.join(", "));
+    }
+    ExitCode::SUCCESS
+}
+
+// ---------------------------------------------------------------------------------------------
+// unknown
+
+/// One unknown word (a lowercase form, with the plurals merged into it) and its uses.
+struct UnknownWord {
+    word: String,
+    count: usize,
+    /// The forms that the text uses ("valve", "valves").
+    forms: std::collections::BTreeSet<String>,
+    /// First use: (input index, line, column).
+    first: (usize, u32, u32),
+}
+
+/// The words that STE-1.1 reports as "not in the STE dictionary", from the same findings as lint
+/// (after the term list, the directives and the proper-noun rule). Each word appears once, by
+/// lowercase form; a plural goes into its singular when the singular is also unknown.
+fn unknown_words(linter: &Linter, sources: &[(String, String, InputFormat)]) -> Vec<UnknownWord> {
+    use std::collections::BTreeMap;
+    let mut by_form: BTreeMap<String, UnknownWord> = BTreeMap::new();
+    for (n, (_, src, fmt)) in sources.iter().enumerate() {
+        for d in linter.lint(src, *fmt) {
+            if d.rule != "STE-1.1" || !d.message.contains("not in the STE dictionary") {
+                continue;
+            }
+            let Some(text) = src.get(d.span.start..d.span.end) else { continue };
+            let form = text.to_lowercase().replace(['’', '‘'], "'");
+            let pos = (n, d.line, d.col);
+            let w = by_form.entry(form.clone()).or_insert_with(|| UnknownWord {
+                word: form.clone(),
+                count: 0,
+                forms: [form].into(),
+                first: pos,
+            });
+            w.count += 1;
+            w.first = w.first.min(pos);
+        }
+    }
+    // Merge each plural into its singular ("valves" -> "valve"), if the singular is also unknown.
+    let forms: std::collections::BTreeSet<String> = by_form.keys().cloned().collect();
+    let target = |form: &str| -> Option<String> {
+        plainstep::lexicon::terms::singulars(form).into_iter().find(|s| s != form && forms.contains(s))
+    };
+    for from in &forms {
+        let Some(mut to) = target(from) else { continue };
+        // A singular that has a singular itself passes the plural on. Each step is shorter.
+        while let Some(next) = target(&to) {
+            to = next;
+        }
+        if let Some(p) = by_form.remove(from) {
+            let s = by_form.get_mut(&to).expect("the singular is a key");
+            s.count += p.count;
+            s.forms.extend(p.forms);
+            s.first = s.first.min(p.first);
+        }
+    }
+    let mut v: Vec<UnknownWord> = by_form.into_values().collect();
+    v.sort_by(|a, b| b.count.cmp(&a.count).then_with(|| a.word.cmp(&b.word)));
+    v
+}
+
+fn print_unknown(linter: &Linter, sources: &[(String, String, InputFormat)], args: &LintArgs, min: usize) -> ExitCode {
+    let words = unknown_words(linter, sources);
+    let (total, uses) = (words.len(), words.iter().map(|w| w.count).sum::<usize>());
+    let shown: Vec<&UnknownWord> = words.iter().filter(|w| w.count >= min).collect();
+    let hidden = total - shown.len();
+    let position = |w: &UnknownWord| {
+        let (n, line, col) = w.first;
+        if sources.len() > 1 { format!("{}:{line}:{col}", sources[n].0) } else { format!("{line}:{col}") }
+    };
+    match args.format {
+        Format::Json => {
+            #[derive(serde::Serialize)]
+            struct Word<'a> {
+                word: &'a str,
+                count: usize,
+                forms: &'a std::collections::BTreeSet<String>,
+                path: &'a str,
+                line: u32,
+                column: u32,
+            }
+            #[derive(serde::Serialize)]
+            struct Summary {
+                words: usize,
+                uses: usize,
+                shown: usize,
+                min: usize,
+            }
+            #[derive(serde::Serialize)]
+            struct Output<'a> {
+                words: Vec<Word<'a>>,
+                summary: Summary,
+            }
+            let out = Output {
+                words: shown
+                    .iter()
+                    .map(|w| Word {
+                        word: &w.word,
+                        count: w.count,
+                        forms: &w.forms,
+                        path: &sources[w.first.0].0,
+                        line: w.first.1,
+                        column: w.first.2,
+                    })
+                    .collect(),
+                summary: Summary { words: total, uses, shown: shown.len(), min },
+            };
+            println!("{}", serde_json::to_string_pretty(&out).expect("JSON serialization cannot fail"));
+        }
+        Format::Text => {
+            let width = shown.iter().map(|w| w.word.chars().count()).max().unwrap_or(0);
+            for w in &shown {
+                println!("{:>4}  {:<width$}  {}", w.count, w.word, position(w));
+            }
+            if !args.quiet {
+                if !shown.is_empty() {
+                    println!();
+                }
+                let plural = |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
+                let mut line =
+                    format!("{}, {}", plural(total, "unknown word", "unknown words"), plural(uses, "use", "uses"));
+                if hidden > 0 {
+                    line.push_str(&format!(", {hidden} not shown (fewer than {min} uses)"));
+                }
+                println!("{line}");
+            }
+        }
     }
     ExitCode::SUCCESS
 }
@@ -401,11 +561,17 @@ enum Mode2 {
     Lint,
     Review,
     Terms,
+    /// `plainstep unknown --min N`.
+    Unknown(usize),
 }
 
 fn run(args: LintArgs, mode: Mode2) -> Result<ExitCode, String> {
     let review = mode == Mode2::Review;
-    let cfg = build_config(&args)?;
+    let mut cfg = build_config(&args)?;
+    if matches!(mode, Mode2::Unknown(_)) {
+        // The list comes from the STE-1.1 findings: `--only` or the config cannot turn them off.
+        cfg.set_rule_enabled("STE-1.1", true);
+    }
     let terms = load_terms(&cfg, &args.terms)?;
     // A directory search must not lint the project's own term lists as prose.
     let term_files: Vec<PathBuf> =
@@ -438,6 +604,9 @@ fn run(args: LintArgs, mode: Mode2) -> Result<ExitCode, String> {
 
     if mode == Mode2::Terms {
         return Ok(term_usage(&Linter::new(cfg, terms), &sources));
+    }
+    if let Mode2::Unknown(min) = mode {
+        return Ok(print_unknown(&Linter::new(cfg, terms), &sources, &args, min));
     }
     let linter = Linter::new(cfg, terms);
     let reports: Vec<FileReport> = sources

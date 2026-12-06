@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: charge-payments
+description: A payment-terminal procedure that uses "charge" for billing a card. The dictionary approves CHARGE only for electrical energy. The user gives the meaning of their field, so the agent writes a technical-verb entry with that meaning for each form the text uses, and keeps the word.
+tags: [fix, terms]
+context:
+  scaffold_script: fixture.sh

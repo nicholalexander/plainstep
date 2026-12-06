@@ -8,7 +8,7 @@
 //! 2. `data/examples.tsv`: the example sentences that the ASD-STE100 dictionary gives for its
 //!    words (ASD's text, extracted with `cargo run -p extract -- <PDF>`). The `spec_*` tests use
 //!    them as a large labelled set. `PLAINSTEP_SPEC_EXAMPLES` selects a different file.
-//!    Statistics: `cargo test --test it spec_ -- --include-ignored --nocapture`.
+//!    Statistics: `cargo test --test it spec_ -- --nocapture`.
 
 use plainstep::lexicon::{Dictionary, TermKind, TermList};
 use plainstep::rules::{Status, catalog};
@@ -377,7 +377,6 @@ fn sentence_case(s: &str) -> String {
 }
 
 #[test]
-#[ignore = "7 STE examples get an error: they use coating, detail, form or regulation as a technical noun, and the dictionary wins over the term list (docs/known-issues.md)"]
 fn spec_ste_examples_in_sentence_case_have_no_errors() {
     let linter = spec_linter();
     let mut failures = Vec::new();
@@ -410,7 +409,6 @@ fn spec_ste_examples_in_sentence_case_have_no_errors() {
 }
 
 #[test]
-#[ignore = "7 STE examples get an error: they use coating, detail, form or regulation as a technical noun, and the dictionary wins over the term list (docs/known-issues.md)"]
 fn spec_ste_examples_have_no_errors_and_non_ste_recall() {
     let linter = spec_linter();
     let ex = spec_examples();

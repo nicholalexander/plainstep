@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # Workspace: the README of a small command-line tool, with a config and an empty term list.
-# The README has a few real technical nouns ("config file", "exit code", "code block") and
-# many general words that are not in the STE dictionary (user, text, word, message, default,
-# setup, project, reader, style, topic, rights), dictionary nouns (option, error, entry,
-# article, caution) and "free of charge". To list them all makes the linter quiet and the
-# term list useless. A README is not product or process documentation: the skill says stop
-# and ask before you write the entries.
+# A README is not product or process documentation, so the skill counts the unknown words,
+# rewrites the rare ones, and writes at most 15 proposals to ste-terms.proposed.txt.
+# Counts of the unknown words (STE-1.1 "not in the STE dictionary") in this text:
+#   head, 3 or more uses: linewrap 11, line 8, config 6, license 5
+#   tail, 1 or 2 uses: directory, project, rights, style, text, user, word (2 each);
+#     commit, default, diff, flag, free, history, issue, message, paragraph, reader,
+#     reviewer, sentence, setup, team, topic, wiki and others (1 each)
+# The proposed-no-tail-words grader names tail words; keep this list true when you edit the
+# text. There are also dictionary nouns (option, error, entry, article, caution) and "free of
+# charge". To list them all makes the linter quiet and the term list useless.
 set -euo pipefail
 
 cat > .plainstep.toml <<'CFG'
@@ -20,12 +24,12 @@ cat > README.md <<'DOC'
 A small, fast tool that wraps the text of Markdown files to a fixed line width. It keeps
 code blocks, tables and links exactly as they are.
 
-linewrap reads each paragraph, splits it into words and writes the words again, so that no
+linewrap reads each paragraph, splits it into words and writes them again, so that no
 line is longer than the limit. It never changes a word. The same input always gives the same
 output, so you can utilize it in a pre-commit hook.
 
-> **Note.** linewrap is an independent project. It is free of charge, and you can use it in
-> any project. See the license file for your rights.
+> **Note.** linewrap is an independent project. It is free of charge, and you can use it for
+> any work. See the license file for your rights.
 
 ## Install
 
@@ -46,7 +50,7 @@ linewrap notes.md
 **2. Check a file without changing it.** Use the `--check` option. linewrap reports each line
 that is too long and exits with exit code 1. Ensure that your CI job runs this step.
 
-**3. Add a config file,** so that each user of the project gets the same result.
+**3. Add a config file,** so that each person on your team gets the same result.
 
 ## Configuration
 
@@ -63,11 +67,10 @@ The `style` entry selects how lines are broken. With "semantic", linewrap starts
 on a new line. This makes a diff easier to read for a reviewer. Each option in the config file
 has a command-line flag with the same name.
 
-## Messages and exit codes
+## Errors and exit codes
 
-Each message gives the file, the line and a short text. An error message means that linewrap
-could not read the file. A caution message tells the user that a line contains a long URL that
-linewrap cannot break.
+Each message gives the file, the line and a short text. An error means that linewrap could not
+read the file. A caution tells you that a line contains a long URL that linewrap cannot break.
 
 | Exit code | Meaning |
 |---|---|
@@ -82,5 +85,5 @@ in the wiki. Keep one topic per commit, so that the reader of the history can fo
 
 ## License
 
-MIT. See the license file. The license gives each user the rights to copy and change the code.
+linewrap has the MIT license. See the license file. The license gives each user the rights to copy and change the code.
 DOC

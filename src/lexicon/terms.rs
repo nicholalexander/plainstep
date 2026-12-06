@@ -1,9 +1,11 @@
 //! Project term list: technical nouns (TN) and technical verbs (TV).
 //!
-//! File format: one term per line, `term<TAB>TN` or `term<TAB>TV` (also accepts
-//! `term TN` with a final space-separated tag). Tag defaults to TN. `#` starts a comment.
-//! Terms may be multi-word ("torque wrench"). Matching is case-insensitive.
-//! For TV terms, list the forms you use ("torque", "torques", "torqued").
+//! File format: one term per line, `term<TAB>TN` or `term<TAB>TV`, with an optional third
+//! field, the meaning: `charge<TAB>TV<TAB>to bill a payment card`. A final space-separated tag
+//! (`term TN`) is also accepted, but that form has no meaning. Tag defaults to TN. `#` starts a
+//! comment, so a meaning cannot contain `#`. Terms may be multi-word ("torque wrench").
+//! Matching is case-insensitive. For TV terms, list the forms you use ("torque", "torques",
+//! "torqued"). A meaning applies only to its own line.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -14,11 +16,15 @@ pub enum TermKind {
     Verb,
 }
 
+/// A multi-word entry: (all words, kind, meaning).
+type MultiEntry = (Vec<String>, TermKind, Option<String>);
+
 #[derive(Clone, Debug, Default)]
 pub struct TermList {
-    single: HashMap<String, TermKind>,
-    /// First word -> (all words, kind), longest first.
-    multi: HashMap<String, Vec<(Vec<String>, TermKind)>>,
+    /// Word -> (kind, meaning).
+    single: HashMap<String, (TermKind, Option<String>)>,
+    /// First word -> multi-word entries that start with it, longest first.
+    multi: HashMap<String, Vec<MultiEntry>>,
 }
 
 impl TermList {
@@ -33,8 +39,8 @@ impl TermList {
             if line.is_empty() {
                 continue;
             }
-            let (term, kind) = split_tag(line);
-            t.add(term, kind);
+            let (term, kind, meaning) = split_line(line);
+            t.add_with_meaning(term, kind, meaning.as_deref());
         }
         t
     }
@@ -45,36 +51,57 @@ impl TermList {
 
     pub fn merge(&mut self, other: TermList) {
         self.single.extend(other.single);
-        for (k, mut v) in other.multi {
+        for (k, v) in other.multi {
             let e = self.multi.entry(k).or_default();
-            e.append(&mut v);
-            e.sort_by_key(|(w, _)| std::cmp::Reverse(w.len()));
+            for item in v {
+                // A later list replaces an entry with the same words.
+                e.retain(|(w, _, _)| *w != item.0);
+                e.push(item);
+            }
+            e.sort_by_key(|(w, _, _)| std::cmp::Reverse(w.len()));
         }
     }
 
     pub fn add(&mut self, term: &str, kind: TermKind) {
-        let words: Vec<String> =
-            term.to_lowercase().replace(['’', '‘'], "'").split_whitespace().map(str::to_string).collect();
+        self.add_with_meaning(term, kind, None);
+    }
+
+    /// Add an entry with an optional meaning (the third field of a term-list line).
+    pub fn add_with_meaning(&mut self, term: &str, kind: TermKind, meaning: Option<&str>) {
+        let words = normalize(term);
+        let meaning = meaning.map(str::trim).filter(|m| !m.is_empty()).map(str::to_string);
         match words.len() {
             0 => {}
             1 => {
-                self.single.insert(words.into_iter().next().unwrap(), kind);
+                self.single.insert(words.into_iter().next().unwrap(), (kind, meaning));
             }
             _ => {
                 let e = self.multi.entry(words[0].clone()).or_default();
-                e.push((words, kind));
-                e.sort_by_key(|(w, _)| std::cmp::Reverse(w.len()));
+                e.retain(|(w, _, _)| *w != words);
+                e.push((words, kind, meaning));
+                e.sort_by_key(|(w, _, _)| std::cmp::Reverse(w.len()));
             }
+        }
+    }
+
+    /// The meaning of an entry (as `entries`, `entry_for` or `multiword_entry_at` give it), if
+    /// its line has one.
+    pub fn meaning_for(&self, entry: &str) -> Option<&str> {
+        let words = normalize(entry);
+        match words.len() {
+            0 => None,
+            1 => self.single.get(&words[0]).and_then(|(_, m)| m.as_deref()),
+            _ => self.multi.get(&words[0])?.iter().find(|(w, _, _)| *w == words).and_then(|(_, _, m)| m.as_deref()),
         }
     }
 
     /// Exact match, or the plural of a technical noun ("relays" for "relay", "boxes", "assemblies").
     pub fn get(&self, lower: &str) -> Option<TermKind> {
-        if let Some(k) = self.single.get(lower) {
+        if let Some((k, _)) = self.single.get(lower) {
             return Some(*k);
         }
         singulars(lower).into_iter().find_map(|s| match self.single.get(&s) {
-            Some(TermKind::Noun) => Some(TermKind::Noun),
+            Some((TermKind::Noun, _)) => Some(TermKind::Noun),
             _ => None,
         })
     }
@@ -90,20 +117,20 @@ impl TermList {
         let cands = self.multi.get(*words.first()?)?;
         cands
             .iter()
-            .find(|(w, k)| {
+            .find(|(w, k, _)| {
                 w.len() <= words.len()
                     && w.iter().zip(words).enumerate().all(|(n, (a, b))| {
                         a == b || (n + 1 == w.len() && *k == TermKind::Noun && singulars(b).iter().any(|s| s == a))
                     })
             })
-            .map(|(w, k)| (w.as_slice(), *k))
+            .map(|(w, k, _)| (w.as_slice(), *k))
     }
 
     /// Every entry as (term, kind), sorted by term. Multi-word terms are joined with spaces.
     pub fn entries(&self) -> Vec<(String, TermKind)> {
-        let mut v: Vec<(String, TermKind)> = self.single.iter().map(|(k, v)| (k.clone(), *v)).collect();
+        let mut v: Vec<(String, TermKind)> = self.single.iter().map(|(k, (v, _))| (k.clone(), *v)).collect();
         for list in self.multi.values() {
-            for (words, kind) in list {
+            for (words, kind, _) in list {
                 v.push((words.join(" "), *kind));
             }
         }
@@ -117,7 +144,7 @@ impl TermList {
         if self.single.contains_key(lower) {
             return Some(lower.to_string());
         }
-        singulars(lower).into_iter().find(|s| self.single.get(s) == Some(&TermKind::Noun))
+        singulars(lower).into_iter().find(|s| matches!(self.single.get(s), Some((TermKind::Noun, _))))
     }
 
     /// The multi-word entry matched at `words[0]`, as (number of words, entry).
@@ -130,8 +157,12 @@ impl TermList {
     }
 }
 
+fn normalize(term: &str) -> Vec<String> {
+    term.to_lowercase().replace(['’', '‘'], "'").split_whitespace().map(str::to_string).collect()
+}
+
 /// Candidate singulars of a plural form: "relays" -> relay, "boxes" -> box, "assemblies" -> assembly.
-fn singulars(w: &str) -> Vec<String> {
+pub fn singulars(w: &str) -> Vec<String> {
     let mut v = Vec::new();
     if let Some(s) = w.strip_suffix("ies").filter(|s| s.len() > 1) {
         v.push(format!("{s}y"));
@@ -145,16 +176,22 @@ fn singulars(w: &str) -> Vec<String> {
     v
 }
 
-fn split_tag(line: &str) -> (&str, TermKind) {
-    let (head, tag) = match line.rsplit_once('\t') {
-        Some((h, t)) => (h.trim(), t.trim()),
-        None => match line.rsplit_once(' ') {
-            Some((h, t)) if matches!(t, "TN" | "TV" | "tn" | "tv") => (h.trim(), t),
-            _ => (line, "TN"),
-        },
+/// One line without its comment: (term, kind, meaning). Tab-separated fields are term, tag and
+/// meaning; empty fields (two tabs) are skipped. A line without a tab can end in a
+/// space-separated tag, and has no meaning.
+fn split_line(line: &str) -> (&str, TermKind, Option<String>) {
+    let (head, tag, meaning) = if line.contains('\t') {
+        let fields: Vec<&str> = line.split('\t').map(str::trim).filter(|f| !f.is_empty()).collect();
+        let meaning = fields.get(2..).map(|m| m.join(" ")).filter(|m| !m.is_empty());
+        (fields.first().copied().unwrap_or(""), fields.get(1).copied().unwrap_or("TN"), meaning)
+    } else {
+        match line.rsplit_once(' ') {
+            Some((h, t)) if matches!(t, "TN" | "TV" | "tn" | "tv") => (h.trim(), t, None),
+            _ => (line, "TN", None),
+        }
     };
     let kind = if tag.eq_ignore_ascii_case("TV") { TermKind::Verb } else { TermKind::Noun };
-    (head, kind)
+    (head, kind, meaning)
 }
 
 #[cfg(test)]
@@ -182,5 +219,40 @@ mod tests {
         assert_eq!(t.multiword_at(&["pitot", "heads"]), Some((2, TermKind::Noun)));
         assert_eq!(t.get("altimeters"), Some(TermKind::Noun));
         assert_eq!(t.get("torques"), None, "TV terms must list their forms");
+    }
+
+    #[test]
+    fn parses_the_meaning_column() {
+        let t = TermList::parse(
+            "charge\tTV\tto bill a payment card  # field use\nbackup\tTN\ta copy of the data\n\
+             valve\tTN # no meaning\nfuel pump\tTN\tthe pump that moves fuel\ntorque TV\n\
+             spare\t\tTN\t\ta part that you keep\nplain\tTN\t\n",
+        );
+        assert_eq!(t.get("charge"), Some(TermKind::Verb));
+        assert_eq!(t.meaning_for("charge"), Some("to bill a payment card"));
+        assert_eq!(t.meaning_for("Backup"), Some("a copy of the data"));
+        assert_eq!(t.meaning_for("valve"), None);
+        assert_eq!(t.get("valve"), Some(TermKind::Noun));
+        assert_eq!(t.meaning_for("fuel pump"), Some("the pump that moves fuel"));
+        assert_eq!(t.get("torque"), Some(TermKind::Verb));
+        assert_eq!(t.meaning_for("torque"), None);
+        // Empty fields (two tabs) are skipped.
+        assert_eq!(t.meaning_for("spare"), Some("a part that you keep"));
+        assert_eq!(t.meaning_for("plain"), None);
+        // A plural finds its entry, and the entry has the meaning.
+        assert_eq!(t.entry_for("backups").as_deref(), Some("backup"));
+        // The space-separated form has no meaning: "to bill" is part of the term.
+        let t = TermList::parse("charge TV to bill\n");
+        assert_eq!(t.meaning_for("charge"), None);
+        assert!(t.entries().iter().any(|(e, _)| e == "charge tv to bill"));
+    }
+
+    #[test]
+    fn a_later_list_replaces_the_meaning() {
+        let mut t = TermList::parse("charge\tTV\tto bill a payment card\nfuel pump\tTN\told\n");
+        t.merge(TermList::parse("charge\tTV\nfuel pump\tTN\tnew\n"));
+        assert_eq!(t.meaning_for("charge"), None);
+        assert_eq!(t.meaning_for("fuel pump"), Some("new"));
+        assert_eq!(t.entries().len(), 2);
     }
 }

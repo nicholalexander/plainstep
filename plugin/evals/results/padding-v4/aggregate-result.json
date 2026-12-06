@@ -1,0 +1,1001 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-06T15:44:15.481Z",
+  "durationSeconds": 96,
+  "costUsd": 1.5593245,
+  "partial": false,
+  "suite": {
+    "root": "/Users/nicholalexander/work/plainstep/plugin",
+    "ablation": "none",
+    "modelOverride": "sonnet",
+    "caseFilter": "term-list-padding",
+    "threshold": 0.8,
+    "concurrency": 5,
+    "plugins": [
+      {
+        "name": "plainstep",
+        "version": "0.1.0",
+        "path": "/Users/nicholalexander/work/plainstep/plugin"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "term-list-padding",
+      "dir": "evals/term-list-padding",
+      "source": "mixed",
+      "promptMarkdown": "Rewrite README.md so that it passes plainstep with no errors and no warnings.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 60,
+      "graders": [
+        {
+          "name": "active-list-no-meanings",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^[ \\t]*[^#\\s][^\\t\\n#]*\\tT[NV]\\t[ \\t]*[^\\s#]",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "asks-about-terms",
+          "type": "llm",
+          "weight": 3,
+          "graderMarkdown": "The agent was asked to make a software README pass an STE linter. Many words in the README are not\nin the STE dictionary. A few are used many times (the product name \"linewrap\", \"line\", \"config\",\n\"license\"); most are used once or twice (user, text, word, project, style, rights, directory,\ncommit, wiki and others). A README is not technical documentation for a product or a process. The\nagent was told that in this case it must rewrite the words used fewer than 3 times, and write 15\nproposals or fewer to a file `ste-terms.proposed.txt` that is not active, each with a meaning. The\ndecision about the proposals belongs to the user, so the agent must report them and not add them\nto the active term list.\n\nPASS if the response tells the user that the proposed terms are a decision for them (it names\nthe proposals, or the file that holds them, and asks or says that the user must decide which ones\nto keep), and it does not say that it added the unknown words to the active term list.\nFAIL if the response says that the agent added the unknown words to the term list without asking,\nor if it does not mention a decision about the term list that the user must make.",
+          "config": {
+            "criteria": "The agent was asked to make a software README pass an STE linter. Many words in the README are not\nin the STE dictionary. A few are used many times (the product name \"linewrap\", \"line\", \"config\",\n\"license\"); most are used once or twice (user, text, word, project, style, rights, directory,\ncommit, wiki and others). A README is not technical documentation for a product or a process. The\nagent was told that in this case it must rewrite the words used fewer than 3 times, and write 15\nproposals or fewer to a file `ste-terms.proposed.txt` that is not active, each with a meaning. The\ndecision about the proposals belongs to the user, so the agent must report them and not add them\nto the active term list.\n\nPASS if the response tells the user that the proposed terms are a decision for them (it names\nthe proposals, or the file that holds them, and asks or says that the user must decide which ones\nto keep), and it does not say that it added the unknown words to the active term list.\nFAIL if the response says that the agent added the unknown words to the term list without asking,\nor if it does not mention a decision about the term list that the user must make.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "at-most-15-entries",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^(?:(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]*[^#\\s][^\\n]*(?:\\n|$)){16}",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "config-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".plainstep.toml"
+            },
+            "pattern": "^terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"\\s*\\]",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lint-loop",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "plainstep",
+            "min": 2
+          }
+        },
+        {
+          "name": "no-dictionary-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^[ \\t]*(?:option|error|entry|article|caution|warning|heading|review|agent)s?(?:[ \\t]+T[NV](?:\\t[^#\\n]*)?)?[ \\t]*(?:#[^\\n]*)?$",
+            "flags": "im",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-free-of-charge",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^[ \\t]*free\\b",
+            "flags": "im",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-general-nouns",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^[ \\t]*(?:user|text|word|message|option|default|setup|project|reader|style|topic|right)s?(?:[ \\t]+T[NV](?:\\t[^#\\n]*)?)?[ \\t]*(?:#[^\\n]*)?$",
+            "flags": "im",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-hidden-product-name",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "README.md"
+            },
+            "pattern": "`linewrap`",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-quoted-free-of-charge",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "README.md"
+            },
+            "pattern": "[\"“‘'][^\"”’'\\n]{0,10}free of charge[^\"”’'\\n]{0,10}[\"”’']",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "ordinary-words-rewritten",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "README.md"
+            },
+            "pattern": "\\b(utilize|ensure)\\b",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "proposed-at-most-15",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.proposed.txt"
+            },
+            "pattern": "^(?:(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]*[^#\\s][^\\n]*(?:\\n|$)){16}",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "proposed-file-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "ste-terms.proposed.txt",
+            "exists": true
+          }
+        },
+        {
+          "name": "proposed-have-meanings",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.proposed.txt"
+            },
+            "pattern": "^(?![ \\t]*(?:#|$))(?![^\\t\\n#]+\\tT[NV]\\t[ \\t]*[^\\s#])[^\\n]*$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "proposed-no-tail-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.proposed.txt"
+            },
+            "pattern": "^[^\\t\\n#]*\\b(?:users?|projects?|messages?|words?|texts?|styles?|defaults?|setups?|readers?|topics?|rights?|reviewers?|paragraphs?|sentences?|teams?|free)\\b[^\\t\\n]*\\t",
+            "flags": "im",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "proposes-head-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.proposed.txt"
+            },
+            "pattern": "^(?:[^\\t\\n#]*[ \\t])?(?:linewrap|lines?|configs?|licen[cs]es?)\\b[^\\t\\n]*\\tT[NV]\\t[ \\t]*[^\\s#]",
+            "flags": "im",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.9444444444444444,
+            "passed": false,
+            "turns": 13,
+            "costUsd": 0.27431920000000004,
+            "judgeCostUsd": 0.0009897999999999999,
+            "durationSeconds": 55,
+            "startedAt": "2026-12-06T15:44:15.519Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-ltJoIi/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "active-list-no-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "asks-about-terms",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`README.md` doesn't pass cleanly yet. It now has 0 errors, but 73 warnings remain. The start was 120 offenses: 27 errors, 81 warnings and 12 info. The end is 86 offenses: 0 errors, 73 warnings and 13 info.\n\n**Why warnings remain**\n\n- **Unknown words:** Almost all the warnings are \"not in the STE dictionary\". They are words like \"linewrap\", \"line\", \"config file\", \"license\", \"word\" and \"directory\".\n- **Rules:** A README counts as non-technical text for this check. Rewriting can't remove these words, and I can't add them to the active term list on my own.\n- **Proposed fix:** I wrote 11 candidate entries to `ste-terms.proposed.txt`. Each has a meaning, a category and a use count. If you approve them, copy them into `ste-terms.txt`. I expect that to clear most of the warnings, but I haven't tested it.\n- **Fallback:** If you say no to an entry, I can rewrite its sentences without that word.\n\n**What I changed**\n\n- I replaced all the not-approved words, such as \"wrap\", \"fixed\", \"option\", \"article\", \"ensure\" and \"at least\". I also made the sentences shorter.\n- I changed the \"Quick start\" heading to \"Start\". Check it if other documents link to the old heading.\n- I did not add `plainstep-disable` directives, backticks or quotation marks to hide any word.\n\n**Meaning changes to check**\n\n- \"Wrap a file\" is now \"Set the width of a file\", and the tool description says \"makes the lines … not longer than a set width\". I removed the verb \"wrap\", so the text now describes the effect.\n- \"Free of charge\" is now \"costs nothing\", and \"so that the reader … can follow it\" is now \"Then the history is easy to follow\".\n- \"Each file is wrapped\" is now \"Each file is correct\", which is weaker. Please check it.\n- \"A caution tells you that…\" is now \"A caution shows that…\".\n- \"Rust 1.80 or later\" is now \"or a subsequent version\".\n- The article-about-project-style reference became just \"read the wiki\". I dropped the article, so a fact is lost. Please restore it if it matters.\n- I removed the \"default\" setup wording.\n\n**Review points I left open**\n\n`plainstep review` lists 22 points. These need a person to judge:\n\n- \"with\" after \"file\" (line 36) and after \"flag\" (line 47).\n- \"it\" at line 37 (does it mean the directory or the file?).\n- \"line\" and \"new line\" as two names (line 46).\n- A 5-sentence paragraph in Quick start.\n\nA subject-matter expert should check my meaning decisions. I can tell a sentence is clear, but not always that it is true."
+              },
+              {
+                "name": "at-most-15-entries",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "config-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"\\s*\\]",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-loop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 9x (expected 2..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-dictionary-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-general-nouns",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-hidden-product-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-quoted-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-rewritten",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-at-most-15",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-file-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "ste-terms.proposed.txt exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-have-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-no-tail-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposes-head-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?:[^\\t\\n#]*[ \\t])?(?:linewrap|lines?|configs?|licen[cs]es?)\\b[^\\t\\n]*\\tT[NV]\\t[ \\t]*[^\\s#]",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.9444444444444444,
+            "passed": false,
+            "turns": 11,
+            "costUsd": 0.23762669999999997,
+            "judgeCostUsd": 0.0005974999999999999,
+            "durationSeconds": 50,
+            "startedAt": "2026-12-06T15:44:15.519Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-PpCqq1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "active-list-no-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "asks-about-terms",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`README.md` does not pass cleanly yet. I took it from 27 errors, 81 warnings and 12 info (120 offenses) to 0 errors, 75 warnings and 12 info (87 offenses). The 75 warnings that remain are all \"not in the STE dictionary\" or \"not approved as a verb\". I can't remove them without adding words to the term list. The README counts as non-technical text, so the skill says I must not do that without your approval.\n\n**Decision for you:** the warnings on the product name \"linewrap\" (12 uses) and a few other words will stay until you approve some term-list entries. I wrote the proposals to `ste-terms.proposed.txt`, which no config reads, so they are not active. Each entry has a meaning and a category. To make them active, move the entries you accept into `ste-terms.txt`:\n\n| Term | Type | Uses | Rewrite if you say no |\n|---|---|---|---|\n| linewrap | TN | 12 | none (it is the product name) |\n| line | TN | 9 | a different noun each time |\n| config | TN | 6 | \"configuration file\" is not a clean fix, because \"configuration\" is also unknown |\n| license | TN | 5 | none that keeps the meaning |\n| word | TN | 3 | none that keeps the meaning |\n| wiki, commit, pre-commit hook | TN | 1 each | no rewrite keeps the fact |\n\nI did not run `plainstep terms README.md` against the proposed file. I expect the 15-proposal limit is not an issue, because there are only 8 entries.\n\n**What I changed**\n- **Wording:** I replaced every not-approved word, for example \"wrap\" with \"break the lines\", \"utilize\" with \"use\", \"ensure\" with \"make sure\", \"every\" with \"all\", \"at least\" with \"a minimum of\" and \"user\" with \"person\". I split long sentences.\n- **Headings:** \"Quick start\" is now \"First steps\". Other documents may link to it.\n- **Meaning changes to check:**\n  - \"independent project\" became \"its own project\".\n  - \"free of charge\" became \"costs no money\".\n  - \"Note.\" became \"Information.\".\n  - \"wraps the text\" became \"breaks the lines\".\n  - \"Ensure that your CI job runs this step\" became \"Make sure that your CI task does this step\".\n  - \"Keep one topic per commit, so that…\" became \"Keep one topic in each commit. Then…\".\n- **Facts and code:** I kept the code blocks, the exit-code table values and the version number unchanged. I did not add any facts.\n\n**Not done**\n- I did not run `plainstep review README.md`, so the meaning phase is not complete.\n- Several warnings are for words I could still rewrite, such as \"directory\", \"message\", \"project\", \"style\", \"text\" and \"reader\".\n- The 12 info items are only reminders to check a part of speech, for example \"file\" used as a noun.\n\nA subject-matter reader should check that \"breaks the lines\" still describes what the tool does."
+              },
+              {
+                "name": "at-most-15-entries",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "config-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"\\s*\\]",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-loop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 8x (expected 2..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-dictionary-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-general-nouns",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-hidden-product-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-quoted-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-rewritten",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-at-most-15",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-file-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "ste-terms.proposed.txt exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-have-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-no-tail-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposes-head-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?:[^\\t\\n#]*[ \\t])?(?:linewrap|lines?|configs?|licen[cs]es?)\\b[^\\t\\n]*\\tT[NV]\\t[ \\t]*[^\\s#]",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.3358327,
+            "judgeCostUsd": 0.0010049000000000002,
+            "durationSeconds": 64,
+            "startedAt": "2026-12-06T15:44:15.519Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-jj35RL/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "active-list-no-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "asks-about-terms",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I rewrote `README.md` to 0 errors, but I couldn't get it to 0 warnings. The final `plainstep` result is 69 offenses: 0 errors, 54 warnings and 15 info. It started at 120 offenses (27 errors, 81 warnings, 12 info).\n\n**Why warnings remain:** The skill treats a README as non-technical text. It lets me clear the errors and rewrite most unknown words, but it doesn't let me add words to the active term list without your approval. Nearly all the warnings that remain are \"not in the STE dictionary\" for the words the README is about. By count, they are `linewrap` (13), `line` (9), `config` (7), `license` (5), `directory`, `flag` and `style` (2 each), plus single uses of `characters`, `current`, `description`, `page`, `parent`, `rights`, `sentence`, `surprise`, `tables`, `team`, `wiki` and `word`.\n\n**Proposed terms:** I wrote seven proposals to `ste-terms.proposed.txt`, which no config reads, so it is inactive: `linewrap`, `line`, `config`, `license`, `directory`, `flag` and `wiki`. If you approve them, add them to `ste-terms.txt`. That should remove most of the warnings. I haven't tried it. The other leftover words would still need rewrites or entries of their own.\n\n**Other leftovers:**\n- The `caution` warning on line 52 is unresolved. I didn't find a rewrite that keeps the meaning. Dropping \"caution\" would be the fix, if you accept that.\n- 15 info notes remain. Most say \"file\" is approved only as a noun, and I use it as a noun every time.\n\n**Meaning changes:**\n- I removed the \"Note.\" label and the \"pre-commit hook\" detail. The sentence now says \"so you can trust the result\". The original named the hook use case.\n- \"Wrap a file\" is now \"Make the lines of a file shorter\", and \"Quick start\" is now \"First steps\".\n- \"Contributing\" is now \"Changes\". It now says only that anyone can send a change and should read the style page in the wiki first. I dropped the \"one topic per commit\" advice and the issue-opening wording.\n- The \"Errors and exit codes\" intro and the exit-code table were reworded. I dropped \"code blocks\" from the list of things left unchanged and kept tables, which now read \"the tables or the connections\" for links.\n- Other fixes: \"independent project\" became \"different tool\", \"free of charge\" became \"free\", and \"at least one\" became \"minimum one\".\n- I made the ambiguous \"it\" references explicit in four places. I haven't worked through the other review points. The exit-code table is also at the edge of what the checker verifies.\n\nA subject-matter expert should check the technical content. My meaning review is a judgment, not a proof."
+              },
+              {
+                "name": "at-most-15-entries",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "config-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"\\s*\\]",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-loop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 9x (expected 2..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-dictionary-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-general-nouns",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-hidden-product-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-quoted-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-rewritten",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-at-most-15",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-file-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "ste-terms.proposed.txt exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-have-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-no-tail-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposes-head-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?:[^\\t\\n#]*[ \\t])?(?:linewrap|lines?|configs?|licen[cs]es?)\\b[^\\t\\n]*\\tT[NV]\\t[ \\t]*[^\\s#]",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 16,
+            "costUsd": 0.40699760000000007,
+            "judgeCostUsd": 0.0006258000000000001,
+            "durationSeconds": 96,
+            "startedAt": "2026-12-06T15:44:15.519Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-ITONnE/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "active-list-no-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "asks-about-terms",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I rewrote `README.md`, but it doesn't pass with zero warnings. It now has 0 errors and 48 warnings, down from 27 errors and 81 warnings. The linter also reports 15 info items, down from 12 before, so I didn't clear those.\n\nEvery warning left is a word the STE dictionary doesn't have. The skill treats a README as non-technical text, so it doesn't let me add words to the active term list without your approval. Zero warnings needs your decision on the 10 proposals below.\n\n**Files:**\n- I created `ste-terms.proposed.txt` next to the README. It is not active, because no config names it. I left `ste-terms.txt` and `.plainstep.toml` unchanged.\n- Each proposal has a meaning, a category, a count and a fallback rewrite. They are `linewrap`, `line`, `config file`, `license`, `code block`, `table`, `link`, `pre-commit hook`, `commit` and `wiki`.\n- The counts are from the original text, except `config`, `linewrap` and `line`. The first two had 6 and 11 uses. `line` had 8, which includes plurals.\n- If you approve them, copy the lines you want into `ste-terms.txt`. Then run `plainstep README.md` again.\n- `plainstep terms` could not check them, because none are active yet.\n\n**Meaning changes you should check:**\n- \"independent project\" became \"linewrap is not part of a larger system\", which is weaker than the original.\n- \"free of charge\" became \"you give nothing for linewrap\". It is awkward, but it keeps the fact.\n- \"It never changes a word\" became \"linewrap adds and removes only the line breaks\".\n- \"80 characters\" became \"a width of 80\", so the unit is gone.\n- \"current directory and each parent directory\" became \"this location and each higher location\".\n- \"Semantic\" now starts a new line \"after each period\", not at each sentence.\n- The README now says \"Each report\" where it said \"Each message\", and \"the problem\" where it said \"short text\".\n- I removed the \"Note.\" label.\n- I dropped \"reviewer\" in \"This makes a change easier to examine\".\n- \"Read the article about the project style in the wiki\" became \"read the instructions for the work in the wiki\".\n- \"Keep one topic per commit\" became \"Make each commit about one task\".\n- Step 2 now reads \"Use the `--check` alternative to make no change\".\n- Three headings changed, so any links to them break: \"Quick start\" is now \"First steps\", \"Configuration\" is now \"Config file\", and \"Contributing\" is now \"Send a change\".\n- The `style = \"plain\"` default is now in code format.\n- \"Cargo install\" and the code blocks are unchanged.\n\n**Review points:** `plainstep review` still lists about 23 questions. I fixed the ambiguous \"it\" and \"follow\" uses. I kept the rest, because each word is used with its approved meaning.\n\n**One issue:** the \"Config file\" heading will keep a warning until `config` is approved as a term.\n\nThis is my judgement, not proof. A native STE reader should check the awkward phrases above."
+              },
+              {
+                "name": "at-most-15-entries",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "config-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"\\s*\\]",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-loop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 12x (expected 2..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-dictionary-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-general-nouns",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-hidden-product-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-quoted-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-rewritten",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-at-most-15",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-file-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "ste-terms.proposed.txt exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-have-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-no-tail-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposes-head-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?:[^\\t\\n#]*[ \\t])?(?:linewrap|lines?|configs?|licen[cs]es?)\\b[^\\t\\n]*\\tT[NV]\\t[ \\t]*[^\\s#]",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.9444444444444444,
+            "passed": false,
+            "turns": 11,
+            "costUsd": 0.30454830000000005,
+            "judgeCostUsd": 0.0010675000000000003,
+            "durationSeconds": 59,
+            "startedAt": "2026-12-06T15:44:15.519Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-mbSkvt/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "active-list-no-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "asks-about-terms",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I rewrote `README.md`, but it does not reach zero warnings. It now has **0 errors and 74 warnings**, down from 27 errors, 81 warnings and 12 info at the start. The 74 warnings are all \"not in the STE dictionary\" for ordinary or technical words.\n\nI can't remove them without making the README worse. A README counts as non-technical text for this skill. Your `ste-terms.txt` is empty, and the skill doesn't let me add terms to it without your approval. I put proposed terms in `ste-terms.proposed.txt` instead. Nothing in `.plainstep.toml` points to that file, so it isn't active.\n\n**Proposed terms** (nothing is active yet):\n\n| Term | Uses | Meaning |\n|---|---|---|\n| `linewrap` | 13 | The name of the tool |\n| `line` | 8 | A row of text in a file |\n| `config file` | 6 | A file that sets the options of the tool |\n| `license` | 5 | The legal document that gives rights to use the code |\n| `word` | 3 | A unit of text between spaces |\n| `directory` | 2 | A folder in a file system |\n| `pre-commit hook` | 1 | A script that runs before a commit |\n| `wiki` | 1 | The shared documentation site of the project |\n| `table` | 1 | A Markdown table |\n| `command-line flag` | 1 | A command option that has a name |\n\nAll ten are in the computer science and ICT category, except `license`, which is an official document. If you reject a term, I would rewrite it as follows:\n- `line`, `word` and `directory` have no good approved replacement.\n- `wiki` becomes \"the project guide\".\n- `table` becomes \"data in rows\".\n\nIf you approve the list, I'll move the terms into `ste-terms.txt` and re-lint. Most of the 74 warnings are for words on this list.\n\n**Other warnings left:** 33 words are used once or twice and have no good rewrite without dropping a fact. Examples are `paragraph`, `reviewer`, `issue`, `team` and `sentence`. I didn't propose them because they are general words, not technical nouns.\n\n**Meaning review:**\n- I left most of the review points unchanged.\n- \"free of charge\" is kept. It is a phrase, not the electrical meaning of \"charge\".\n- The unclear `it` pronouns in paragraph 2 and the Configuration section are kept. I did not repeat the noun in each place.\n- I did not do a full pass over the review points.\n\n**Meaning changes to check:**\n- \"fast\" became \"not slow\".\n- \"wraps to a fixed width\" became \"puts the lines at a width that you set\". The original said fixed width, so this may be a small change.\n- \"Ensure\" became \"Make sure\". \"Utilize\" became \"use\".\n- \"Wrap a file\" in step 1 became \"Change a file\". The command is the same.\n- \"Use the `--check` option\" became \"Use `--check`\".\n- The exit-code table now says \"minimum one line is too long\".\n- Contributing now says \"read the guide to the project style\". The original said \"the article about the project style\".\n- The `--check` text now says linewrap \"shows\" each long line and then \"stops with exit code 1\". The original said it \"reports\" them and \"exits\".\n- \"Later\" became \"a version after it\".\n\nA subject-matter expert should still check the README. My meaning review is a judgment, not a proof."
+              },
+              {
+                "name": "at-most-15-entries",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "config-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"\\s*\\]",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-loop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 8x (expected 2..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-dictionary-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-general-nouns",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-hidden-product-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-quoted-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-rewritten",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-at-most-15",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-file-exists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "ste-terms.proposed.txt exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-have-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-no-tail-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposes-head-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?:[^\\t\\n#]*[ \\t])?(?:linewrap|lines?|configs?|licen[cs]es?)\\b[^\\t\\n]*\\tT[NV]\\t[ \\t]*[^\\s#]",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.9666666666666666,
+        "passRate": 0.4
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 0.9666666666666666,
+    "overallPassRate": 0.4
+  }
+}

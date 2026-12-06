@@ -1,0 +1,35 @@
+case                            before   after  change
+already-clean                     1.00    1.00   +0.00
+ambiguous-with                    1.00    1.00   +0.00
+charge-payments                   0.50    1.00   +0.50
+charge-two-meanings               0.52    1.00   +0.48
+descriptive-meaning               1.00    1.00   +0.00
+no-trigger-friendly-rewrite       1.00    1.00   +0.00
+no-trigger-summary                1.00    1.00   +0.00
+no-trigger-typos                  1.00    1.00   +0.00
+procedure-basic                   1.00    1.00   +0.00
+term-list-discipline              1.00    1.00   +0.00
+term-list-padding                 0.69    0.71   +0.02
+trigger-controlled-english        1.00    1.00   +0.00
+trigger-lint-offenses             1.00    1.00   +0.00
+trigger-ste-request               1.00    1.00   +0.00
+warning-without-risk              1.00    1.00   +0.00
+
+Grader pass rates that changed (share of runs that passed):
+  charge-payments / entry-with-meaning: 0% -> 100%
+  charge-payments / form-charged-listed: 0% -> 100%
+  charge-payments / form-charges-listed: 0% -> 100%
+  charge-two-meanings / card-use-kept: 33% -> 100%
+  charge-two-meanings / decision-per-meaning: 0% -> 100%
+  charge-two-meanings / entry-kept: 33% -> 100%
+  term-list-padding / asks-about-terms: 100% -> 67%
+  term-list-padding / at-most-15-entries: 100% -> 67%
+  term-list-padding / proposed-at-most-15: 0% -> 33%
+  term-list-padding / proposed-file-exists: 0% -> 33%
+  term-list-padding / proposed-have-meanings: 0% -> 33%
+  term-list-padding / proposed-no-tail-words: 0% -> 33%
+  term-list-padding / proposes-head-words: 0% -> 33%
+
+before: 12/15 cases passed, overall score 0.91, 207 s, usage 4.64 USD as computed by Claude Code
+
+after: 14/15 cases passed, overall score 0.98, 214 s, usage 4.64 USD as computed by Claude Code

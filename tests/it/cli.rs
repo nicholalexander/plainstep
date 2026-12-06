@@ -521,3 +521,110 @@ fn terms_command_shows_dictionary_status() {
     // The term column lines up, whatever the status.
     assert_eq!(line("valve").find("valve"), line("option").find("option"), "{out}");
 }
+
+#[test]
+fn terms_command_shows_meanings() {
+    let dir = temp_dir("terms-meaning");
+    write(
+        &dir.join("t.txt"),
+        "charge\tTV\tto bill a payment card\nbackup\tTN\ta copy of the data # comment\noption\tTN\nerror\tTN\nvalve\tTN\ta part that controls a flow\ncard\tTN\n",
+    );
+    write(&dir.join("doc.txt"), "Charge the card. Do the backup. Keep the backups. Open the valve.\n");
+    let out = stdout_of(ste().current_dir(&dir).args(["terms", "--no-config", "--terms", "t.txt", "doc.txt"]));
+    let line = |term: &str| {
+        out.lines().find(|l| l.contains(&format!("  {term}"))).unwrap_or_else(|| panic!("no line for {term}:\n{out}"))
+    };
+    assert_eq!(line("charge"), "   1  TV  dict:meaning       charge  'to bill a payment card'", "{out}");
+    assert_eq!(line("backup"), "   2  TN  dict:meaning       backup  'a copy of the data'", "{out}");
+    // A meaning on an entry that the dictionary does not have is shown, with no status.
+    assert_eq!(line("valve"), "   1  TN                     valve  'a part that controls a flow'", "{out}");
+    assert!(line("option").contains("dict:not-approved"), "{out}");
+    assert!(out.contains("\n2 entries overrule the dictionary with a meaning: backup, charge\n"), "{out}");
+    // The other closing lines count only the entries without a meaning.
+    assert!(out.contains("\n1 entry hides a not-approved word: option\n"), "{out}");
+    assert!(out.contains("\n1 entry gives an approved word a second meaning: error\n"), "{out}");
+    write(&dir.join("t2.txt"), "charge\tTV\tto bill a payment card\n");
+    let out = stdout_of(ste().current_dir(&dir).args(["terms", "--no-config", "--terms", "t2.txt", "doc.txt"]));
+    assert!(out.ends_with("\n1 entry overrules the dictionary with a meaning: charge\n"), "{out}");
+    assert!(!out.contains("second meaning"), "{out}");
+}
+
+#[test]
+fn unknown_command_counts_words() {
+    let dir = temp_dir("unknown");
+    write(
+        &dir.join("doc.txt"),
+        "Open the valve. Remove the valves.\nClean the gasket. Install the widget.\nThe valve and the gasket are in the bay. Keep the zeta-gizmo.\n",
+    );
+    let out = ste().current_dir(&dir).args(["unknown", "--no-config", "doc.txt"]).output().unwrap();
+    assert!(out.status.success());
+    let text = String::from_utf8(out.stdout).unwrap();
+    // By count, highest first, then alphabetically. Plurals go into the singular. The position is
+    // the first use. A hyphenated word with an unknown part counts as one word.
+    assert_eq!(
+        text,
+        "   3  valve       1:10\n   2  gasket      2:11\n   1  bay         3:37\n   1  widget      2:31\n   1  zeta-gizmo  3:51\n\n5 unknown words, 8 uses\n"
+    );
+    // --min hides words used fewer than N times; the summary still counts them.
+    let text = stdout_of(ste().current_dir(&dir).args(["unknown", "--no-config", "--min", "2", "doc.txt"]));
+    assert_eq!(
+        text,
+        "   3  valve   1:10\n   2  gasket  2:11\n\n5 unknown words, 8 uses, 3 not shown (fewer than 2 uses)\n"
+    );
+    // The term list applies, as in lint.
+    write(&dir.join("t.txt"), "valve\tTN\n");
+    let text = stdout_of(ste().current_dir(&dir).args(["unknown", "--no-config", "--terms", "t.txt", "doc.txt"]));
+    assert!(!text.contains("valve"), "{text}");
+    assert!(text.ends_with("\n4 unknown words, 5 uses\n"), "{text}");
+    // --only does not turn off the findings that the list comes from.
+    let text = stdout_of(ste().current_dir(&dir).args(["unknown", "--no-config", "--only", "8.1", "doc.txt"]));
+    assert!(text.ends_with("5 unknown words, 8 uses\n"), "{text}");
+}
+
+#[test]
+fn unknown_command_merges_a_plural_only_into_an_unknown_singular() {
+    // "gizmos" stays as it is when "gizmo" is not in the text.
+    let text = stdout_of(ste().args(["unknown", "--no-config", "-"]).write_stdin("Remove the gizmos.\n"));
+    assert!(text.starts_with("   1  gizmos  1:12\n"), "{text}");
+    let text =
+        stdout_of(ste().args(["unknown", "--no-config", "-"]).write_stdin("Remove the gizmos. Remove the gizmo.\n"));
+    assert!(text.starts_with("   2  gizmo  1:12\n"), "{text}");
+    let text = stdout_of(ste().args(["unknown", "--no-config", "-"]).write_stdin("Open the valve.\n"));
+    assert!(text.ends_with("\n1 unknown word, 1 use\n"), "{text}");
+    // "not in the STE dictionary as a noun" is an unknown word too.
+    let text = stdout_of(
+        ste().args(["unknown", "--no-config", "-"]).write_stdin("Clean the free of the shaft. The free is large.\n"),
+    );
+    assert!(text.starts_with("   2  free   1:11\n   1  shaft  1:23\n"), "{text}");
+    let text = stdout_of(ste().args(["unknown", "--no-config", "-"]).write_stdin("Do the test.\n"));
+    assert_eq!(text, "0 unknown words, 0 uses\n");
+}
+
+#[test]
+fn unknown_command_json_and_several_files() {
+    let dir = temp_dir("unknown-json");
+    write(&dir.join("a.txt"), "Open the valve.\n");
+    write(&dir.join("b.txt"), "Remove the valves. Clean the gasket.\n");
+    let text = stdout_of(ste().current_dir(&dir).args(["unknown", "--no-config", "a.txt", "b.txt"]));
+    // With more than one input, the position has the path.
+    assert!(text.starts_with("   2  valve   a.txt:1:10\n   1  gasket  b.txt:1:30\n"), "{text}");
+    let out = stdout_of(ste().current_dir(&dir).args([
+        "unknown",
+        "--no-config",
+        "--format",
+        "json",
+        "--min",
+        "2",
+        "a.txt",
+        "b.txt",
+    ]));
+    let v: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert_eq!(v["words"].as_array().unwrap().len(), 1, "{v}");
+    let w = &v["words"][0];
+    assert_eq!(w["word"], "valve");
+    assert_eq!(w["count"], 2);
+    assert_eq!(w["forms"], serde_json::json!(["valve", "valves"]));
+    assert_eq!(w["path"], "a.txt");
+    assert_eq!((w["line"].as_u64(), w["column"].as_u64()), (Some(1), Some(10)));
+    assert_eq!(v["summary"], serde_json::json!({"words": 2, "uses": 3, "shown": 1, "min": 2}));
+}

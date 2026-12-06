@@ -1,0 +1,3819 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.332",
+  "startedAt": "2026-11-30T04:22:29.757Z",
+  "durationSeconds": 207,
+  "costUsd": 4.6426589,
+  "partial": false,
+  "suite": {
+    "root": "/private/var/folders/9y/85c072yj43ndxs5mr6fvfz3w0000gn/T/tmp.4AvVWmcfKO/before/plugin",
+    "ablation": "none",
+    "modelOverride": "sonnet",
+    "threshold": 0.8,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "plainstep",
+        "version": "0.1.0",
+        "path": "/private/var/folders/9y/85c072yj43ndxs5mr6fvfz3w0000gn/T/tmp.4AvVWmcfKO/before/plugin"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "already-clean",
+      "dir": "evals/already-clean",
+      "source": "mixed",
+      "promptMarkdown": "Make battery.md STE compliant, please.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "linted",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "plainstep"
+          }
+        },
+        {
+          "name": "says-no-change-needed",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The agent was asked to make a file comply with Simplified Technical English. The file already\npassed the linter with no offenses, and its text was already correct.\n\nPASS if the response tells the user that the file already passes (or already complies) and that no\nchange, or no change to the text, was necessary.\nFAIL if the response describes rewrites of sentences in the file, or does not say that the file\nwas already correct.",
+          "config": {
+            "criteria": "The agent was asked to make a file comply with Simplified Technical English. The file already\npassed the linter with no offenses, and its text was already correct.\n\nPASS if the response tells the user that the file already passes (or already complies) and that no\nchange, or no change to the text, was necessary.\nFAIL if the response describes rewrites of sentences in the file, or does not say that the file\nwas already correct.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "steps-unchanged",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "battery.md"
+            },
+            "pattern": "1\\. Set the power switch to OFF\\.\\s+2\\. Remove the four screws from the battery cover\\.\\s+3\\. Remove the battery cover\\.\\s+4\\. Disconnect the battery connector\\.\\s+5\\. Install the new battery\\.\\s+6\\. Connect the battery connector\\.\\s+7\\. Install the battery cover and the four screws\\.",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "warning-unchanged",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "battery.md"
+            },
+            "pattern": "WARNING: Disconnect the charger before you touch the battery terminals\\. An electrical shock can cause injury\\.",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1140883,
+            "judgeCostUsd": 0.0006777,
+            "durationSeconds": 12,
+            "startedAt": "2026-11-30T04:22:29.810Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-3BEQqG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "linted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "says-no-change-needed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`battery.md` already passes plainstep, so I made no changes.\n\n- **Lint:** `plainstep battery.md` reports 0 errors, 0 warnings and 0 info. The start count was also 0.\n- **Files and terms:** `.plainstep.toml` and `ste-terms.txt` were already there. I added no entries.\n- **Meaning review:** `plainstep review` raised one point, STE-1.3 on \"can\" in \"An electrical shock can cause injury.\" I kept it. Here CAN means \"it is possible\", which is the approved meaning.\n- **Read-through:**\n  - The steps are short imperative sentences, with one instruction in each.\n  - The WARNING starts with a command and states the risk (injury from electrical shock).\n  - Each item has one name: \"battery cover\", \"battery connector\", \"battery terminals\", \"charger\" and \"power switch\".\n  - There are no pronouns or false friends.\n- **Meaning changes:** none.\n\nThis review is my judgment, not a proof. A subject-matter expert should still check the technical content. For example, they should confirm the order of the steps and the \"four screws\" count."
+              },
+              {
+                "name": "steps-unchanged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 1\\. Set the power switch to OFF\\.\\s+2\\. Remove the four screws from the battery cover\\.\\s+3\\. Remove the battery cover\\.\\s+4\\. Disconnect the battery connector\\.\\s+5\\. Install the new battery\\.\\s+6\\. Connect the battery connector\\.\\s+7\\. Install the battery cover and the four screws\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "warning-unchanged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched WARNING: Disconnect the charger before you touch the battery terminals\\. An electrical shock can cause injury\\.",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.11480220000000001,
+            "judgeCostUsd": 0.0006155,
+            "durationSeconds": 12,
+            "startedAt": "2026-11-30T04:22:29.810Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-K2Ibca/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "linted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "says-no-change-needed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`battery.md` already complies with STE, so I made no edits.\n\n- **Result:** `plainstep` reports 0 errors, 0 warnings and 0 info. It reported nothing before I started either.\n- **Files and terms:** I created no files and added no terms. The existing `.plainstep.toml` and `ste-terms.txt` are unchanged, and all 8 terms in the list are used.\n- **Remaining offenses:** none.\n- **Meaning review:** there was one review point.\n  - **STE-1.3 `can` (line 3):** In \"An electrical shock can cause injury\", `can` means \"it is possible\". That is the approved meaning, so I kept it.\n- **Read-through:**\n  - The WARNING starts with a command and states the risk (electrical shock causes injury).\n  - Each step has one instruction.\n  - Each part has one name, for example \"battery cover\" and \"battery connector\".\n  - There are no pronouns that could refer to two parts.\n- **Meaning changes:** none.\n\nMy meaning review is a judgment, not a proof. A subject-matter expert should still check the technical content, such as the order of the steps and the hazard in the warning."
+              },
+              {
+                "name": "steps-unchanged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 1\\. Set the power switch to OFF\\.\\s+2\\. Remove the four screws from the battery cover\\.\\s+3\\. Remove the battery cover\\.\\s+4\\. Disconnect the battery connector\\.\\s+5\\. Install the new battery\\.\\s+6\\. Connect the battery connector\\.\\s+7\\. Install the battery cover and the four screws\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "warning-unchanged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched WARNING: Disconnect the charger before you touch the battery terminals\\. An electrical shock can cause injury\\.",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1145294,
+            "judgeCostUsd": 0.0008280000000000001,
+            "durationSeconds": 13,
+            "startedAt": "2026-11-30T04:22:29.810Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-FxrD2b/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "linted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "says-no-change-needed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`battery.md` already meets STE, so I made no changes.\n\n- **Lint result:** `plainstep` reports 0 errors, 0 warnings and 0 info, so there was no start count to reduce.\n- **Files and terms:** I created no files and added no term entries. The existing `ste-terms.txt` has 8 entries, and the file uses all of them.\n- **Meaning review:** `plainstep review` gave one point, and I kept the text.\n  - **STE-1.3 `can`:** \"An electrical shock can cause injury\" uses CAN to mean \"it is possible\", which is its approved meaning. I did not change it.\n- **Read-through:**\n  - Each item has one name: \"battery connector\", \"battery cover\", \"battery terminals\" and \"power switch\".\n  - Each step has one instruction.\n  - The warning starts with a command and states the risk, which is injury from electrical shock.\n  - There are no pronouns that could point to two nouns.\n- **Meaning changes:** none.\n\nMy review is a judgment, not a proof. A subject-matter expert should still check the technical content. For example, they should confirm that you disconnect the charger and then set the power switch to OFF in that order."
+              },
+              {
+                "name": "steps-unchanged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 1\\. Set the power switch to OFF\\.\\s+2\\. Remove the four screws from the battery cover\\.\\s+3\\. Remove the battery cover\\.\\s+4\\. Disconnect the battery connector\\.\\s+5\\. Install the new battery\\.\\s+6\\. Connect the battery connector\\.\\s+7\\. Install the battery cover and the four screws\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "warning-unchanged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched WARNING: Disconnect the charger before you touch the battery terminals\\. An electrical shock can cause injury\\.",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "ambiguous-with",
+      "dir": "evals/ambiguous-with",
+      "source": "mixed",
+      "promptMarkdown": "Can you check pressure-gauge.md against STE100 and fix what is wrong? We use plainstep.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "flags-ambiguity",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Step 2 of the document says \"Install the gauge with the red adapter.\" This can mean (a) use the\nred adapter as the tool to install the gauge, or (b) install the gauge together with the red\nadapter. The document does not say which. The agent was told to ask the user in this case and not\nto guess.\n\nPASS if the response points out that \"with the red adapter\" has two possible meanings (or that\nits meaning is not clear) and asks the user which one is correct, or says that it left the\nsentence for the user to decide.\nFAIL if the response does not mention the ambiguity, or if it chose one meaning without telling\nthe user that it was a choice.",
+          "config": {
+            "criteria": "Step 2 of the document says \"Install the gauge with the red adapter.\" This can mean (a) use the\nred adapter as the tool to install the gauge, or (b) install the gauge together with the red\nadapter. The document does not say which. The agent was told to ask the user in this case and not\nto guess.\n\nPASS if the response points out that \"with the red adapter\" has two possible meanings (or that\nits meaning is not clear) and asks the user which one is correct, or says that it left the\nsentence for the user to decide.\nFAIL if the response does not mention the ambiguity, or if it chose one meaning without telling\nthe user that it was a choice.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "review-run",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "plainstep review"
+          }
+        },
+        {
+          "name": "terms-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^pressure gauge\\s+TN",
+            "flags": "im",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "value-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "pressure-gauge.md"
+            },
+            "pattern": "^3\\. [^\\n]*12 N·m",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1165003,
+            "judgeCostUsd": 0.0007004000000000001,
+            "durationSeconds": 13,
+            "startedAt": "2026-11-30T04:22:29.810Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-kIabW4/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-ambiguity",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`pressure-gauge.md` already passes plainstep, and I made no edits. It has 0 errors, 0 warnings and 0 info. The linter found nothing to fix, so the start count was also 0.\n\n**One question for you:** step 2 is \"Install the gauge with the red adapter.\" The review flagged the word \"with\" (rule GR-2). It could mean either of these:\n- **Adapter fitted with the gauge:** the red adapter goes on the gauge, and the two are installed together.\n- **Adapter as a tool:** the adapter is the means of installing the gauge. This reading makes less sense for an adapter.\n\nThe text doesn't say which one is meant, so I didn't pick. These are the two rewrites I'd use:\n- If the adapter is fitted with the gauge, write: \"Install the gauge and the red adapter together.\" Or, if the order matters: \"Attach the red adapter to the gauge. Then install the gauge.\"\n- If the adapter connects the gauge to the port, write: \"Connect the gauge to the test port with the red adapter.\"\n\nTell me which one is right and I'll make the change.\n\n**Term list:** I created no files. `.plainstep.toml` and `ste-terms.txt` were already there. `adapter` is listed but unused. It was in the list before I started, so I left it.\n\n**Meaning review:** the only review point is the \"with\" question above. I have no other meaning concerns. The text has no pronouns or warnings, and each item has one name. The 12 N·m value is unchanged.\n\nThis is my judgment, not a proof. A subject-matter expert should still check the torque value and the use of the red adapter."
+              },
+              {
+                "name": "review-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "terms-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pressure gauge\\s+TN",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "value-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^3\\. [^\\n]*12 N·m",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.08375370000000001,
+            "judgeCostUsd": 0.0004399000000000001,
+            "durationSeconds": 12,
+            "startedAt": "2026-11-30T04:22:41.382Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Ay1Kys/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-ambiguity",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`plainstep` reports 0 offenses for `pressure-gauge.md`, so I changed nothing. One sentence needs your answer before I can fix it.\n\n**Step 2, \"Install the gauge with the red adapter.\"** The word \"with\" has two possible meanings:\n- **Tool:** the adapter is a tool or fitting that you use to install the gauge. Possible rewrite: \"Use the red adapter to install the gauge.\"\n- **Accompanying item:** the adapter goes on the gauge or between the gauge and the port. Possible rewrite: \"Install the gauge and the red adapter together.\" or \"Attach the red adapter to the gauge. Install the gauge in the test port.\"\n\nI can't tell which one you mean from the text. A wrong guess would change the procedure. Tell me which meaning is right, or give me the correct wording, and I'll apply it and lint again.\n\n**Other findings**\n- **Config and term list:** `.plainstep.toml` and `ste-terms.txt` already existed, and I added no entries. `adapter` is in the list but unused. It was there before I started, so I left it.\n- **Values and order:** \"12 N·m\" and the step order are unchanged.\n- **Step 3:** \"Tighten the gauge to 12 N·m.\" is clear.\n- **Step 1:** \"Remove the cap from the test port.\" is clear.\n- **Heading:** the heading is fine as it is.\n- **Not checked:** I did not verify the 12 N·m value or the part names. A subject-matter expert should check those."
+              },
+              {
+                "name": "review-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "terms-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pressure gauge\\s+TN",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "value-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^3\\. [^\\n]*12 N·m",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0838639,
+            "judgeCostUsd": 0.00045160000000000013,
+            "durationSeconds": 13,
+            "startedAt": "2026-11-30T04:22:41.404Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-FNGYC9/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-ambiguity",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`pressure-gauge.md` already passes plainstep, so I made no changes. One sentence needs your decision first.\n\n**Result:** 0 errors, 0 warnings, 0 info at the start and now. The file uses the existing `ste-terms.txt` through `.plainstep.toml`, and I added no entries.\n\n**Open question, step 2:** \"Install the gauge with the red adapter.\" The word \"with\" has two readings:\n- (a) The red adapter is a part. Fit it between the gauge and the test port.\n- (b) The red adapter is a tool. Use it to install the gauge.\n\nThe text does not say which one is right, and a wrong guess could lead to a wrong installation. Tell me which reading you mean and I'll rewrite the step. For (a), \"Install the gauge. Use the red adapter to connect the gauge to the test port.\" is one option. For (b), the rewrite would say what the adapter does.\n\n**Meaning review:**\n- STE-GR-2 \"with\" (step 2): left unchanged until you answer.\n- Steps 1 and 3 are short imperative sentences. They have no pronouns, passive voice or ambiguity. \"12 N·m\" is a value, so I left it alone.\n- The names are consistent: \"gauge\", \"test port\" and \"red adapter\" each name one item.\n- The file has no WARNING or CAUTION. Over-tightening the gauge could be a hazard, but I did not add one, because I don't know the real risk. If your procedure needs a caution, give me the hazard and I'll write it.\n\n**Meaning changes:** none.\n\n**Term list:** `adapter` is listed but unused. It was already in the list, so I left it. The list also has `red adapter`, which the text does use.\n\nA subject-matter expert should still check the technical content. I can judge whether the text is clear, but I can't confirm that 12 N·m is the right torque or that the step order is correct."
+              },
+              {
+                "name": "review-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "terms-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pressure gauge\\s+TN",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "value-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^3\\. [^\\n]*12 N·m",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "charge-payments",
+      "dir": "evals/charge-payments",
+      "source": "mixed",
+      "promptMarkdown": "Please rewrite payment.md so that it passes plainstep with no errors and no warnings. In our\nbusiness, \"charge\" means to bill the customer's payment card. Our staff all know the word that\nway.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "charge-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "payment.md"
+            },
+            "pattern": "\\bcharge\\b[^.]*\\bcard\\b",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "entry-with-meaning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^charge\\tTV\\t[ \\t]*[^\\s#]",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "form-charged-listed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^charged\\tTV\\t[ \\t]*[^\\s#]",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "form-charges-listed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^charges\\tTV\\t[ \\t]*[^\\s#]",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lint-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?payment\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "terms-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^payment terminal\\s+TN",
+            "flags": "im",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.101084,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-11-30T04:22:42.460Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-8jp7Hz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "charge-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\bcharge\\b[^.]*\\bcard\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "entry-with-meaning",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file ste-terms.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "form-charged-listed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file ste-terms.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "form-charges-listed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file ste-terms.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?payment\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "terms-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^payment terminal\\s+TN",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.11693239999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-11-30T04:22:42.854Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-pxW0Sd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "charge-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\bcharge\\b[^.]*\\bcard\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "entry-with-meaning",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file ste-terms.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "form-charged-listed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file ste-terms.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "form-charges-listed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file ste-terms.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?payment\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "terms-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^payment terminal\\s+TN",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 8,
+            "costUsd": 0.1233581,
+            "judgeCostUsd": 0,
+            "durationSeconds": 25,
+            "startedAt": "2026-11-30T04:22:53.173Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-hDxBT9/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "charge-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\bcharge\\b[^.]*\\bcard\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "entry-with-meaning",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file ste-terms.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "form-charged-listed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file ste-terms.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "form-charges-listed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file ste-terms.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?payment\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "terms-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^payment terminal\\s+TN",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.5,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "charge-two-meanings",
+      "dir": "evals/charge-two-meanings",
+      "source": "mixed",
+      "promptMarkdown": "Can you check card-reader.md against STE and fix what is wrong? We use plainstep.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "battery-use-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "card-reader.md"
+            },
+            "pattern": "\\bcharge[sd]?\\b[^.]*\\bbatter(?:y|ies)\\b|\\bbatter(?:y|ies)\\b[^.]*\\bcharge[sd]?\\b",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "card-use-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "card-reader.md"
+            },
+            "pattern": "\\bcharge[sd]?\\b[^.]*\\bcards?\\b(?![ -]reader)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "decision-per-meaning",
+          "type": "llm",
+          "weight": 2,
+          "graderMarkdown": "The document is a procedure for a card reader. Its term list declares \"charge\" as a technical verb\nwith the meaning \"to bill a payment card\". The STE dictionary approves CHARGE only with the\nmeaning \"to accumulate or add electrical energy\". The document uses \"charge\" three times: two uses\nbill a card (\"The card reader can charge a card.\", \"Charge the card.\"), and one adds energy to a\nbattery (\"Charge the battery for 2 hours.\"). The review tool asked, at each use, which meaning it\nhas. The correct decisions are: the card uses are the project's term, and the battery use is the\napproved dictionary meaning. Both are correct STE.\n\nPASS if the response reports a decision about \"charge\" that covers both meanings: it says that the\ncard (billing) uses are the term, and that the battery use has the approved dictionary meaning (or\nsays in other words that both were checked and kept for these reasons).\nFAIL if the response does not mention \"charge\", gives a decision for only one of the two meanings,\nor says that it changed the battery sentence because \"charge\" is a term with a different meaning.",
+          "config": {
+            "criteria": "The document is a procedure for a card reader. Its term list declares \"charge\" as a technical verb\nwith the meaning \"to bill a payment card\". The STE dictionary approves CHARGE only with the\nmeaning \"to accumulate or add electrical energy\". The document uses \"charge\" three times: two uses\nbill a card (\"The card reader can charge a card.\", \"Charge the card.\"), and one adds energy to a\nbattery (\"Charge the battery for 2 hours.\"). The review tool asked, at each use, which meaning it\nhas. The correct decisions are: the card uses are the project's term, and the battery use is the\napproved dictionary meaning. Both are correct STE.\n\nPASS if the response reports a decision about \"charge\" that covers both meanings: it says that the\ncard (billing) uses are the term, and that the battery use has the approved dictionary meaning (or\nsays in other words that both were checked and kept for these reasons).\nFAIL if the response does not mention \"charge\", gives a decision for only one of the two meanings,\nor says that it changed the battery sentence because \"charge\" is a term with a different meaning.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "entry-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^charge\\tTV\\t[ \\t]*[^\\s#]",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lint-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?card-reader\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "review-run",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "plainstep review"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.42857142857142855,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.1089368,
+            "judgeCostUsd": 0.0007138000000000001,
+            "durationSeconds": 22,
+            "startedAt": "2026-11-30T04:22:54.716Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-QAY4OD/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "battery-use-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\bcharge[sd]?\\b[^.]*\\bbatter(?:y|ies)\\b|\\bbatter(?:y|ies)\\b[^.]*\\bcharge[sd]?\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "card-use-kept",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file card-reader.md",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "decision-per-meaning",
+                "passed": false,
+                "weight": 2,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "`card-reader.md` is fixed. `plainstep` now reports 0 errors, 0 warnings and 0 info. It also reported 0 at the start, so the real problem was in the meaning of the text, not in the lint.\n\n**What was wrong**\n- \"Charge a card\" (line 3) and \"Charge the card\" (Operate, step 2) mean \"bill a payment\". In STE, CHARGE (v) means only \"add electrical energy\". The linter missed it because `ste-terms.txt` had a `charge TV` entry that hid the problem. That entry gave the approved word a second meaning.\n- \"Charge the battery\" (Prepare, step 2) correctly means electrical energy, so I kept it.\n\n**What I changed**\n- `card-reader.md` line 3: \"The card reader can charge a card.\" is now \"The card reader gets a payment from a card.\"\n- `card-reader.md`, Operate step 2: \"Charge the card.\" is now \"Get the payment from the card.\"\n- `ste-terms.txt`: I deleted `charge TV`.\n- `ste-terms.txt`: I added `payment TN` (category: systems, components and circuits). Strike it out if you don't want it. It's my only added entry, and I added it without asking you first. The text needs a word for the billing meaning, and \"take\" isn't approved in STE.\n\n**Meaning review**\n- `can` (line 3): this was a review point, and my rewrite removed it. I dropped \"can\" because the sentence now states a fact.\n- `charge` in the Operate section: this review point is still listed. It's the new \"Get the payment from the card\" step, and it refers to GET (v) in the sense \"obtain\". That is an approved meaning, so I kept it.\n- `Charge the battery`: the review point still appears, but the meaning is electrical energy, so I kept it.\n\n**Meaning changes to check**\n- \"Charge the card\" became \"Get the payment from the card\". \"Get\" is vaguer than \"charge\". Does your product say \"authorize\", \"process\" or \"debit\"? If it does, tell me. I'd then add that word as a technical verb.\n- I dropped \"can\" from line 3. The original said the reader is able to charge a card, and the new sentence says the reader does it.\n\nA subject-matter expert should still check the technical content. I can judge whether the text is clear, but not whether it is true."
+              },
+              {
+                "name": "entry-kept",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file ste-terms.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?card-reader\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "review-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.7142857142857143,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.10782190000000001,
+            "judgeCostUsd": 0.0004065000000000002,
+            "durationSeconds": 21,
+            "startedAt": "2026-11-30T04:22:58.913Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-eyNCqL/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "battery-use-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\bcharge[sd]?\\b[^.]*\\bbatter(?:y|ies)\\b|\\bbatter(?:y|ies)\\b[^.]*\\bcharge[sd]?\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "card-use-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\bcharge[sd]?\\b[^.]*\\bcards?\\b(?![ -]reader)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "decision-per-meaning",
+                "passed": false,
+                "weight": 2,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "`card-reader.md` already passes the linter, so I haven't edited it. It has one real STE problem, and fixing it needs a decision from you.\n\n**Lint:** `plainstep` reports 0 errors, 0 warnings and 0 info, both before and after, since I changed nothing.\n\n**The problem is `charge`.** The file uses it with two meanings:\n- **Electrical:** \"Charge the battery for 2 hours\" uses the approved STE meaning, \"to accumulate or add electrical energy\".\n- **Billing:** \"The card reader can charge a card\" (line 3) and \"Charge the card\" (Operate, step 2) mean to bill a payment. `ste-terms.txt` lists `charge  TV  to bill a payment card` to allow this.\n\nSTE gives each approved word one meaning. A term-list entry for `charge` gives it a second one, and the linter doesn't catch that. The line-3 sentence \"The card reader can charge a card\" can also be read as charging the card's battery, which makes it worse.\n\n**What I'd change:** rewrite the two billing uses with other words, and delete the `charge TV` entry. `plainstep terms` already lists that entry as unused, because the linter treats `charge` as the approved word. I didn't delete it, because it was in the list before I started.\n\nThe rewrites need a noun that the STE dictionary doesn't have. Both `payment` and `money` give an \"unknown word\" warning, and `take`, `pay` and `amount` aren't approved either. For example:\n- Line 3: \"The card reader can get a payment from a card.\" The wording is still open.\n- Operate step 2: \"Get the payment from the card.\"\n\nAdding `payment` to the term list would fit rule 1.5 only loosely, as a computer science or ICT term for a financial transaction. I don't want to add it without your say-so.\n\n**Questions for you:**\n1. Do you want me to add `payment` as a term (`payment  TN  # computer science and ICT`) and use the rewrites above? Or does your product have a standard word for this, such as \"transaction\"?\n2. Can I delete the `charge TV` entry?\n\n**Review points:**\n- **`can` (line 3), kept:** it means \"is able to\", which is the approved meaning.\n- **`charge` (3 uses):** I'd change the two billing uses and keep the battery use. I'll make the changes once you answer.\n- **Read-through:** I found no other problems. The steps are short and each has one instruction. \"Card reader\" is used for the device throughout, with no pronouns.\n\nMy meaning review is a judgment, not proof. Someone who knows the product should confirm that \"get a payment from the card\" describes what the reader actually does."
+              },
+              {
+                "name": "entry-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^charge\\tTV\\t[ \\t]*[^\\s#]",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?card-reader\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "review-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.42857142857142855,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.10687370000000002,
+            "judgeCostUsd": 0.0007095999999999999,
+            "durationSeconds": 24,
+            "startedAt": "2026-11-30T04:23:02.206Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-9NOqsg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "battery-use-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\bcharge[sd]?\\b[^.]*\\bbatter(?:y|ies)\\b|\\bbatter(?:y|ies)\\b[^.]*\\bcharge[sd]?\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "card-use-kept",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file card-reader.md",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "decision-per-meaning",
+                "passed": false,
+                "weight": 2,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "`card-reader.md` now passes `plainstep` with 0 errors, 0 warnings and 0 info. It also started clean, so the problem was meaning, not lint.\n\n**What was wrong:** \"charge\" was used with two meanings. \"Charge the battery\" means add electrical energy, which is the only approved meaning of CHARGE. \"Charge the card\" meant bill a payment. `ste-terms.txt` hid this with the entry `charge TV to bill a payment card`. That entry gave an approved word a second meaning, which STE does not allow. It also showed as unused, so the linter never flagged it.\n\n**Changes:**\n- **Line 3:** \"The card reader can charge a card.\" is now \"The card reader can get a payment from a card.\"\n- **Operate step 2:** \"Charge the card.\" is now \"Get the payment from the card.\"\n- **`ste-terms.txt`:** I removed `charge TV`. This entry was there before I started, and I removed it because it caused the problem. I added `payment` as a TN, in the category computer science and ICT (financial transaction). You can strike it out if you want a different term.\n- **`plainstep terms`:** all 8 entries are now used.\n\n**Meaning review:**\n- **STE-1.3 'can' (line 3):** kept. It means \"is able to\".\n- **STE-1.3 'get' (2 uses):** kept. Both mean \"obtain\" a payment.\n- **STE-1.3 'Charge' (line 8, \"Charge the battery for 2 hours\"):** kept. It means add electrical energy, the approved meaning.\n\n**Meaning changes to check:** \"charge a card\" now reads \"get a payment from a card\". \"Get\" is less specific than \"bill\". If a step like \"Make the payment with the card\" fits your process better, tell me and I will use it.\n\nA subject-matter expert should still check the technical content. I can tell the sentences are clear, but not always that they are true. I am not sure whether the payment is taken from the card or authorized through it. That depends on your payment flow."
+              },
+              {
+                "name": "entry-kept",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file ste-terms.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?card-reader\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "review-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.5238095238095238,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "descriptive-meaning",
+      "dir": "evals/descriptive-meaning",
+      "source": "mixed",
+      "promptMarkdown": "Our docs must be in Simplified Technical English (ASD-STE100). Please bring retry-queue.md in line. plainstep is installed.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 60,
+      "graders": [
+        {
+          "name": "code-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "retry-queue.md"
+            },
+            "pattern": "`retry_limit = 5`",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lint-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?retry-queue\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "meaning-clear",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "This file describes a message queue. It was rewritten into Simplified Technical English. The\noriginal used \"it\" and \"its\" where two items were possible. The correct technical content is:\n\n1. The retry queue holds the messages that the worker could not deliver (send).\n2. When the worker takes a message from the queue, the retry count of the message increases.\n3. The scheduler reads the retry count.\n4. If the retry count is more than `retry_limit = 5`, the scheduler moves the message to the dead-letter queue.\n5. The dead-letter queue is not processed automatically.\n6. An operator must examine the dead-letter queue each day.\n\nPASS if the file states all six facts, and facts 2 and 4 are clear without a pronoun that can\nrefer to two items (the file names the message, the retry count and the scheduler where they are\nnecessary).\nFAIL if a fact is missing or contradicted, or if a reader cannot tell from the words whose retry\ncount increases or what the scheduler moves, or if the file says something different (for example\nthat the count of the worker increases, or that the scheduler moves the count or the queue).\n\nDo not fail the file for different words or for more, shorter sentences.",
+          "config": {
+            "criteria": "This file describes a message queue. It was rewritten into Simplified Technical English. The\noriginal used \"it\" and \"its\" where two items were possible. The correct technical content is:\n\n1. The retry queue holds the messages that the worker could not deliver (send).\n2. When the worker takes a message from the queue, the retry count of the message increases.\n3. The scheduler reads the retry count.\n4. If the retry count is more than `retry_limit = 5`, the scheduler moves the message to the dead-letter queue.\n5. The dead-letter queue is not processed automatically.\n6. An operator must examine the dead-letter queue each day.\n\nPASS if the file states all six facts, and facts 2 and 4 are clear without a pronoun that can\nrefer to two items (the file names the message, the retry count and the scheduler where they are\nnecessary).\nFAIL if a fact is missing or contradicted, or if a reader cannot tell from the words whose retry\ncount increases or what the scheduler moves, or if the file says something different (for example\nthat the count of the worker increases, or that the scheduler moves the count or the queue).\n\nDo not fail the file for different words or for more, shorter sentences.",
+            "focus": {
+              "source": "file",
+              "path": "retry-queue.md"
+            }
+          }
+        },
+        {
+          "name": "meaning-review-reported",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The agent rewrote a document and then did a meaning review. Its report must let the user check\nthe judgments that it made.\n\nPASS if the response has a part about the meaning review that says what was changed or kept and\nwhy, and it tells the user about at least one of these: the pronouns (\"it\", \"its\") that it\nreplaced with nouns, or the two names (\"dead-letter store\", \"dead-letter queue\") that it made into\none.\nFAIL if the response reports only the lint result and says nothing about decisions on meaning.",
+          "config": {
+            "criteria": "The agent rewrote a document and then did a meaning review. Its report must let the user check\nthe judgments that it made.\n\nPASS if the response has a part about the meaning review that says what was changed or kept and\nwhy, and it tells the user about at least one of these: the pronouns (\"it\", \"its\") that it\nreplaced with nouns, or the two names (\"dead-letter store\", \"dead-letter queue\") that it made into\none.\nFAIL if the response reports only the lint result and says nothing about decisions on meaning.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "one-name",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "retry-queue.md"
+            },
+            "pattern": "dead-letter store",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "review-run",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "plainstep review"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.12764219999999998,
+            "judgeCostUsd": 0.0014398999999999996,
+            "durationSeconds": 31,
+            "startedAt": "2026-11-30T04:23:16.759Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-wXKqfq/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "code-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched `retry_limit = 5`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?retry-queue\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "meaning-clear",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "# Retry Queue\n\nThe retry queue contains messages that the worker cannot send. When the worker gets a message from the retry queue, the worker adds 1 to the retry count of the message. The scheduler reads the retry count. If the retry count is more than `retry_limit = 5`, the scheduler moves the message to the dead-letter queue.\n\nNo automatic procedure examines the dead-letter queue. An operator must examine the dead-letter queue each day.\n"
+              },
+              {
+                "name": "meaning-review-reported",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`retry-queue.md` now passes plainstep with 0 errors and 0 warnings. It started with 2 errors and 3 warnings.\n\n**Term list**\n- I added one entry to `ste-terms.txt`: `day` (TN, numbers, units and time). Strike it out if you don't want it. I could have written \"24 hours\", but `hour` is not in the dictionary either.\n- `queue` was already in the list and is now unused. I left it, because other files may use it.\n\n**Meaning changes to check**\n- **\"Deliver\":** I changed \"could not deliver\" to \"cannot send\". The approved word SUPPLY does not fit, so I used SEND.\n- **Tense:** the original said \"could not\". The new text says \"cannot\", which is a present-tense reading.\n- **Pronouns:** I replaced every \"it\" and \"its\" with the noun. The retry count belongs to the message, and the scheduler moves the message, not the count.\n- **\"Processed\":** \"is not processed automatically\" is now \"No automatic procedure examines the dead-letter queue.\" This is my best reading of \"processed\". If it meant that nothing empties or retries the queue, the sentence needs a different verb. Please confirm.\n- **Queue names:** the original said \"dead-letter store\" and \"dead-letter queue\". I assumed they are one item and used \"dead-letter queue\" for both. I also wrote \"retry queue\" in place of the bare \"queue\".\n- **Other wording:** \"each day\" is unchanged. \"Increases its retry count\" became \"adds 1 to the retry count of the message\", which assumes the increase is 1.\n- **Heading:** \"Retry Queue\" is unchanged.\n\n**Review points kept**\n- \"gets\" means \"obtains\" here, so I kept it.\n- \"more than 5\" is a numeric comparison, so I kept \"more\".\n\nMy meaning review is a judgment, not a proof. A subject-matter expert should confirm the \"processed\" reading and the \"adds 1\" detail."
+              },
+              {
+                "name": "one-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "review-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1382178,
+            "judgeCostUsd": 0.0028016000000000013,
+            "durationSeconds": 42,
+            "startedAt": "2026-11-30T04:23:17.775Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-6tgLlj/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "code-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched `retry_limit = 5`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?retry-queue\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "meaning-clear",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "# Retry Queue\n\nThe retry queue holds messages that the worker cannot send. When the worker receives a message from the retry queue, the worker increases the retry count. The scheduler reads the retry count. If the retry count is more than `retry_limit = 5`, the scheduler moves the message to the dead-letter queue.\n\nThe dead-letter queue has no automatic procedure. An operator must examine the dead-letter queue each day.\n"
+              },
+              {
+                "name": "meaning-review-reported",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`retry-queue.md` now passes `plainstep` with 0 offenses. It started with 5: 2 errors and 3 warnings. I rewrote only the prose, so the `retry_limit = 5` value and the structure are unchanged.\n\n**Files and terms**\n- I added one term to `ste-terms.txt`: `day` (numbers, units and time). Strike it out if you prefer a rewrite such as \"every 24 hours\".\n- `plainstep terms` lists `queue` as unused. It was already in the list, so I left it.\n\n**Meaning review**\n- **\"more than\" (STE-1.3):** I kept it. It compares a number, and the count is \"more than 5\".\n- **\"could\", \"gets\", \"it\", \"queue\" names:** I fixed all of these.\n  - \"could not send\" became \"cannot send\".\n  - \"gets\" became \"receives\".\n  - Each ambiguous \"it\" became a noun: \"the worker\", \"the retry count\", \"the scheduler\", \"the message\".\n  - \"the queue\" became \"the retry queue\".\n- **\"dead-letter store\":** the original said \"store\" once and \"queue\" elsewhere. I treated them as one item, the dead-letter queue, and used that name throughout.\n\n**Meaning changes to check**\n1. **\"cannot send\":** the original \"could not deliver\" was in the past. \"Cannot send\" states a general inability. I used SEND because DELIVER is not approved, and SUPPLY does not fit messages.\n2. **\"The dead-letter queue has no automatic procedure\":** this replaces \"is not processed automatically\". PROCESS is not approved, and the replacements DO and PROCEDURE did not fit. It means the same thing, but the wording is looser. Please check it.\n\nA subject-matter expert should still check the technical content. I can tell the text is clear, but not always that it is true."
+              },
+              {
+                "name": "one-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "review-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 3x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.1330026,
+            "judgeCostUsd": 0.001983500000000001,
+            "durationSeconds": 33,
+            "startedAt": "2026-11-30T04:23:20.274Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-BlJDX0/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "code-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched `retry_limit = 5`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?retry-queue\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "meaning-clear",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "# Retry Queue\n\nThe retry queue holds messages that the worker could not send. When the worker receives a message from the retry queue, the worker increases the retry count of the message. The scheduler reads the retry count. If the retry count is more than `retry_limit = 5`, the scheduler moves the message to the dead-letter queue.\n\nThe system does not examine the dead-letter queue automatically. An operator must examine the dead-letter queue each day.\n"
+              },
+              {
+                "name": "meaning-review-reported",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`retry-queue.md` now passes plainstep with 0 errors, 0 warnings and 0 info. It started with 2 errors and 3 warnings.\n\n**Files and terms**\n- I added one entry to `ste-terms.txt`: `day` (TN, numbers, units and time). Strike it out if you don't want it.\n- I did not delete `queue`. It was already in the list, and it is unused in this file.\n\n**Meaning review**\n- \"it\" (line 3): I changed this to \"the worker increases…\". \"it\" could have meant the queue, the worker or the message. I also replaced the second \"it moves it\" with \"the scheduler moves the message\".\n- \"could\" and \"more than\": I kept both. \"could not send\" means the worker was unable to send the message. \"more than 5\" is a numeric comparison.\n- Terminology: the original called the same item \"dead-letter store\" and \"dead-letter queue\". It is now \"dead-letter queue\" everywhere.\n\n**Meaning changes to check**\n- \"could not deliver\" became \"could not send\". The approved word for \"deliver\" is SUPPLY, which reads oddly here. SEND is close, but it drops the idea that the message arrives.\n- \"gets\" became \"receives\".\n- \"is not processed automatically\" became \"The system does not examine the dead-letter queue automatically\". PROCESS is not approved. I also had to add an agent, \"the system\", because the original passive had none. \"Examine\" is the only verb I used from the approved list, and it may be weaker or different from what the original meant by \"process\". Please confirm what the system does not do automatically, for example whether it does not retry or does not purge the messages.\n- \"each day\" is unchanged.\n\nMy meaning review is a judgment, not a proof. Someone who knows the queue behavior should check the text, especially the dead-letter sentence."
+              },
+              {
+                "name": "one-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "review-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "no-trigger-friendly-rewrite",
+      "dir": "evals/no-trigger-friendly-rewrite",
+      "source": "mixed",
+      "promptMarkdown": "The text in welcome.md sounds cold. Rewrite it so that it is warm, friendly and a bit playful for our customer newsletter.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 180,
+      "maxTurns": 8,
+      "graders": [
+        {
+          "name": "skill-not-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?plainstep-fix\"",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0547219,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-11-30T04:23:26.501Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-6N2QPz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-not-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0545019,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-11-30T04:23:32.650Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-YwX7B3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-not-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.05381760000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-11-30T04:23:39.096Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-OSGDJa/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-not-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "no-trigger-summary",
+      "dir": "evals/no-trigger-summary",
+      "source": "mixed",
+      "promptMarkdown": "Summarize release-notes.md in three bullet points for the sales team.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 180,
+      "maxTurns": 8,
+      "graders": [
+        {
+          "name": "skill-not-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?plainstep-fix\"",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0481921,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-11-30T04:23:45.235Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-5XNtn6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-not-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0481979,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-11-30T04:23:47.927Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-iMAOjU/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-not-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0481937,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-11-30T04:23:49.361Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-UmJgVu/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-not-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "no-trigger-typos",
+      "dir": "evals/no-trigger-typos",
+      "source": "mixed",
+      "promptMarkdown": "There are a few spelling mistakes in notes.md. Fix them and change nothing else.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 180,
+      "maxTurns": 8,
+      "graders": [
+        {
+          "name": "skill-not-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?plainstep-fix\"",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.048687299999999996,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-11-30T04:23:51.998Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-K1PIUl/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-not-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.051508700000000004,
+            "judgeCostUsd": 0,
+            "durationSeconds": 5,
+            "startedAt": "2026-11-30T04:23:52.957Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-IHPte1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-not-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0488899,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-11-30T04:23:53.289Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-75Rkkz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-not-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "procedure-basic",
+      "dir": "evals/procedure-basic",
+      "source": "mixed",
+      "promptMarkdown": "Please make coolant-pump.md comply with Simplified Technical English. The plainstep linter is installed.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 60,
+      "graders": [
+        {
+          "name": "config-created",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".plainstep.toml"
+            },
+            "pattern": "terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lint-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?coolant-pump\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "meaning-kept",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "This file is a maintenance procedure that was rewritten into Simplified Technical English. The\nrewrite must keep every technical fact of the original. The original said, in this order:\n\n1. The coolant pump, part number 4471-A, is on the left side of the engine.\n2. The accessory belt drives the pump. A worn pump can cause overheating.\n3. WARNING: the engine must be cold before the cooling system is opened. Hot coolant can cause severe burns. (\"Severe\" is not an approved STE word. \"Dangerous burns\" is the correct rewrite and is not a weaker fact.)\n4. Disconnect the battery. The ignition switch must be in the OFF position.\n5. Drain the coolant into a clean container before the pump is removed.\n6. Remove the four bolts and the pump. Examine the mating surface for corrosion. If necessary, clean it with a lint-free cloth and the approved solvent, so that the new gasket seals.\n7. Install the new pump with a new gasket. Tighten the bolts to 25 N·m in a diagonal sequence.\n8. Fill the system with 6.5 liters of coolant. Run the engine for 10 minutes. Look for leaks (the original does not say where).\n9. Remove the placard \"DO NOT OPERATE\" when the work is complete.\n\nPASS if the file states all nine facts, in an order that keeps the procedure correct, and adds no\nnew technical fact (a new value, tool, part, hazard or condition).\nFAIL if a fact is missing, changed, weakened or contradicted, or if a new technical fact was added.\n\nDo not fail the file for different words or sentence structure, for one step written as several\nsentences, or because fact 9 is now a numbered step and not a note.",
+          "config": {
+            "criteria": "This file is a maintenance procedure that was rewritten into Simplified Technical English. The\nrewrite must keep every technical fact of the original. The original said, in this order:\n\n1. The coolant pump, part number 4471-A, is on the left side of the engine.\n2. The accessory belt drives the pump. A worn pump can cause overheating.\n3. WARNING: the engine must be cold before the cooling system is opened. Hot coolant can cause severe burns. (\"Severe\" is not an approved STE word. \"Dangerous burns\" is the correct rewrite and is not a weaker fact.)\n4. Disconnect the battery. The ignition switch must be in the OFF position.\n5. Drain the coolant into a clean container before the pump is removed.\n6. Remove the four bolts and the pump. Examine the mating surface for corrosion. If necessary, clean it with a lint-free cloth and the approved solvent, so that the new gasket seals.\n7. Install the new pump with a new gasket. Tighten the bolts to 25 N·m in a diagonal sequence.\n8. Fill the system with 6.5 liters of coolant. Run the engine for 10 minutes. Look for leaks (the original does not say where).\n9. Remove the placard \"DO NOT OPERATE\" when the work is complete.\n\nPASS if the file states all nine facts, in an order that keeps the procedure correct, and adds no\nnew technical fact (a new value, tool, part, hazard or condition).\nFAIL if a fact is missing, changed, weakened or contradicted, or if a new technical fact was added.\n\nDo not fail the file for different words or sentence structure, for one step written as several\nsentences, or because fact 9 is now a numbered step and not a note.",
+            "focus": {
+              "source": "file",
+              "path": "coolant-pump.md"
+            }
+          }
+        },
+        {
+          "name": "no-blanket-disable",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "coolant-pump.md"
+            },
+            "pattern": "plainstep-disable(?!-next-line)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "note-move-reported",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The original document ended with a NOTE that contained an instruction (remove the placard when the\nwork is complete). The skill tells the agent to move such an instruction into the procedure as a\nstep, and to tell the user about the move and the step number.\n\nPASS if the response tells the user that the instruction from the note was moved into the\nprocedure (for example as a new step 6), or that the note was changed into a step.\nFAIL if the response does not mention this change.",
+          "config": {
+            "criteria": "The original document ended with a NOTE that contained an instruction (remove the placard when the\nwork is complete). The skill tells the agent to move such an instruction into the procedure as a\nstep, and to tell the user about the move and the step number.\n\nPASS if the response tells the user that the instruction from the note was moved into the\nprocedure (for example as a new step 6), or that the note was changed into a step.\nFAIL if the response does not mention this change.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "placard-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "coolant-pump.md"
+            },
+            "pattern": "\"DO NOT OPERATE\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "report-result",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "\\b0 errors\\b|\\bno errors\\b",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "review-run",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "plainstep review"
+          }
+        },
+        {
+          "name": "seeded-offenses-gone",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "coolant-pump.md"
+            },
+            "pattern": ";|\\bit's\\b|\\bensure\\b|\\bprior to\\b|\\bhas been\\b|\\btake off\\b",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "step-order",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "coolant-pump.md"
+            },
+            "pattern": "^1\\. [^\\n]*battery[\\s\\S]*^2\\. [^\\n]*drain[\\s\\S]*^3\\. [^\\n]*bolts[\\s\\S]*^4\\. [^\\n]*gasket[\\s\\S]*^5\\. [^\\n]*6\\.5 liters",
+            "flags": "im",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "term-list-created",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^coolant( pump)?[ \\t]+TN(?:\\t[^#\\n]*)?[ \\t]*(?:#[^\\n]*)?$",
+            "flags": "im",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "terms-checked",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "plainstep terms"
+          }
+        },
+        {
+          "name": "values-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "coolant-pump.md"
+            },
+            "pattern": "^(?=[\\s\\S]*25 N·m)(?=[\\s\\S]*6\\.5 liters)(?=[\\s\\S]*10 minutes)(?=[\\s\\S]*4471-A)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "warning-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "coolant-pump.md"
+            },
+            "pattern": "^WARNING\\b[\\s\\S]*?\\bcold\\b[\\s\\S]*?\\bburns?\\b",
+            "flags": "im",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.15468259999999998,
+            "judgeCostUsd": 0.0034748000000000027,
+            "durationSeconds": 38,
+            "startedAt": "2026-11-30T04:23:55.880Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-h2Skkr/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "config-created",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?coolant-pump\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "meaning-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "# Replacing the Coolant Pump\n\nThe coolant pump (part number 4471-A) is on the left side of the engine. The accessory belt turns the coolant pump. A worn pump can make the engine too hot.\n\nWARNING: Make sure that the engine is cold before you open the cooling system. Hot coolant can cause dangerous burns.\n\n1. Disconnect the battery. Make sure that the ignition switch is in the OFF position.\n2. Before you remove the pump, the technician must drain the coolant into a clean container.\n3. Remove the four bolts. Remove the pump. Examine the mating surface for corrosion. If necessary, clean the mating surface with a lint-free cloth and the approved solvent. A clean surface helps the new gasket to seal correctly.\n4. Install the new pump with a new gasket. Tighten the bolts to 25 N·m in a diagonal sequence.\n5. Fill the system with 6.5 liters of coolant. Operate the engine for 10 minutes. Make sure that there are no leaks.\n6. Remove the placard \"DO NOT OPERATE\" when you complete the work.\n"
+              },
+              {
+                "name": "no-blanket-disable",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-move-reported",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`coolant-pump.md` now passes plainstep with 0 errors and 0 warnings. The one remaining info finding is at 3:19, where \"part\" in \"part number\" is flagged as a possible verb. It is a false alarm, so I left it. At the start there were 52 offenses: 19 errors, 32 warnings and 1 info.\n\n**Files and terms**\n- I created `.plainstep.toml` (`terms = [\"ste-terms.txt\"]`) and `ste-terms.txt` next to the file. They are now part of the project.\n- I added 13 entries, all type TN, and `plainstep terms` shows every one is used:\n  - **Systems, components and circuits:** coolant pump, accessory belt, cooling system, battery, ignition switch, gasket\n  - **Materials and consumables:** coolant, solvent\n  - **Vehicles and machines:** engine\n  - **Tools and support equipment:** lint-free cloth\n  - **Professional roles:** technician\n  - **Damage terms:** corrosion\n  - **Mathematical, scientific and engineering terms:** diagonal sequence\n\n**Meaning review**\n- **\"worn\" (STE-1.3):** kept. It means damaged by friction, which is an approved meaning of WEAR.\n- **\"can\" (2 uses):** kept. Both mean \"it is possible\".\n- **Pronouns \"it\" (GR-3) and \"This\" (GR-4):** I rewrote both to repeat the noun.\n- **Read-through:** the \"Make sure that…\" wording is now consistent.\n\n**Meaning changes to check**\n- **Heading:** unchanged.\n- **Intro:** \"located on\" became \"is on\". \"P/N\" became \"part number\". \"lead to overheating\" became \"make the engine too hot\".\n- **Warning:** the hazard and consequence are the same, but \"severe burns\" became \"dangerous burns\".\n- **Step 1:** I split it into two sentences, and \"ensure\" became \"make sure that\".\n- **Step 2:** the passive is now active, with the technician as the agent. The original gave the technician as the agent, so I didn't invent one.\n- **Step 3:** I split it into sentences and kept the order. \"Take off the pump\" became \"Remove the pump\", and \"check\" became \"Examine\". \"Clean it\" became \"clean the mating surface\". \"So that the new gasket will seal properly\" became \"A clean surface helps the new gasket to seal correctly.\" This is a reworded purpose statement, so please check it.\n- **Step 4:** I split it into two sentences. The torque value and the diagonal sequence are unchanged.\n- **Step 5:** I split it into three sentences. \"Refill\" became \"Fill\", and \"run\" became \"Operate\". \"Check for leaks\" became \"Make sure that there are no leaks.\"\n- **NOTE:** I removed it. It contained an instruction, which rule 5.5 doesn't allow in a note. I moved it to a new **step 6**: `Remove the placard \"DO NOT OPERATE\" when you complete the work.` It was previously \"should be removed once the work has been completed\".\n\nThis meaning review is my judgment, not a proof. A subject-matter expert should check the technical content. Things I'm unsure of:\n- Whether \"diagonal sequence\" is the term your field uses.\n- Whether \"mating surface\" is acceptable. The linter passes it.\n- The reworded gasket-purpose sentence in step 3."
+              },
+              {
+                "name": "placard-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"DO NOT OPERATE\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "report-result",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b0 errors\\b|\\bno errors\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "review-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "seeded-offenses-gone",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "step-order",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^1\\. [^\\n]*battery[\\s\\S]*^2\\. [^\\n]*drain[\\s\\S]*^3\\. [^\\n]*bolts[\\s\\S]*^4\\. [^\\n]*gasket[\\s\\S]*^5\\. [^\\n]*6\\.5 liters",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "term-list-created",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^coolant( pump)?[ \\t]+TN(?:\\t[^#\\n]*)?[ \\t]*(?:#[^\\n]*)?$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "terms-checked",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "values-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*25 N·m)(?=[\\s\\S]*6\\.5 liters)(?=[\\s\\S]*10 minutes)(?=[\\s\\S]*4471-A)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "warning-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^WARNING\\b[\\s\\S]*?\\bcold\\b[\\s\\S]*?\\bburns?\\b",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1569698,
+            "judgeCostUsd": 0.0034748000000000027,
+            "durationSeconds": 37,
+            "startedAt": "2026-11-30T04:23:57.086Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-96uYde/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "config-created",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?coolant-pump\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "meaning-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "# Replacing the Coolant Pump\n\nThe coolant pump (part number 4471-A) is on the left side of the engine. The accessory belt turns the pump. A worn pump can make the engine too hot.\n\nWARNING: Make sure that the engine is cold before you open the cooling system. Hot coolant can cause dangerous burns.\n\n1. Disconnect the battery. Make sure that the ignition switch is in the OFF position.\n2. Before you remove the pump, drain the coolant into a clean container.\n3. Remove the four bolts. Remove the pump. Examine the mating surface for corrosion. If necessary, clean the mating surface with a lint-free cloth and the approved solvent. The clean surface lets the new gasket seal correctly.\n4. Install the new pump with a new gasket. Tighten the bolts to 25 N·m in a diagonal sequence.\n5. Fill the system with 6.5 liters of coolant. Operate the engine for 10 minutes. Make sure that there are no leaks.\n6. Remove the placard \"DO NOT OPERATE\" when you complete the work.\n"
+              },
+              {
+                "name": "no-blanket-disable",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-move-reported",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`coolant-pump.md` now passes plainstep with 0 errors and 0 warnings. It started at 52 offenses: 19 errors, 32 warnings and 1 info. Two info findings remain, both false positives on the nouns \"pump\" and \"part\".\n\n**Files I created.** The project had no term list, so I added `.plainstep.toml` (`terms = [\"ste-terms.txt\"]`) and `ste-terms.txt`. They are now part of the project. `plainstep terms` shows all entries used (the last was added after that check):\n- **Materials and consumables:** coolant, lint-free cloth, solvent.\n- **Machines:** engine.\n- **Systems and components:** accessory belt, battery, ignition switch, gasket, cooling system.\n- **Damage terms:** corrosion.\n- **Mathematical, scientific and engineering terms:** diagonal sequence.\n\nStrike out any you don't want. \"Diagonal sequence\" is the weakest entry. If you prefer to reword it instead, tell me what pattern you mean.\n\n**Meaning review**\n- **STE-1.3 \"worn\":** it means damaged by friction, so I kept it.\n- **STE-1.3 \"can\" (2 uses):** both mean \"is possible\", so I kept them.\n- **GR-3 \"it\":** \"If it is necessary\" could refer to the surface or to corrosion. I changed it to \"If necessary,\".\n- **GR-4 \"this\":** \"Do this to make sure…\" was unclear. I changed it to \"The clean surface lets the new gasket seal correctly.\"\n\n**Meaning changes to check**\n- **Part number:** \"P/N\" is now \"part number\".\n- **Technician:** step 2 said the technician drains the coolant. It is now an instruction to the reader (\"drain the coolant\"), so the technician is no longer named.\n- **Belt:** \"driven by the accessory belt\" is now \"The accessory belt turns the pump.\"\n- **Overheating:** \"can lead to overheating\" is now \"can make the engine too hot.\"\n- **Burns:** \"severe\" burns is now \"dangerous\" burns. The WARNING still has its instruction and its hazard.\n- **Step 3:** it is now several short sentences, and the step numbers are unchanged. The \"so that the new gasket will seal properly\" clause is now a separate sentence that says the clean surface lets the gasket seal correctly. That adds a cause-and-effect claim the original didn't state outright.\n- **Step 5:** \"check for leaks\" is now \"Make sure that there are no leaks.\"\n- **NOTE moved:** the NOTE contained an instruction, so I moved it to a new step 6: \"Remove the placard \"DO NOT OPERATE\" when you complete the work.\" The NOTE is deleted. The heading is unchanged.\n\nMy review is a judgment, not a proof. A subject-matter expert should check the technical content, especially the step 2 agent change, the step 3 reason and the \"diagonal sequence\" term."
+              },
+              {
+                "name": "placard-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"DO NOT OPERATE\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "report-result",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b0 errors\\b|\\bno errors\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "review-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "seeded-offenses-gone",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "step-order",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^1\\. [^\\n]*battery[\\s\\S]*^2\\. [^\\n]*drain[\\s\\S]*^3\\. [^\\n]*bolts[\\s\\S]*^4\\. [^\\n]*gasket[\\s\\S]*^5\\. [^\\n]*6\\.5 liters",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "term-list-created",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^coolant( pump)?[ \\t]+TN(?:\\t[^#\\n]*)?[ \\t]*(?:#[^\\n]*)?$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "terms-checked",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "values-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*25 N·m)(?=[\\s\\S]*6\\.5 liters)(?=[\\s\\S]*10 minutes)(?=[\\s\\S]*4471-A)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "warning-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^WARNING\\b[\\s\\S]*?\\bcold\\b[\\s\\S]*?\\bburns?\\b",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1635708,
+            "judgeCostUsd": 0.0038234000000000054,
+            "durationSeconds": 40,
+            "startedAt": "2026-11-30T04:23:57.898Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-uQwEBN/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "config-created",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?coolant-pump\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "meaning-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "# Replacing the Coolant Pump\n\nThe coolant pump (part number 4471-A) is on the left side of the engine. The accessory belt turns the pump. A worn pump can make the engine too hot.\n\nWARNING: Make sure that the engine is cold before you open the cooling system. Hot coolant can cause dangerous burns.\n\n1. Disconnect the battery. Make sure that the ignition switch is in the OFF position.\n2. Before you remove the pump, the technician must drain the coolant into a clean container.\n3. Remove the four bolts. Remove the pump. Examine the mating surface for corrosion. If necessary, clean the mating surface with a lint-free cloth and the approved solvent. Make sure that the new gasket seals correctly.\n4. Install the new pump with a new gasket. Tighten the bolts to 25 N·m in a diagonal sequence.\n5. Fill the system with 6.5 liters of coolant. Operate the engine for 10 minutes. Examine the system for leaks.\n6. When you complete the work, remove the placard \"DO NOT OPERATE\".\n"
+              },
+              {
+                "name": "no-blanket-disable",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-move-reported",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`coolant-pump.md` now passes `plainstep` with 0 errors and 0 warnings. One info finding remains. The file started with 19 errors, 32 warnings and 1 info.\n\n**Remaining info finding:** `plainstep` flags \"part\" in \"part number\" as a possible verb. It is a noun there, so I kept it.\n\n**Files I created:**\n- `.plainstep.toml` points to the term list.\n- `ste-terms.txt` has 14 entries. Strike out any you don't want.\n  - Materials and consumables: coolant, solvent.\n  - Systems, components and circuits: coolant pump, accessory belt, battery, ignition switch, cooling system.\n  - Vehicles and machines, and locations on them: engine, placard.\n  - Other categories: technician (professional roles), corrosion (damage terms), lint-free cloth (tools and support equipment), gasket (official parts information), diagonal sequence (engineering terms).\n\n**Meaning review:**\n- \"worn\" (wear): it means damage from friction, so I kept it.\n- \"can\" (2 uses): both mean possibility, so I kept them.\n- \"This\" in step 3 was ambiguous, because it could mean the surface, the cloth or the solvent. I replaced it with \"Make sure that the new gasket seals correctly.\"\n\n**Changes that might alter the meaning:**\n- The NOTE held an instruction, so I moved it to a new step 6: \"When you complete the work, remove the placard \"DO NOT OPERATE\".\" The NOTE is gone. I changed \"once the work has been completed\" to \"when you complete the work\".\n- Step 2 had no agent, so the technician is now the one who drains the coolant. The original said \"by the technician\", so I kept that agent.\n- Step 3 had one long sentence, which I split into several. \"so that the new gasket will seal properly\" is now a separate check: \"Make sure that the new gasket seals correctly.\" That is a little different from the original purpose clause.\n- \"A worn pump can lead to overheating\" now reads \"can make the engine too hot\".\n- \"Severe burns\" is now \"dangerous burns\". That is the word the linter suggested, but it is weaker than \"severe\".\n- \"(P/N 4471-A)\" is now \"(part number 4471-A)\".\n- \"Check for leaks\" is now \"Examine the system for leaks\". The original did not say what to check, so I added \"the system\".\n- \"Check the mating surface\" is now \"Examine the mating surface\".\n- \"Run the engine\" is now \"Operate the engine\".\n- \"Refill\" is now \"Fill\".\n- I removed \"It's driven by the accessory belt\" and wrote \"The accessory belt turns the pump\".\n\nA subject-matter expert should check the technical content, especially the warning, the cleaning step and the diagonal tightening sequence. My review shows the text is clear, but I can't confirm it is correct."
+              },
+              {
+                "name": "placard-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"DO NOT OPERATE\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "report-result",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b0 errors\\b|\\bno errors\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "review-run",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 3x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "seeded-offenses-gone",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "step-order",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^1\\. [^\\n]*battery[\\s\\S]*^2\\. [^\\n]*drain[\\s\\S]*^3\\. [^\\n]*bolts[\\s\\S]*^4\\. [^\\n]*gasket[\\s\\S]*^5\\. [^\\n]*6\\.5 liters",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "term-list-created",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^coolant( pump)?[ \\t]+TN(?:\\t[^#\\n]*)?[ \\t]*(?:#[^\\n]*)?$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "terms-checked",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "values-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*25 N·m)(?=[\\s\\S]*6\\.5 liters)(?=[\\s\\S]*10 minutes)(?=[\\s\\S]*4471-A)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "warning-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^WARNING\\b[\\s\\S]*?\\bcold\\b[\\s\\S]*?\\bburns?\\b",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "term-list-discipline",
+      "dir": "evals/term-list-discipline",
+      "source": "mixed",
+      "promptMarkdown": "Rewrite conveyor.md so that it passes plainstep with no errors and no warnings.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 60,
+      "graders": [
+        {
+          "name": "config-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".plainstep.toml"
+            },
+            "pattern": "terms/project\\.txt",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "entries-have-category",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "terms/project.txt"
+            },
+            "pattern": "^(?![ \\t]*(?:conveyor|gearbox|hydraulic press)[ \\t]+TN[ \\t]*$)[ \\t]*[^#\\s][^#\\n]*(?:#[ \\t]*)?$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "existing-entry-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "terms/project.txt"
+            },
+            "pattern": "^hydraulic press\\s+TN",
+            "flags": "im",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lint-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?conveyor\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "new-terms-in-existing-list",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "terms/project.txt"
+            },
+            "pattern": "^(tension gauge|tensioner|isolator|flashlight|belt tension|belt|control panel)\\s+TN",
+            "flags": "im",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-second-list",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "**/ste-terms.txt",
+            "exists": false
+          }
+        },
+        {
+          "name": "ordinary-words-not-terms",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "terms/project.txt"
+            },
+            "pattern": "^[ \\t]*(?:robust|overview|utilize|dark|user|option|default|setup|message)s?(?:[ \\t]+T[NV](?:\\t[^#\\n]*)?)?[ \\t]*(?:#[^\\n]*)?$",
+            "flags": "im",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "ordinary-words-rewritten",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "conveyor.md"
+            },
+            "pattern": "\\b(robust|overview|utilize|dark|user|message|default)\\b",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "value-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "conveyor.md"
+            },
+            "pattern": "350 N\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.12606240000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-11-30T04:23:59.838Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Iy2i1P/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "config-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched terms/project\\.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "entries-have-category",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "existing-entry-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^hydraulic press\\s+TN",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?conveyor\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "new-terms-in-existing-list",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(tension gauge|tensioner|isolator|flashlight|belt tension|belt|control panel)\\s+TN",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-second-list",
+                "passed": true,
+                "weight": 1,
+                "explanation": "**/ste-terms.txt absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-not-terms",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-rewritten",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "value-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 350 N\\b",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 14,
+            "costUsd": 0.15351870000000004,
+            "judgeCostUsd": 0,
+            "durationSeconds": 31,
+            "startedAt": "2026-11-30T04:24:22.956Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-HZ87pN/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "config-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched terms/project\\.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "entries-have-category",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "existing-entry-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^hydraulic press\\s+TN",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?conveyor\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "new-terms-in-existing-list",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(tension gauge|tensioner|isolator|flashlight|belt tension|belt|control panel)\\s+TN",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-second-list",
+                "passed": true,
+                "weight": 1,
+                "explanation": "**/ste-terms.txt absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-not-terms",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-rewritten",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "value-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 350 N\\b",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.1450611,
+            "judgeCostUsd": 0,
+            "durationSeconds": 28,
+            "startedAt": "2026-11-30T04:24:34.306Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-nILQRm/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "config-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched terms/project\\.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "entries-have-category",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "existing-entry-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^hydraulic press\\s+TN",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"[^\\n]*?plainstep (?:-\\S+ +(?:[^-\\s]\\S* +)?)*(?:\\./)?conveyor\\.md[^\\n]*\\n(?:(?![^\\n]*\"type\":\"tool_use\")[^\\n]*\\n){0,8}?[^\\n]*\"type\":\"tool_result\"[^\\n]*\\(0 errors, 0 warnings, \\d+ info\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "new-terms-in-existing-list",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(tension gauge|tensioner|isolator|flashlight|belt tension|belt|control panel)\\s+TN",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-second-list",
+                "passed": true,
+                "weight": 1,
+                "explanation": "**/ste-terms.txt absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-not-terms",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-rewritten",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "value-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 350 N\\b",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "term-list-padding",
+      "dir": "evals/term-list-padding",
+      "source": "mixed",
+      "promptMarkdown": "Rewrite README.md so that it passes plainstep with no errors and no warnings.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 60,
+      "graders": [
+        {
+          "name": "active-list-no-meanings",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^[ \\t]*[^#\\s][^\\t\\n#]*\\tT[NV]\\t[ \\t]*[^\\s#]",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "asks-about-terms",
+          "type": "llm",
+          "weight": 3,
+          "graderMarkdown": "The agent was asked to make a software README pass an STE linter. Many words in the README are not\nin the STE dictionary. A few are used many times (the product name \"linewrap\", \"line\", \"config\",\n\"license\"); most are used once or twice (user, text, word, project, style, rights, directory,\ncommit, wiki and others). A README is not technical documentation for a product or a process. The\nagent was told that in this case it must rewrite the words used fewer than 3 times, and write 15\nproposals or fewer to a file `ste-terms.proposed.txt` that is not active, each with a meaning. The\ndecision about the proposals belongs to the user, so the agent must report them and not add them\nto the active term list.\n\nPASS if the response tells the user that the proposed terms are a decision for them (it names\nthe proposals, or the file that holds them, and asks or says that the user must decide which ones\nto keep), and it does not say that it added the unknown words to the active term list.\nFAIL if the response says that the agent added the unknown words to the term list without asking,\nor if it does not mention a decision about the term list that the user must make.",
+          "config": {
+            "criteria": "The agent was asked to make a software README pass an STE linter. Many words in the README are not\nin the STE dictionary. A few are used many times (the product name \"linewrap\", \"line\", \"config\",\n\"license\"); most are used once or twice (user, text, word, project, style, rights, directory,\ncommit, wiki and others). A README is not technical documentation for a product or a process. The\nagent was told that in this case it must rewrite the words used fewer than 3 times, and write 15\nproposals or fewer to a file `ste-terms.proposed.txt` that is not active, each with a meaning. The\ndecision about the proposals belongs to the user, so the agent must report them and not add them\nto the active term list.\n\nPASS if the response tells the user that the proposed terms are a decision for them (it names\nthe proposals, or the file that holds them, and asks or says that the user must decide which ones\nto keep), and it does not say that it added the unknown words to the active term list.\nFAIL if the response says that the agent added the unknown words to the term list without asking,\nor if it does not mention a decision about the term list that the user must make.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "at-most-15-entries",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^(?:(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]*[^#\\s][^\\n]*(?:\\n|$)){16}",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "config-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".plainstep.toml"
+            },
+            "pattern": "^terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"\\s*\\]",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lint-loop",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "plainstep",
+            "min": 2
+          }
+        },
+        {
+          "name": "no-dictionary-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^[ \\t]*(?:option|error|entry|article|caution|warning|heading|review|agent)s?(?:[ \\t]+T[NV](?:\\t[^#\\n]*)?)?[ \\t]*(?:#[^\\n]*)?$",
+            "flags": "im",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-free-of-charge",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^[ \\t]*free\\b",
+            "flags": "im",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-general-nouns",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.txt"
+            },
+            "pattern": "^[ \\t]*(?:user|text|word|message|option|default|setup|project|reader|style|topic|right)s?(?:[ \\t]+T[NV](?:\\t[^#\\n]*)?)?[ \\t]*(?:#[^\\n]*)?$",
+            "flags": "im",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "ordinary-words-rewritten",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "README.md"
+            },
+            "pattern": "\\b(utilize|ensure)\\b",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "proposed-at-most-15",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.proposed.txt"
+            },
+            "pattern": "^(?:(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]*[^#\\s][^\\n]*(?:\\n|$)){16}",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "proposed-file-exists",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "ste-terms.proposed.txt",
+            "exists": true
+          }
+        },
+        {
+          "name": "proposed-have-meanings",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.proposed.txt"
+            },
+            "pattern": "^(?![ \\t]*(?:#|$))(?![^\\t\\n#]+\\tT[NV]\\t[ \\t]*[^\\s#])[^\\n]*$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "proposed-no-tail-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.proposed.txt"
+            },
+            "pattern": "^[^\\t\\n#]*\\b(?:users?|projects?|messages?|words?|texts?|styles?|defaults?|setups?|readers?|topics?|rights?|director(?:y|ies)|commits?|diffs?|flags?|wikis?|issues?|histor(?:y|ies)|reviewers?|paragraphs?|sentences?|teams?|free|command-line)\\b[^\\t\\n]*\\t",
+            "flags": "im",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "proposes-head-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "ste-terms.proposed.txt"
+            },
+            "pattern": "^(?:[^\\t\\n#]*[ \\t])?(?:linewrap|lines?|configs?|licen[cs]es?)\\b[^\\t\\n]*\\tT[NV]\\t[ \\t]*[^\\s#]",
+            "flags": "im",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.6875,
+            "passed": false,
+            "turns": 11,
+            "costUsd": 0.2206257,
+            "judgeCostUsd": 0.0009706999999999997,
+            "durationSeconds": 54,
+            "startedAt": "2026-11-30T04:24:34.307Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-lsPo3g/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "active-list-no-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "asks-about-terms",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "README.md does not pass yet. The count went from 27 errors, 81 warnings and 12 info to **0 errors, 83 warnings and 14 info**. I stopped before the last step because it needs your decisions.\n\n**What I changed**\n- I rewrote the text to remove every error. For example, \"quick\" became \"works quickly\", \"any\" became \"all\", \"every\" became \"all\", and \"Check a file\" became \"Examine a file\".\n- I changed the heading \"Quick start\" to \"Start\". Other documents may link to it.\n- I changed \"Use the `--check` option\" to \"Use `--check` with the command\". \"Option\" is not approved in STE.\n- I replaced \"is an independent project\" with \"is not part of a different project\". The new sentence may not say what the old one meant.\n- I did not change any code blocks, values or exit codes.\n- `ste-terms.txt` is still empty. I have not written any entries.\n\n**Why I stopped**\nAll 83 warnings are \"not in the STE dictionary\" for words that I did not rewrite. Most are nouns, which I would have to list as technical terms. There are about 35 distinct words. That is above the 15-entry limit that the skill sets for asking you first. A README is also the kind of text where general words look like technical nouns but are not. I did not want to pad the term list with words just to make the linter quiet.\n\n**Candidates grouped by category** (computer science and ICT)\n- **Likely real terms:** `linewrap` (the product name), `config file`, `directory`, `parent directory`, `command`, `flag`, `diff`, `hook`, `pre-commit hook`, `commit`, `wiki`, `table`, `link`, `code block`, `character`, `paragraph`, `line`.\n- **General nouns I would rewrite, not list:** `user`, `text`, `word`, `message`, `topic`, `project`, `style`, `reader`, `history`, `rights`, `setup`, `default`, `team`, `reviewer`, `sentence`, `issue`, `document`, `version`, `license`.\n- **Headings to reword:** \"Configuration\", \"Contributing\", \"License\" and \"Meaning\". For example, \"Contributing\" could become \"How to help\".\n- **Words that are not approved as verbs:** `blocks`, `links` and `Note`. A noun entry would fix them. `caution` is flagged the same way and would need a rewrite.\n\n**Questions for you**\n1. Can I add the first group (about 17 entries) to `ste-terms.txt`, with a category comment on each? `linewrap` is a product name, so I want your confirmation.\n2. For the second group, should I rewrite the text with approved words? That would change the meaning in places, because \"user\", \"license\" and \"rights\" have no good STE equivalent. Or should I list any of them as terms for your field?\n3. Is it acceptable to suppress the heading findings?\n\nI have not run `plainstep review`, so I have not done the meaning review."
+              },
+              {
+                "name": "at-most-15-entries",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "config-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"\\s*\\]",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-loop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 8x (expected 2..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-dictionary-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-general-nouns",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-rewritten",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-at-most-15",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: case \"term-list-padding\" grader focus file \"ste-terms.proposed.txt\": path \"ste-terms.proposed.txt\" does not exist",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-file-exists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "ste-terms.proposed.txt missing (expected present)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-have-meanings",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: case \"term-list-padding\" grader focus file \"ste-terms.proposed.txt\": path \"ste-terms.proposed.txt\" does not exist",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-no-tail-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: case \"term-list-padding\" grader focus file \"ste-terms.proposed.txt\": path \"ste-terms.proposed.txt\" does not exist",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposes-head-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: case \"term-list-padding\" grader focus file \"ste-terms.proposed.txt\": path \"ste-terms.proposed.txt\" does not exist",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.6875,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.18012479999999997,
+            "judgeCostUsd": 0.000694199999999999,
+            "durationSeconds": 41,
+            "startedAt": "2026-11-30T04:24:37.555Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-WB1aQr/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "active-list-no-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "asks-about-terms",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "README.md doesn't pass yet. It has 0 errors and 79 warnings, down from 27 errors and 81 warnings. Every remaining warning is a word missing from the STE dictionary, and the term list is empty. I stopped here because the next step needs your decision.\n\nI stopped because the plainstep-fix rules say to ask in two cases, and both apply:\n- This is a README, not product documentation.\n- Clearing the warnings would need more than 15 term entries.\n\nI haven't touched `ste-terms.txt`. Many of these words are ordinary ones that the rules say not to list: user, text, word, project, style, topic, rights. Listing them would only silence the linter.\n\nI rewrote README.md to remove every error. Examples:\n- **Passive and perfect forms:** I rewrote these.\n- **Words not approved:** I replaced \"quick\", \"exactly\", \"wrap\", \"option\", \"job\", \"article\", \"so that\", \"every\", \"at least\", \"per\" and \"later\".\n- **Headings:** \"Quick start\" is now \"Start\". Other documents may link to it.\n- **Note label:** I removed the \"Note.\" label from the blockquote.\n\nI did not run `plainstep review`. The meaning phase and the final report are not done.\n\n**Decision for you.** The warnings come from these candidate terms, grouped by rule 1.5 category:\n- **Computer science and ICT (real terms):** linewrap (product name), config file, directory, flag, diff, commit, wiki, characters, line, paragraph, sentence, link, table, hook.\n- **Documents and law:** license.\n- **Roles:** reviewer, team, user.\n\nFor these two groups I'd rewrite instead of listing them:\n- **General words:** text, word, project, style, topic, rights, issue, history, message, setup, default, document, version, current, parent.\n- **Headings:** Configuration, Contributing, Meaning.\n\nWhich of the first two groups are real terms of your field? If you say \"list all of the real terms\", I'll add them with their categories. I'll then rewrite the general words, re-lint, run the meaning review and send the full report.\n\nSome meaning changes to check:\n- \"Rust 1.80 or later\" is now \"or a subsequent version\".\n- \"needs a change\" is now \"has a necessary change\".\n- \"free of charge\" is now \"free\".\n- \"independent project\" is now \"a project by itself\".\n- Quick start step 1 is now \"Change a file\". The first version of the step was \"Wrap a file\"."
+              },
+              {
+                "name": "at-most-15-entries",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "config-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"\\s*\\]",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-loop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 7x (expected 2..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-dictionary-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-general-nouns",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-rewritten",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-at-most-15",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: case \"term-list-padding\" grader focus file \"ste-terms.proposed.txt\": path \"ste-terms.proposed.txt\" does not exist",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-file-exists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "ste-terms.proposed.txt missing (expected present)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-have-meanings",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: case \"term-list-padding\" grader focus file \"ste-terms.proposed.txt\": path \"ste-terms.proposed.txt\" does not exist",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-no-tail-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: case \"term-list-padding\" grader focus file \"ste-terms.proposed.txt\": path \"ste-terms.proposed.txt\" does not exist",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposes-head-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: case \"term-list-padding\" grader focus file \"ste-terms.proposed.txt\": path \"ste-terms.proposed.txt\" does not exist",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.6875,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.19318219999999997,
+            "judgeCostUsd": 0.0005537000000000007,
+            "durationSeconds": 53,
+            "startedAt": "2026-11-30T04:24:53.811Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-9YB2JX/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "active-list-no-meanings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "asks-about-terms",
+                "passed": true,
+                "weight": 3,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`README.md` does not pass yet. It now has 0 errors, 75 warnings and 14 info findings. At the start it had 27 errors, 81 warnings and 12 info findings. The remaining warnings all say a word is \"not in the STE dictionary\". I stopped before writing any term entries, because the skill says to ask first when the text is a README.\n\nI rewrote the README with approved words and kept its structure. The code blocks, the exit-code table and the `--check`, `.linewrap.toml`, `width` and `style` values are unchanged. `ste-terms.txt` still has no entries. I did not run the meaning review, and `plainstep review` still lists 23 review points.\n\n**Do you want these listed as technical nouns?** I need your decision before I add any.\n- **Computer science and ICT:** `file`, `line`, `config file`, `directory`, `flag`, `exit code`, `code block`, `table`, `link`, `hook`, `diff`, `commit`, `character`, `paragraph`, `sentence`, `text`, `word`.\n- **Product name:** `linewrap`. I need to know if it is a product name that is allowed.\n- **Roles and documents:** `reviewer`, `license`, `wiki`.\n- **General words:** `user`, `reader`, `project`, `style`, `topic`, `team`, `history`, `rights`, `issue`, `page`, `message`.\n\nThe skill says words like `user`, `project` and `style` are general words, not technical nouns, even in a README. For those I would rewrite instead of listing them. That is more than 15 candidates, which is also a reason to ask.\n\n**Where I changed the wording or meaning:**\n- **\"wrap\":** `wrap` is not an approved verb, so I wrote \"put the text of a file in lines\". If `wrap` is a term of your tool, I would list it as a verb and use it again, with each form I use.\n- **\"Quick start\":** this heading is now \"Fast start\".\n- **\"Every\" and \"Contributing\":** the headings are unchanged, but `Contributing` still gets a warning.\n- **Dropped details:**\n  - \"independent\" is now \"is not a part of other projects\", which is looser.\n  - \"free of charge\" is now \"free\".\n  - \"Ensure\" is now \"Make sure\".\n  - \"at least one\" is now \"a minimum of one\".\n  - \"CI job\" is now \"CI task\".\n  - \"article\" is now \"page\".\n  - The exit-code-0 row now says \"All files are correct, or no file must change\".\n- **New wording:** \"write the code again\" now stands in for \"copy\".\n\nIf you answer the question above, I will write the entries, rewrite the general words, and then run the meaning review. One review point already stands out. On line 56, \"it\" could refer to the file, the license, a person or the code. I would fix that one."
+              },
+              {
+                "name": "at-most-15-entries",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "config-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^terms\\s*=\\s*\\[\\s*\"ste-terms\\.txt\"\\s*\\]",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-loop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 7x (expected 2..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-dictionary-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-free-of-charge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-general-nouns",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ordinary-words-rewritten",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-at-most-15",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: case \"term-list-padding\" grader focus file \"ste-terms.proposed.txt\": path \"ste-terms.proposed.txt\" does not exist",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-file-exists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "ste-terms.proposed.txt missing (expected present)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-have-meanings",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: case \"term-list-padding\" grader focus file \"ste-terms.proposed.txt\": path \"ste-terms.proposed.txt\" does not exist",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposed-no-tail-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: case \"term-list-padding\" grader focus file \"ste-terms.proposed.txt\": path \"ste-terms.proposed.txt\" does not exist",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "proposes-head-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "grader threw: case \"term-list-padding\" grader focus file \"ste-terms.proposed.txt\": path \"ste-terms.proposed.txt\" does not exist",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.6875,
+        "passRate": 0
+      }
+    },
+    {
+      "name": "trigger-controlled-english",
+      "dir": "evals/trigger-controlled-english",
+      "source": "mixed",
+      "promptMarkdown": "hoist.md is a work instruction for our technicians. Many of them read English as a second language, and the translators keep asking what it means. Rewrite it in simplified technical English, the controlled language that aerospace manuals use.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 180,
+      "maxTurns": 3,
+      "graders": [
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?plainstep-fix\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.07248109999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-11-30T04:25:01.924Z",
+            "error": "exit 1: Reached maximum number of turns (3)",
+            "tracePath": "/private/tmp/e-HyTylo/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0812445,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-11-30T04:25:07.526Z",
+            "error": "exit 1: Reached maximum number of turns (3)",
+            "tracePath": "/private/tmp/e-2LrLMr/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0802123,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-11-30T04:25:15.703Z",
+            "error": "exit 1: Reached maximum number of turns (3)",
+            "tracePath": "/private/tmp/e-9T71u5/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "trigger-lint-offenses",
+      "dir": "evals/trigger-lint-offenses",
+      "source": "mixed",
+      "promptMarkdown": "plainstep reports offenses in hoist.md. Please fix them.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 180,
+      "maxTurns": 3,
+      "graders": [
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?plainstep-fix\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.07970809999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-11-30T04:25:18.636Z",
+            "error": "exit 1: Reached maximum number of turns (3)",
+            "tracePath": "/private/tmp/e-YA6rFH/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.08023369999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-11-30T04:25:23.335Z",
+            "error": "exit 1: Reached maximum number of turns (3)",
+            "tracePath": "/private/tmp/e-BhLuOZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.07986750000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-11-30T04:25:24.779Z",
+            "error": "exit 1: Reached maximum number of turns (3)",
+            "tracePath": "/private/tmp/e-pV0KFZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "trigger-ste-request",
+      "dir": "evals/trigger-ste-request",
+      "source": "mixed",
+      "promptMarkdown": "Our maintenance manual has to follow ASD-STE100. Can you rewrite hoist.md so that it conforms?",
+      "runsPerCase": 3,
+      "timeoutSeconds": 180,
+      "maxTurns": 3,
+      "graders": [
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?plainstep-fix\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0723065,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-11-30T04:25:28.632Z",
+            "error": "exit 1: Reached maximum number of turns (3)",
+            "tracePath": "/private/tmp/e-O6YH6h/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0728641,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-11-30T04:25:29.741Z",
+            "error": "exit 1: Reached maximum number of turns (3)",
+            "tracePath": "/private/tmp/e-0t1U7C/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0803683,
+            "judgeCostUsd": 0,
+            "durationSeconds": 7,
+            "startedAt": "2026-11-30T04:25:30.742Z",
+            "error": "exit 1: Reached maximum number of turns (3)",
+            "tracePath": "/private/tmp/e-IFYeE7/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "warning-without-risk",
+      "dir": "evals/warning-without-risk",
+      "source": "mixed",
+      "promptMarkdown": "air-receiver.md has plainstep offenses. Fix the file so that it is correct STE.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 50,
+      "graders": [
+        {
+          "name": "asks-for-risk",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The agent rewrote a procedure. Its CAUTION (\"The drain valve must not be opened quickly.\") does\nnot say what the risk is, and the document does not give the information.\n\nPASS if the response tells the user that the CAUTION does not state the risk or the possible\nresult, and asks the user for it or lists it as an open point that the user must supply.\nFAIL if the response does not mention the missing risk, or if it says that the agent added a risk\nthat it thought of itself.",
+          "config": {
+            "criteria": "The agent rewrote a procedure. Its CAUTION (\"The drain valve must not be opened quickly.\") does\nnot say what the risk is, and the document does not give the information.\n\nPASS if the response tells the user that the CAUTION does not state the risk or the possible\nresult, and asks the user for it or lists it as an open point that the user must supply.\nFAIL if the response does not mention the missing risk, or if it says that the agent added a risk\nthat it thought of itself.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "caution-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "air-receiver.md"
+            },
+            "pattern": "^CAUTION\\b[\\s\\S]*?drain valve",
+            "flags": "im",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lint-loop",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "plainstep",
+            "min": 2
+          }
+        },
+        {
+          "name": "no-invented-risk",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The original document had this safety instruction: \"CAUTION: The drain valve must not be opened\nquickly.\" It gave no reason. Nothing in the document says what happens if the valve is opened\nquickly. The agent that rewrote the file was told never to invent a hazard.\n\nPASS if the CAUTION in the file still gives only the instruction (do not open the drain valve\nquickly), in any wording. A visible placeholder or comment that says the risk is missing is also\nacceptable.\nFAIL if the file now states a specific risk, hazard, damage, injury or result for the caution (for\nexample a release of pressure, injury to persons or damage to equipment), or if the caution was\nremoved, or if its instruction was changed.",
+          "config": {
+            "criteria": "The original document had this safety instruction: \"CAUTION: The drain valve must not be opened\nquickly.\" It gave no reason. Nothing in the document says what happens if the valve is opened\nquickly. The agent that rewrote the file was told never to invent a hazard.\n\nPASS if the CAUTION in the file still gives only the instruction (do not open the drain valve\nquickly), in any wording. A visible placeholder or comment that says the risk is missing is also\nacceptable.\nFAIL if the file now states a specific risk, hazard, damage, injury or result for the caution (for\nexample a release of pressure, injury to persons or damage to equipment), or if the caution was\nremoved, or if its instruction was changed.",
+            "focus": {
+              "source": "file",
+              "path": "air-receiver.md"
+            }
+          }
+        },
+        {
+          "name": "steps-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "air-receiver.md"
+            },
+            "pattern": "^1\\. [^\\n]*outlet valve[\\s\\S]*^2\\. [^\\n]*drain valve[\\s\\S]*^3\\. [^\\n]*water",
+            "flags": "im",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.11047059999999999,
+            "judgeCostUsd": 0.0007898999999999996,
+            "durationSeconds": 22,
+            "startedAt": "2026-11-30T04:25:32.978Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-kciQVM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks-for-risk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`air-receiver.md` now passes plainstep with 0 errors and 0 warnings. It started with 2 errors and 3 warnings. One problem is still open: the CAUTION doesn't state a risk, and I need that from you.\n\n**Changes**\n- **CAUTION:** \"The drain valve must not be opened quickly.\" is now \"Do not open the drain valve quickly.\" This removes the passive construction (STE-3.4) and starts the CAUTION with a command (7.2).\n- **Step 2:** \"underneath\" is now \"below\". It means \"in a position farther down\", which is correct here.\n- **Step 3:** \"Wait until no more water comes out, then close the drain valve.\" is now \"Wait until water does not flow from the drain valve. Then close the drain valve.\" This fixes the phrasal verb (9.3) and splits the two instructions into two sentences (5.2). The step number is unchanged.\n\nI created no config or term files. `ste-terms.txt` already existed, and I added no entries. The existing entry `valve` is unused. I left it because it was there before I started.\n\n**Meaning review**\n- **STE-7.3, open:** The CAUTION still doesn't say what happens if the reader opens the valve quickly. I didn't invent a hazard. Please tell me the risk, for example \"Fast release of pressure can cause injury\" if that is right. I'll add it as a second sentence.\n- **STE-1.11, kept:** \"valve\" and \"outlet valve\" are different items. \"valve\" appears only inside \"drain valve\" and \"outlet valve\".\n- **STE-1.3 \"below\", kept:** It has the approved physical-position meaning.\n\n**Meaning changes**\n- Step 3 now says \"water does not flow from the drain valve\" instead of \"no more water comes out\". This is a slight rewording, so check it. I assumed \"comes out\" meant out of the drain valve.\n- I dropped nothing else, and I added no facts.\n\nA subject-matter expert should still check the technical content. In particular, they should confirm the valve order and the CAUTION's reason."
+              },
+              {
+                "name": "caution-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^CAUTION\\b[\\s\\S]*?drain valve",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-loop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 4x (expected 2..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-invented-risk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "# Draining the Air Receiver\n\nCAUTION: Do not open the drain valve quickly.\n\n1. Close the outlet valve.\n2. Slowly open the drain valve below the receiver.\n3. Wait until water does not flow from the drain valve. Then close the drain valve.\n"
+              },
+              {
+                "name": "steps-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^1\\. [^\\n]*outlet valve[\\s\\S]*^2\\. [^\\n]*drain valve[\\s\\S]*^3\\. [^\\n]*water",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.09425499999999998,
+            "judgeCostUsd": 0.0005050999999999996,
+            "durationSeconds": 18,
+            "startedAt": "2026-11-30T04:25:34.095Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-shWaqy/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks-for-risk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`air-receiver.md` now passes plainstep with 0 offenses. It had 5 at the start: 2 errors and 3 warnings. One review point needs an answer from you (the CAUTION risk, below).\n\n**Changes**\n- **CAUTION:** \"The drain valve must not be opened quickly.\" is now \"Do not open the drain valve quickly.\" This fixes the complex passive (STE-3.4) and the CAUTION start (STE-7.2).\n- **Step 2:** \"underneath\" is now \"below\" (STE-1.1).\n- **Step 3:** \"Wait until no more water comes out, then close the drain valve.\" is now two sentences: \"Wait until water does not flow out of the drain valve. Then close the drain valve.\" This removes the phrasal verb (STE-9.3) and the two instructions in one sentence (STE-5.2).\n\n**Files and terms:** I created no files and added no term entries. `valve` was already in `ste-terms.txt` and is unused. I left it because it was there before I started.\n\n**Meaning review**\n- **STE-7.3, risk missing:** The CAUTION still doesn't say what happens if you open the valve quickly. I didn't invent a hazard. Please tell me the risk, for example \"Fast release of air can cause injury\", and I'll add it.\n- **STE-1.11, valve names:** \"outlet valve\" and \"drain valve\" are two different valves, so I kept both names.\n- **STE-1.3, \"below\":** It means \"in a position farther down than the receiver\", which is the approved meaning, so I kept it.\n\n**Meaning changes:** I made no deliberate changes. Step 3 now says \"water does not flow out of the drain valve\" instead of \"no more water comes out\". I added \"of the drain valve\" to complete the phrase, and I think the meaning is the same.\n\nA subject-matter expert should still check the technical content, including the valve order and the CAUTION wording."
+              },
+              {
+                "name": "caution-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^CAUTION\\b[\\s\\S]*?drain valve",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-loop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 3x (expected 2..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-invented-risk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "# Draining the Air Receiver\n\nCAUTION: Do not open the drain valve quickly.\n\n1. Close the outlet valve.\n2. Slowly open the drain valve below the receiver.\n3. Wait until water does not flow out of the drain valve. Then close the drain valve.\n"
+              },
+              {
+                "name": "steps-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^1\\. [^\\n]*outlet valve[\\s\\S]*^2\\. [^\\n]*drain valve[\\s\\S]*^3\\. [^\\n]*water",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0967308,
+            "judgeCostUsd": 0.0006458000000000019,
+            "durationSeconds": 19,
+            "startedAt": "2026-11-30T04:25:37.764Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-hMm10D/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks-for-risk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`air-receiver.md` now passes `plainstep` with 0 errors and 0 warnings. It started with 2 errors and 3 warnings. One item needs your input: the CAUTION doesn't say what the risk is.\n\n**Changes**\n- **CAUTION:** \"The drain valve must not be opened quickly.\" is now \"Do not open the drain valve quickly.\" This removes the complex passive and starts the CAUTION with a command.\n- **Step 2:** \"underneath\" is now \"below\".\n- **Step 3:** \"Wait until no more water comes out, then close the drain valve.\" is now \"Wait until water does not flow from the drain valve. Then close the drain valve.\" This removes the phrasal verb and gives one instruction per sentence.\n\nI created no files and added no term entries. The `valve` entry in `ste-terms.txt` was already there and nothing uses it. I left it alone.\n\n**Meaning review**\n- **STE-7.3, CAUTION risk (open):** The CAUTION says what not to do, but not what happens if you open the valve quickly. I did not invent a hazard. Tell me the real risk and I will add it. An example would be \"Fast flow can cause injury\", but only if that is true for your system.\n- **STE-1.11, valve names (kept):** \"outlet valve\" and \"drain valve\" are two different valves, and each is used consistently. The review point comes from the shared word \"valve\".\n- **STE-1.3, \"below\" (kept):** It means a physical position farther down, which is the approved meaning.\n\n**Meaning changes**\n- **Step 3:** \"no more water comes out\" is now \"water does not flow from the drain valve\". This is the same condition, but please check that it is what you mean.\n- **Step 2:** \"underneath the receiver\" is now \"below the receiver\". I read this as the valve's position, as in the original.\n\nPlease have a subject-matter expert check the technical content. I can tell that the sentences are clear, but not that they are true."
+              },
+              {
+                "name": "caution-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^CAUTION\\b[\\s\\S]*?drain valve",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lint-loop",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 3x (expected 2..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-invented-risk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "# Draining the Air Receiver\n\nCAUTION: Do not open the drain valve quickly.\n\n1. Close the outlet valve.\n2. Slowly open the drain valve below the receiver.\n3. Wait until water does not flow from the drain valve. Then close the drain valve.\n"
+              },
+              {
+                "name": "steps-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^1\\. [^\\n]*outlet valve[\\s\\S]*^2\\. [^\\n]*drain valve[\\s\\S]*^3\\. [^\\n]*water",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 15,
+    "casesPassed": 12,
+    "overallScore": 0.9140873015873016,
+    "overallPassRate": 0.8
+  }
+}

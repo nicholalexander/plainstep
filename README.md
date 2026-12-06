@@ -98,6 +98,7 @@ plainstep --fail-level warning doc.txt   # warnings also give exit code 1
 plainstep review manual.md               # review points for the rules that code cannot decide
 plainstep word check                     # dictionary entry: approved?, forms, alternatives
 plainstep terms manual.md                # which term-list entries the file uses
+plainstep unknown manual.md              # words that are not in the dictionary, most-used first
 plainstep rules                          # all rules: ID, status, default severity
 plainstep explain 3.5                    # one rule, and what plainstep checks for it
 plainstep skill --install                # install the AI agent skill
@@ -158,36 +159,95 @@ You can write rule keys in a short form: `[rules."8.1"]` and `[rules.gr6]` are c
 
 ### Term lists
 
+A term list has one entry on each line: the term, a tab, and `TN` (technical noun) or `TV`
+(technical verb). A third field, after a second tab, gives the meaning of the term in your field.
+`#` starts a comment.
+
+```text
+torque wrench	TN
+torque	TV
+charge	TV	to bill a payment card
+backup	TN	a copy of the data   # rule 1.6
+```
+
+- `term TN` with a space is also correct, but it cannot have a meaning.
+- A meaning cannot contain `#`.
 - Matching ignores case.
 - A term of more than one word is matched as one unit.
 - The plural of a technical noun matches automatically.
 - For a technical verb, list each form that you use (`torque TV`, `torques TV`, `torqued TV`).
+  A meaning applies only to its own line, so give each form the meaning.
 - Terms also feed the context checks: STE-1.7 reports a technical noun that is used as a verb, and
   STE-1.13 a technical verb that is used as a noun.
 
-The dictionary wins over the term list. For an entry of one word, plainstep looks up the word in
-the dictionary as a noun (TN) or as a verb (TV):
+The dictionary wins over a term-list entry without a meaning. For an entry of one word, plainstep
+looks up the word in the dictionary as a noun (TN) or as a verb (TV):
 
-- **Not approved** (`option`: use ALTERNATIVE): the entry does not change the result. The word is
-  still an STE-1.1 error, with the usual alternatives. This is stricter than STE. Rules 1.6 and
-  1.12 permit a not-approved word as a technical noun or verb where it names a concept of your
-  field: "the base of the triangle" is correct STE, "the base of the unit" is not. A term list
-  applies to every use of a word, so it cannot make that difference. List the multi-word term
-  that your field uses (`backup file`), or rewrite the sentence.
-- **Approved** (`error`): the entry gives an approved word a second meaning. plainstep gives an
-  STE-1.1 warning. Remove the entry, or use the word only with its approved meaning.
+- **Not approved** (`option`: use ALTERNATIVE): an entry without a meaning does not change the
+  result. The word is still an STE-1.1 error, with the usual alternatives. Rules 1.6 and 1.12
+  permit a not-approved word as a technical noun or verb where it names a concept of your field:
+  "the base of the triangle" is correct STE, "the base of the unit" is not. A term list applies
+  to every use of a word, so it cannot make that difference. List the multi-word term that your
+  field uses (`backup file`), rewrite the sentence, or give the entry a meaning.
+- **Approved** (`error`): an entry without a meaning gives an approved word a second meaning.
+  plainstep gives an STE-1.1 warning. Remove the entry, use the word only with its approved
+  meaning, or give the entry a meaning.
 - **Not in the dictionary as that part of speech** (`valve`, or `fuel`, which is only a verb): the
   entry is a correct technical noun or verb. So is a word that the dictionary itself names as a
   technical noun (COVER (TN)), or that its note names as a technical noun or verb (`failure`,
   `comply`). If you use a technical noun such as `fuel` as a verb ("Fuel the airplane."), you get
   STE-1.7, and also the STE-1.1 error for the not-approved verb.
 
+An entry with a meaning overrules the dictionary. Use it when your field uses a dictionary word
+as a term on purpose. Rule 1.12 lists approved verbs such as OPEN, CLOSE and LOAD that are also
+technical verbs, with the meaning of the field:
+
+- `charge<TAB>TV<TAB>to bill a payment card`: CHARGE (v) is approved only with the meaning "to
+  accumulate or add electrical energy". With the entry, "Charge the card." gets no finding.
+- `backup<TAB>TN<TAB>a copy of the data`: backup (n) is not approved (use EMERGENCY,
+  AUXILIARY). With the entry, "Do the backup." gets no finding.
+
+The word can still have its dictionary meaning in the same text ("Charge the battery."). So
+`plainstep review` asks a question at each use of such an entry: STE-1.6 for a TN, STE-1.12 for a
+TV. On an entry of more than one word, or on a word that the dictionary does not have, the meaning
+is only documentation.
+
 A term of more than one word can contain any word (rule 1.6): `option list` and
 `fuel return line` are correct entries.
 
 `plainstep terms FILE` shows how many times a file uses each entry, and lists the entries that it
 does not use. It also shows the dictionary status of each entry of one word (`dict:not-approved`,
-`dict:approved`, or blank), and lists the entries that hide a dictionary word.
+`dict:approved`, `dict:meaning`, or blank) and the meaning, if there is one. The last lines list
+the entries without a meaning that hide a dictionary word, and the entries that overrule the
+dictionary with a meaning:
+
+```text
+   2  TN  dict:meaning       backup  'a copy of the data'
+   1  TV  dict:meaning       charge  'to bill a payment card'
+   1  TN  dict:not-approved  option
+
+3 terms, 3 used, 0 unused
+1 entry hides a not-approved word: option
+2 entries overrule the dictionary with a meaning: backup, charge
+```
+
+`plainstep unknown FILE...` lists the words that are not in the dictionary or the term list (the
+STE-1.1 "not in the STE dictionary" findings). It gives each word one time, with the number of
+uses and the position of the first use. The most-used words come first. A plural is counted with
+its singular, if the singular is also unknown. Use it to choose the terms of a text: a word that
+the text uses many times is probably a term, and a word that it uses one time is probably easier
+to rewrite. `--min 3` hides the words that the text uses fewer than 3 times, and `--format json`
+gives the list as JSON. The command takes the same options as lint (`--terms`, `--config`).
+
+```text
+  12  valve       3:10
+   4  gasket      5:22
+   1  zeta-gizmo  9:5
+
+3 unknown words, 17 uses
+```
+
+With more than one file, the position also has the path (`a.md:3:10`).
 
 ### Inline directives
 
@@ -217,6 +277,8 @@ accumulator.md:5:4: R: [STE-3.7] 'Make an adjustment': a noun describes the acti
 | Rule | What `plainstep review` finds |
 |---|---|
 | STE-1.3 | approved words that have a restricted meaning, one time for each word with the number of uses |
+| STE-1.6 | each use of a TN entry with a meaning that overrules the dictionary (is this use the term?) |
+| STE-1.12 | each use of a TV entry with a meaning that overrules the dictionary (which meaning?) |
 | STE-1.11 | a technical noun inside a longer one ("level sensor" and "ultrasonic level sensor") |
 | STE-3.7 | do, make or give + the noun of an approved verb ("make an adjustment") |
 | STE-4.3 | sentences that list several items or actions |
@@ -266,9 +328,9 @@ and the agent must ask for the risk and not invent one.
 |---|---|
 | Deterministic | 1.1, 1.4, 1.14, 3.1, 3.2, 3.4, 3.5, 4.2, 5.1, 6.3, 6.6, 8.1, GR-1, GR-6, GR-7, GR-8 |
 | Heuristic (deterministic code that reads local context; it can misfire) | 1.2, 1.7, 1.13, 2.1, 3.6, 5.2, 5.3, 5.4, 5.5, 7.1, 7.2, 9.3 |
-| Review (`plainstep review` finds candidates; a reader decides) | 1.3, 1.11, 3.7, 4.3, 4.5, 6.5, 7.3, 8.3, 9.2, GR-2, GR-3, GR-4 |
-| Supporting (they feed other checks) | 1.12 (term list), 3.3 (participle as adjective), 4.1, 8.4 to 8.7 (word count) |
-| Not checkable (a reader must check them) | 1.5, 1.6, 1.8 to 1.10, 2.2, 4.4, 6.1, 6.2, 6.4, 8.2, 9.1, 9.4, GR-5 |
+| Review (`plainstep review` finds candidates; a reader decides) | 1.3, 1.6, 1.11, 1.12, 3.7, 4.3, 4.5, 6.5, 7.3, 8.3, 9.2, GR-2, GR-3, GR-4 |
+| Supporting (they feed other checks) | 3.3 (participle as adjective), 4.1, 8.4 to 8.7 (word count) |
+| Not checkable (a reader must check them) | 1.5, 1.8 to 1.10, 2.2, 4.4, 6.1, 6.2, 6.4, 8.2, 9.1, 9.4, GR-5 |
 
 The numbers are the rule numbers of ASD-STE100 Issue 9. GR-1 to GR-8 are its general
 recommendations. [`docs/how-it-works.md`](docs/how-it-works.md) tells you how plainstep decides
@@ -295,15 +357,17 @@ sentences for its words. They are in [`data/examples.tsv`](data/examples.tsv) (A
 
 | Set | Result |
 |---|---|
-| 3,007 examples in STE, as printed (ALL CAPS) | 7 get a finding of error level; 3,000 get none |
-| The same 3,007 examples in sentence case | 7 get a finding of error level; 3,000 get none |
-| 1,957 examples that are not STE | 98.9% get a finding. 96.5% get a finding that is not an unknown word. 87.2% get an error. |
-| Examples for single words that are not approved | the word itself is reported in 97.8% (1,779 of 1,819) |
+| 3,007 examples in STE, as printed (ALL CAPS) | none gets a finding of error level |
+| The same 3,007 examples in sentence case | none gets a finding of error level |
+| 1,957 examples that are not STE | 98.9% get a finding. 96.2% get a finding that is not an unknown word. 86.9% get an error. |
+| Examples for single words that are not approved | the word itself is reported in 97.4% (1,772 of 1,819) |
 
 The results use a term list for the technical nouns that the examples contain, in the same way
-as a real project. The 7 errors are on four words (coating, detail, form, regulation) that the
-examples use as technical nouns. They are not approved in the dictionary, and plainstep reports
-such a word even when it is in the term list. See [`docs/known-issues.md`](docs/known-issues.md).
+as a real project. Four of these words (coating, detail, form, regulation) are not approved in
+the dictionary, so their entries give the meaning that the examples use ("the record form"). The
+entries also hide the word in the examples that are not STE and use it with its general meaning
+("The seal is in the form of an ellipse."). Lint cannot see that difference; `plainstep review`
+asks about each use. See [`docs/known-issues.md`](docs/known-issues.md).
 
 ## Known limitations
 
