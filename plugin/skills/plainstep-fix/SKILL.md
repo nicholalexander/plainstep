@@ -204,16 +204,28 @@ field really uses, add the whole multi-word term. If it is used on its own, rewr
 
 **Non-technical text** (a README, marketing text, a text whose subject is language): most
 unknown words are the general words of the text, not terms. Words like "noun" and "sentence"
-look like technical nouns there.
+look like technical nouns there. A README is always non-technical text for this skill, also when
+it describes software: do not decide that it is software documentation.
+
+Do steps 1 to 4 before you ask the user anything. Count on the original text, before your first
+edit: your rewrites change the counts.
 
 1. Rewrite every unknown word that the text uses fewer than 3 times (`plainstep unknown`),
-   except the product name.
-2. Propose only the words that the text uses 3 or more times, and the product name: 15
-   proposals or fewer, the highest counts first. Each proposal has the term, TN or TV, a
-   meaning, its rule 1.5 or 1.12 category, its count, and the rewrite to use if the user says no.
+   except the product name and the technical nouns of step 2.
+2. Propose only these words, 15 proposals or fewer, the highest counts first:
+   - the product name;
+   - a word that the text uses 3 or more times;
+   - a word used once or twice that is a technical noun of a rule 1.5 category ("wiki",
+     "commit", "pre-commit hook") and that no rewrite can replace without losing a fact.
+     A general word is never in this group: the words of language (word, sentence,
+     paragraph, text, letter) and of people (user, reader, team), also in a text about text.
+
+   Each proposal has the term, TN or TV, a meaning, its rule 1.5 or 1.12 category, its count,
+   and the rewrite to use if the user says no. Report the candidates after the first 15 by name.
 3. Write the proposals to `ste-terms.proposed.txt` next to the file, in term-list format, each
-   with its meaning. No config names this file, so it is not active. Add no entry to the active
-   term list.
+   with its meaning, before you report. A proposal that is only in your message is lost when the
+   session ends. No config names this file, so it is not active. Add no entry to the active term
+   list.
 
    ```text
    linewrap	TN	the tool that this README is about	# computer science and ICT, 11 uses
@@ -222,6 +234,10 @@ look like technical nouns there.
 4. The lint phase is done when there are no errors, and each warning that is left is a use of a
    proposed term or an offense you report with its reason ("free of charge"). Stop the lint
    phase there.
+
+Do not hide a word from the linter. Code formatting is only for code, commands, file names and
+values; quotation marks are only for quoted text and labels (rule 8.6). To put a product name or
+a phrase in backticks or quotes only to remove a warning is the same as a false term-list entry.
 
 ## When a finding is a false positive
 
@@ -253,7 +269,9 @@ Keep any information that remains in the note. Report the move and the new step 
   to figures, tables and documents. The linter counts them as one word and does not check them.
 - **Quoted text and labels:** text on placards and labels, UI strings in quotes, titles of other
   documents. STE allows them as they are (rule 8.6).
-- **Code:** Markdown code blocks and inline code are not linted; leave them alone.
+- **Code:** Markdown code blocks and inline code are not linted; leave them alone. Do not add
+  code formatting or quotation marks to text that is not code or a quotation, to hide it from
+  the linter.
 - **Safety content:** every WARNING and CAUTION stays, with the same hazard and the same
   consequence. Rewrite them to start with a command or condition (rule 7.2) and to state the risk
   (rule 7.3).
