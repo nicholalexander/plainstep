@@ -1,0 +1,17 @@
+# Terms of the plainstep README. Proposed by the plainstep-fix skill, approved by the maintainer.
+plainstep	TN	the tool that this README is about	# computer science and ICT (product name), 15 uses
+word	TN	a unit of language that the dictionary or a term list can have an entry for	# scientific terms (linguistics), the subject of the text, 51 uses
+meaning	TN	the information that a word or a term gives	# scientific terms (linguistics), 31 uses
+term	TN	a technical noun or a technical verb that a project adds to the dictionary words	# official documents, standards and guidelines (ASD-STE100), 22 uses
+noun	TN	a word that is the name of an item	# scientific terms (linguistics), 21 uses
+rule	TN	one numbered rule of ASD-STE100	# official documents, standards and guidelines, 21 uses
+technical noun	TN	a noun of a subject field that ASD-STE100 rule 1.5 permits	# official documents, standards and guidelines, 21 uses of "technical"
+technical verb	TN	a verb of a subject field that ASD-STE100 rule 1.12 permits	# official documents, standards and guidelines, 21 uses of "technical"
+dictionary	TN	the list of approved and not-approved words of ASD-STE100	# official documents, standards and guidelines, 20 uses
+text	TN	the words that plainstep reads	# computer science and ICT, the subject of the text, 17 uses
+verb	TN	a word that gives an action or a condition	# scientific terms (linguistics), 16 uses
+sentence	TN	a group of words that ends with a period, and that the word limits are for	# scientific terms (linguistics), 12 uses
+project	TN	the files and the persons that make one product or one set of documents	# computer science and ICT, 9 uses
+lint	TV	to examine a text with plainstep and get its offenses	# computer processes and applications, 7 uses
+lints	TV	to examine a text with plainstep and get its offenses	# computer processes and applications
+review point	TN	a question from `plainstep review` about one part of a text	# computer science and ICT (name of a plainstep function), 4 uses
